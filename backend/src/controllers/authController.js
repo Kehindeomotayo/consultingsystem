@@ -16,7 +16,7 @@ exports.signup = async (req, res, next) => {
     try {
 
         const existing = await User.findOne({ where: { email } });
-        if (existing) return res.status(400).json({ message: 'Email already in use' });
+        if (existing) return res.status(400).json({ error: 'Email already in use' });
 
         const password_hash = await bcrypt.hash(password, 12);
 
@@ -49,4 +49,31 @@ exports.signup = async (req, res, next) => {
     }
 };
 
-// Rest of the auth controller remains similar but with Sequelize syntax
+exports.login = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Please provide email and password!' });
+        }
+
+        const user = await User.findOne({ where: { email } });
+
+        if (!user || !(await user.correctPassword(password, user.password_hash))) {
+            return res.status(400).json({ error: 'Incorrect email or password' });
+        }
+
+        const token = signToken(user.id);
+
+        res.status(200).json({
+            status: 'success',
+            token,
+            data: {
+                user
+            }
+        });
+    } catch (error) {
+        console.log(error)
+        next(error)
+    }
+}

@@ -40,8 +40,8 @@ const User = sequelize.define('User', {
 });
 
 // Instance method for password verification
-// User.prototype.correctPassword = async function (candidatePassword, userPassword) {
-//     return await bcrypt.compare(candidatePassword, userPassword);
-// };
+User.prototype.correctPassword = async function (candidatePassword, userPassword) {
+    return await bcrypt.compare(candidatePassword, userPassword);
+};
 
 module.exports = User;
