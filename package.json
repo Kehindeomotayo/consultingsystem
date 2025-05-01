@@ -1,0 +1,19 @@
+{
+    "name": "health-consulting-system",
+    "version": "1.0.0",
+    "private": true,
+    "workspaces": [
+        "backend",
+        "frontend"
+    ],
+    "scripts": {
+        "backend": "cd backend && npm run dev",
+        "frontend": "cd frontend && npm run dev",
+        "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+        "build": "cd backend && npm install && npm run build && cd ../frontend && npm install && npm run build",
+        "start": "concurrently \"cd backend && npm start\" \"cd frontend && npm start\""
+    },
+    "devDependencies": {
+        "concurrently": "^9.1.2"
+    }
+}
