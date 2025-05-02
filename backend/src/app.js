@@ -15,6 +15,6 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/doctors', doctorRoutes);
-app.use('/api/consultation', consultationRoutes);
+app.use('/api/consultations', consultationRoutes);
 
 module.exports = app;

@@ -2,8 +2,12 @@
 const Consultation = require('../models/consultation');
 
 exports.create = async (req, res) => {
-    const { doctorId, type, scheduledAt } = req.body;
     const patientId = req.user.id;
+
+    const { doctorId, type, scheduledAt } = req.body;
+    if (!doctorId || !type || !scheduledAt) {
+        return res.status(400).json({ error: 'doctorId, type, and scheduledAt are required.' });
+    }
 
     try {
         const consultation = await Consultation.create({
