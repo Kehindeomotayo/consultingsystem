@@ -10,12 +10,12 @@ export default function PatientAccess() {
   const cardsRef = useRef([]);
 
   const benefits = [
-    { title: "Consult Doctors", desc: "Instant chat or video call with professionals." },
-    { title: "Test Results", desc: "Get paternity or blood test results from labs." },
-    { title: "Consultation History", desc: "View records of past consultations." },
-    { title: "Medication & Referrals", desc: "Access doctor-recommended prescriptions." },
-    { title: "Real-Time Messaging", desc: "Get notifications and communicate easily." },
-    { title: "Designated Doctor", desc: "Choose and connect with your preferred doctor." },
+    { title: "Consult Doctors", desc: "Instant chat or video call with qualified professionals across specializations." },
+    { title: "Test Results", desc: "Secure access to paternity, blood, and lab results from verified partners." },
+    { title: "Consultation History", desc: "View and manage a full record of all past consultations anytime." },
+    { title: "Medication & Referrals", desc: "Get doctor-recommended prescriptions and specialist referrals." },
+    { title: "Real-Time Messaging", desc: "Receive instant alerts and communicate seamlessly with your care team." },
+    { title: "Designated Doctor", desc: "Choose your personal doctor and build a consistent healthcare relationship." },
   ];
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function PatientAccess() {
         opacity: 1,
         y: 0,
         duration: 1,
-        ease: "power2.out",
+        ease: "power3.out",
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top 80%",
@@ -41,7 +41,7 @@ export default function PatientAccess() {
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: 1,
           delay: index * 0.1,
           ease: "power2.out",
           scrollTrigger: {
@@ -56,24 +56,40 @@ export default function PatientAccess() {
   return (
     <section
       ref={sectionRef}
-      className="bg-white py-20 px-6 text-center overflow-hidden"
+      className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-20 px-6 overflow-hidden"
     >
-      <h2 className="text-3xl font-bold text-blue-900 mb-6">
-        Patient Benefits
-      </h2>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto text-center">
+        <h2 className="text-4xl font-bold text-blue-900">
+          Empowering Patients Across Africa
+        </h2>
+        <p className="mt-4 text-lg text-gray-700 max-w-2xl mx-auto">
+          Access healthcare with ease — secure, real-time services tailored for every patient.
+        </p>
+      </div>
+
+      {/* Image and cards grid */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 mt-16 max-w-7xl mx-auto px-4">
         {benefits.map((item, idx) => (
           <div
             key={idx}
             ref={(el) => (cardsRef.current[idx] = el)}
-            className="p-6 bg-blue-50 rounded-2xl shadow hover:shadow-lg border border-blue-100 transition-shadow duration-300"
+            className="p-6 bg-white rounded-2xl shadow-lg border border-blue-100 transition-transform duration-300 hover:scale-105"
           >
             <h3 className="text-xl font-semibold text-blue-800 mb-2">
               {item.title}
             </h3>
-            <p className="text-sm text-gray-600">{item.desc}</p>
+            <p className="text-gray-600 text-sm">{item.desc}</p>
           </div>
         ))}
+      </div>
+
+      {/* Decorative image */}
+      <div className="mt-16 flex justify-center">
+        <img
+          src="/images/patient-access-illustration.png"
+          alt="Patient using healthcare system"
+          className="w-full max-w-3xl rounded-xl shadow-md"
+        />
       </div>
     </section>
   );
