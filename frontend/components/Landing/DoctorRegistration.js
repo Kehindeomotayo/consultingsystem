@@ -76,19 +76,31 @@ export default function DoctorRegistration() {
         and practice location-based security checks.
       </p>
 
-      <div className="grid gap-8 md:grid-cols-2 max-w-5xl mx-auto">
-        {steps.map((step, index) => (
-          <div
-            key={index}
-            ref={(el) => (cardRefs.current[index] = el)}
-            className="bg-white shadow-md rounded-xl p-6 border border-blue-100 hover:shadow-lg transition-shadow"
-          >
-            <h3 className="text-xl font-semibold text-blue-800 mb-2">
-              {step.title}
-            </h3>
-            <p className="text-gray-600">{step.desc}</p>
-          </div>
-        ))}
+      <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto items-center">
+        {/* Image Section */}
+        <div className="flex justify-center">
+          <img
+            src="/images/doctor-verification.jpg"
+            alt="Doctor Verification"
+            className="rounded-xl shadow-lg w-full max-w-lg"
+          />
+        </div>
+
+        {/* Steps Section */}
+        <div className="grid gap-8">
+          {steps.map((step, index) => (
+            <div
+              key={index}
+              ref={(el) => (cardRefs.current[index] = el)}
+              className="bg-white shadow-md rounded-xl p-6 border border-blue-100 hover:shadow-lg transition-shadow"
+            >
+              <h3 className="text-xl font-semibold text-blue-800 mb-2">
+                {step.title}
+              </h3>
+              <p className="text-gray-600">{step.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
