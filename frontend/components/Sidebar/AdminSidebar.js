@@ -11,7 +11,7 @@ export default function AdminNavbar() {
   };
 
   return (
-    <header className="w-full h-16 bg-blue-900 text-white flex items-center justify-between px-6 shadow-lg fixed top-0 left-0 z-50">
+    <header className="mb-6 w-full h-16 bg-blue-300 text-black flex items-center justify-between px-6 shadow-lg fixed top-0 left-0 z-50">
       {/* Left side: Admin Dashboard */}
       <div className="flex items-center space-x-6">
         <h2 className="text-2xl font-bold">Admin Dashboard</h2>
@@ -19,17 +19,20 @@ export default function AdminNavbar() {
 
       {/* Center: Navigation links (stacked on mobile) */}
       <nav className="hidden md:flex items-center space-x-8">
-        <Link href="/dashboard/admin" className="text-gray-200 hover:text-white transition duration-300">
+        <Link href="/dashboard/admin" className="text-black-200 hover:text-white transition duration-300">
           Home
         </Link>
-        <Link href="/dashboard/admin/users" className="text-gray-200 hover:text-white transition duration-300">
+        <Link href="/dashboard/admin/users" className="text-black-200 hover:text-white transition duration-300">
           Manage Users
         </Link>
-        <Link href="/dashboard/admin/roles" className="text-gray-200 hover:text-white transition duration-300">
+        <Link href="/dashboard/admin/roles" className="text-black-200 hover:text-white transition duration-300">
           Manage Roles
         </Link>
-        <Link href="/dashboard/admin/settings" className="text-gray-200 hover:text-white transition duration-300">
+        <Link href="/dashboard/admin/settings" className="text-black-200 hover:text-white transition duration-300">
           Platform Settings
+        </Link>
+        <Link href="/login" className="text-black-200 hover:text-white transition duration-300">
+          Logout
         </Link>
       </nav>
 
@@ -39,7 +42,7 @@ export default function AdminNavbar() {
         <div className="relative">
           <FaBell className="text-3xl cursor-pointer" />
           {notifications > 0 && (
-            <span className="absolute top-0 right-0 bg-red-600 text-white text-xs rounded-full px-2 py-1">{notifications}</span>
+            <span className="absolute left-4 bottom-4 bg-red-600 text-white text-xs rounded-full px-2 py-1">{notifications}</span>
           )}
         </div>
 
@@ -53,7 +56,7 @@ export default function AdminNavbar() {
 
       {/* Mobile Hamburger Menu */}
       <div className="md:hidden flex items-center">
-        <button className="text-white" onClick={toggleMenu}>
+        <button className="text-black" onClick={toggleMenu}>
           {/* Mobile hamburger icon */}
           &#9776;
         </button>
@@ -61,28 +64,33 @@ export default function AdminNavbar() {
 
       {/* Mobile Menu (show when menu is open) */}
       <div
-        className={`md:hidden ${isMenuOpen ? "block" : "hidden"} absolute top-16 left-0 w-full bg-blue-900 p-6`}
+        className={`md:hidden ${isMenuOpen ? "block" : "hidden"} absolute top-16 left-0 w-full bg-blue-300 p-6`}
       >
         <nav className="space-y-4">
           <ul className="space-y-3">
             <li>
-              <Link href="/dashboard/admin" className="text-gray-200 hover:text-white transition duration-300">
+              <Link href="/dashboard/admin" className="text-black-500 hover:text-white transition duration-300">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/admin/users" className="text-gray-200 hover:text-white transition duration-300">
+              <Link href="/dashboard/admin/users" className="text-black-500 hover:text-white transition duration-300">
                 Manage Users
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/admin/roles" className="text-gray-200 hover:text-white transition duration-300">
+              <Link href="/dashboard/admin/roles" className="text-black-500 hover:text-white transition duration-300">
                 Manage Roles
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/admin/settings" className="text-gray-200 hover:text-white transition duration-300">
+              <Link href="/dashboard/admin/settings" className="text-black-500 hover:text-white transition duration-300">
                 Platform Settings
+              </Link>
+            </li>
+            <li>
+              <Link href="/login" className="text-black-200 hover:text-white transition duration-300">
+                Logout
               </Link>
             </li>
           </ul>
