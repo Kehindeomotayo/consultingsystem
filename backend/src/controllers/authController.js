@@ -8,8 +8,8 @@ const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs')
 const { promisify } = require('util');
 
-const signToken = id => {
-    return jwt.sign({ id }, process.env.JWT_SECRET, {
+const signToken = user => {
+    return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN
     });
 };
@@ -62,7 +62,7 @@ exports.signup = async (req, res, next) => {
 
         await transaction.commit();
 
-        const token = signToken(newUser.id);
+        const token = signToken(newUser);
 
         res.status(201).json({
             status: 'success',
@@ -93,7 +93,7 @@ exports.login = async (req, res, next) => {
             return res.status(400).json({ error: 'Incorrect email or password' });
         }
 
-        const token = signToken(user.id);
+        const token = signToken(user);
 
         res.status(200).json({
             status: 'success',
