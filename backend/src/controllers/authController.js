@@ -16,7 +16,17 @@ const signToken = user => {
 
 exports.signup = async (req, res, next) => {
     const transaction = await sequelize.transaction();
-    const { email, password, role } = req.body;
+    const { email, password, role } = req?.body;
+
+    if (!email || !password || !role) {
+        return res.status(400).json({ error: 'Email, password, and role are required.' });
+    }
+
+    const validRoles = ['patient', 'doctor', 'lab', 'pharmacy'];
+    if (!validRoles.includes(role)) {
+        return res.status(400).json({ error: 'Invalid role specified.' });
+    }
+
     try {
 
         const existing = await User.findOne({ where: { email } });

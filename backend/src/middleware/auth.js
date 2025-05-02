@@ -5,7 +5,7 @@ const protect = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'Not authorized' });
+        return res.status(401).json({ error: 'You must be logged in to perform this action' });
     }
 
     const token = authHeader.split(' ')[1];
@@ -18,7 +18,7 @@ const protect = async (req, res, next) => {
             return res.status(401).json({ error: 'User no longer exists' });
         }
 
-        req.user = user; // Attach user to request
+        req.user = user;
         next();
     } catch (err) {
         console.error(err);
@@ -26,4 +26,13 @@ const protect = async (req, res, next) => {
     }
 };
 
-module.exports = { protect };
+const restrictTo = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            throw new Error('You do not have permission to perform this action');
+        }
+        next();
+    }
+}
+
+module.exports = { protect, restrictTo };

@@ -1,5 +1,3 @@
-const express = require('express');
-const router = express.Router();
 const PatientProfile = require('../models/patientProfile');
 const DoctorProfile = require('../models/doctorProfile');
 const LabProfile = require('../models/labProfile');

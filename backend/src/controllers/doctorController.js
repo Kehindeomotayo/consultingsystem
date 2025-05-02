@@ -1,4 +1,3 @@
-const express = require('express');
 const DoctorProfile = require('../models/doctorProfile');
 const User = require('../models/user');
 

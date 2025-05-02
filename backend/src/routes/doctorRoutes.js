@@ -4,7 +4,7 @@ const { allDoctors, singleDoctor } = require('../controllers/doctorController');
 const { protect } = require('../middleware/auth');
 
 
-router.get('/all', protect, allDoctors);
+router.get('/', protect, allDoctors);
 
 router.get('/:id', protect, singleDoctor);
 
