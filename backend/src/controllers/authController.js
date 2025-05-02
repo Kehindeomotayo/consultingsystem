@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 const PatientProfile = require('../models/patientProfile');
+const DoctorProfile = require('../models/doctorProfile');
 const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs')
 const { promisify } = require('util');
@@ -27,8 +28,19 @@ exports.signup = async (req, res, next) => {
             role
         }, { transaction });
 
-        if (role === 'patient') {
-            await PatientProfile.create({ userId: newUser.id }, { transaction })
+        let profile;
+        switch (role) {
+            case 'patient':
+                profile = await PatientProfile.create({
+                    userId: newUser.id
+                }, { transaction });
+                break;
+
+            case 'doctor':
+                profile = await DoctorProfile.create({
+                    userId: newUser.id
+                }, { transaction });
+                break;
         }
 
         await transaction.commit();
@@ -39,7 +51,8 @@ exports.signup = async (req, res, next) => {
             status: 'success',
             token,
             data: {
-                user: newUser
+                user: newUser,
+                profile: profile
             }
         });
     } catch (error) {
