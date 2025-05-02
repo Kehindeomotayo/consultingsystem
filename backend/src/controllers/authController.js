@@ -2,6 +2,8 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 const PatientProfile = require('../models/patientProfile');
 const DoctorProfile = require('../models/doctorProfile');
+const LabProfile = require('../models/labProfile');
+const PharmacyProfile = require('../models/pharmacyProfile');
 const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs')
 const { promisify } = require('util');
@@ -41,6 +43,21 @@ exports.signup = async (req, res, next) => {
                     userId: newUser.id
                 }, { transaction });
                 break;
+
+            case 'lab':
+                profile = await LabProfile.create({
+                    userId: newUser.id,
+                }, { transaction });
+                break;
+
+            case 'pharmacy':
+                profile = await PharmacyProfile.create({
+                    userId: newUser.id
+                }, { transaction });
+                break;
+
+            default:
+                throw new Error('Invalid role specified');
         }
 
         await transaction.commit();
