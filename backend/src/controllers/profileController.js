@@ -36,3 +36,36 @@ exports.me = async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch profile' });
     }
 };
+
+exports.updateProfile = async (req, res) => {
+    const { role, id: userId } = req.user;
+
+    const models = {
+        patient: PatientProfile,
+        doctor: DoctorProfile,
+        lab: LabProfile,
+        pharmacy: PharmacyProfile,
+    };
+
+    const ProfileModel = models[role];
+
+    if (!ProfileModel) {
+        return res.status(403).json({ error: 'Unknown role' });
+    }
+
+    try {
+        const profile = await ProfileModel.findOne({ where: { userId } });
+
+        if (!profile) {
+            return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        await profile.update(req.body);
+
+        res.json(profile);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to update profile' });
+    }
+};
+
