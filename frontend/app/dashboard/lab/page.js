@@ -1,22 +1,30 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import LabSidebar from "@/components/Sidebar/LabSidebar";
-import LabMainContent from "@/components/Dashboard/LabMainContent";
+import { useState } from 'react';
+import Navbar from '@/components/Dashboard/lab/Navbar';
+import Sidebar from '@/components/Dashboard/lab/Sidebar';
+import LabSummaryCards from '@/components/Dashboard/lab/LabSummaryCards';
+import UpcomingSamples from '@/components/Dashboard/lab/UpcomingSamples';
+import RecentTestResults from '@/components/Dashboard/lab/RecentTestResults';
+import NotificationsPanel from '@/components/Dashboard/lab/NotificationsPanel';
 
 export default function LabDashboard() {
-  useEffect(() => {
-    document.title = "Lab Dashboard | HealthcareConnect";
-  }, []);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex">
-      <LabSidebar />
-      <main className="ml-64 p-8 w-full bg-gray-300 min-h-screen text-black">
-        <h1 className="text-2xl font-bold mb-4">Welcome, Lab</h1>
-        <p>Upload and manage test results for patients and doctors.</p>
-        <LabMainContent/>
-      </main>
+    <div className="flex min-h-screen bg-gray-100 text-black">
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      <div className="flex flex-col flex-1 w-full">
+        <Navbar setSidebarOpen={setSidebarOpen} />
+        <main className="p-4 space-y-6">
+          <LabSummaryCards />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UpcomingSamples />
+            <RecentTestResults />
+          </div>
+          <NotificationsPanel />
+        </main>
+      </div>
     </div>
   );
 }
