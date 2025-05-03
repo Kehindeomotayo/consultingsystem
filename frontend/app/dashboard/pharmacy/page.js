@@ -1,22 +1,31 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import PharmacySidebar from "@/components/Sidebar/PharmacySidebar";
-import PharmacyMainContent from "@/components/Dashboard/PharmacyMainContent";
-
+import { useState } from 'react';
+import Sidebar from '@/components/Dashboard/pharmacy/Sidebar';
+import PharmacyOverview from '@/components/Dashboard/pharmacy/PharmacyOverview';
+import PrescriptionHistory from '@/components/Dashboard/pharmacy/PrescriptionHistory';
+import MedicationInventory from '@/components/Dashboard/pharmacy/MedicationInventory';
+import Orders from '@/components/Dashboard/pharmacy/Orders';
+import Notifications from '@/components/Dashboard/pharmacy/Notifications';
+import Navbar from '@/components/Dashboard/pharmacy/Navbar';
 export default function PharmacyDashboard() {
-  useEffect(() => {
-    document.title = "Pharmacy Dashboard | HealthcareConnect";
-  }, []);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex">
-      <PharmacySidebar />
-      <main className="ml-64 p-8 w-full bg-gray-100 min-h-screen text-black">
-        <h1 className="text-2xl font-bold mb-4">Welcome, Pharmacy</h1>
-        <p>Receive and manage prescriptions and referrals from doctors.</p>
-        <PharmacyMainContent/>
-      </main>
+    <div className="flex min-h-screen bg-gray-100 text-black">
+      {/* Sidebar Component */}
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+            <div className="flex flex-col flex-1 w-full">
+              <Navbar setSidebarOpen={setSidebarOpen} />
+        {/* Content Sections */}
+        <main className="p-4 space-y-6">
+          <PharmacyOverview />
+          <PrescriptionHistory />
+          <MedicationInventory />
+          <Orders />
+          <Notifications />
+        </main>
+      </div>
     </div>
   );
 }
