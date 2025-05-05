@@ -27,6 +27,39 @@ exports.create = async (req, res) => {
     }
 };
 
+exports.getMyConsultations = async (req, res) => {
+    try {
+        const patientId = req.user.id;
+        const consultations = await Consultation.findAll({
+            where: { patientId },
+            order: [['createdAt', 'DESC']],
+            include: [{ association: 'Doctor', attributes: ['id', 'email'] }]
+        });
+
+        res.status(200).json({ data: consultations })
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to fetch consultations' });
+    }
+}
+
+exports.getConsultation = async (req, res) => {
+    try {
+        const { consultationId } = req.params;
+
+        const consultation = await Consultation.findOne({
+            where: { id: consultationId }
+        });
+
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found' });
+        }
+
+        res.status(200).json({ data: consultation })
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to fetch consultation' });
+    }
+}
+
 
 exports.getDoctorConsultations = async (req, res) => {
     try {
