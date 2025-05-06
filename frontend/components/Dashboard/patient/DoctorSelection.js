@@ -13,7 +13,7 @@ export default function DoctorSelection({ selectedDoctor, setSelectedDoctor }) {
       <select
         value={selectedDoctor}
         onChange={(e) => setSelectedDoctor(e.target.value)}
-        className="w-full p-2 border border-gray-300 rounded"
+        className="p-2 border border-gray-300 rounded"
       >
         <option value="">-- Choose a doctor --</option>
         {doctors.map((doc) => (
