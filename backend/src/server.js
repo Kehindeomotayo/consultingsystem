@@ -1,5 +1,6 @@
 require('dotenv').config();
 const http = require('http');
+const socketIO = require('socket.io');
 const app = require('./app');
 const { sequelize } = require('./config/database');
 const logger = require('./utils/logger');
@@ -10,6 +11,62 @@ app.set('port', port);
 
 // Create HTTP server
 const server = http.createServer(app);
+
+const io = socketIO(server, {
+    cors: {
+        origin: 'http://localhost:3000',
+        methods: ['GET', 'POST'],
+        credentials: true
+    }
+});
+
+// socket authentication middleware
+io.use((socket, next) => {
+    const token = socket.handshake.auth.token;
+    if (!token) return next(new Error('Authentication error'));
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+        if (err) return next(new Error('Authentication error'));
+        socket.user = decoded;
+        next();
+    });
+});
+
+//connection handler
+io.on('connection', (socket) => {
+    console.log(`User ${socket.user.id} connected`);
+
+    // join user to their personal room
+    socket.join(`user_${socket.user.id}`);
+
+    // join consulttion rooms if needed
+    if (socket.user.role === 'doctor') {
+        socket.join('doctors_room');
+    }
+
+    socket.on('request_consultation', async (data) => {
+        const consultation = await createConsultation(data);
+
+        // Notify specific doctor
+        io.to(`user_${data.doctorId}`).emit('new_consultation_request', {
+            consultation,
+            patient: socket.user
+        });
+    });
+
+    // Real-time chat messages
+    socket.on('send_message', async ({ consultationId, content }) => {
+        const message = await saveMessage(consultationId, content, socket.user.id);
+
+        // Broadcast to all participants in this consultation
+        io.to(`consultation_${consultationId}`).emit('new_message', message);
+    });
+
+    // Handle disconnection
+    socket.on('disconnect', () => {
+        console.log(`User ${socket.user.id} disconnected`);
+    });
+})
 
 // Test database connection and sync models
 async function initializeDatabase() {
