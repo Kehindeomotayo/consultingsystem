@@ -1,3 +1,5 @@
+"use client"
+
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
@@ -9,9 +11,9 @@ export const SocketProvider = ({ children }) => {
 
     useEffect(() => {
         // Initialize socket connection when component mounts
-        const socketInstance = io(process.env.NEXT_PUBLIC_API_BASE_URL, {
+        const socketInstance = io(process.env.NEXT_PUBLIC_BACKEND_URL, {
             path: "/api/socketio",
-            addTrailingSlash: false,
+            // addTrailingSlash: false,
             withCredentials: true,
             autoConnect: false, // Wait until we have auth token
         });
@@ -24,23 +26,31 @@ export const SocketProvider = ({ children }) => {
         };
     }, []);
 
-    useEffect(() => {
-        if (!socket) return;
+    const connectSocket = (token) => {
+        if (socket) {
+            socket.auth = { token };
+            socket.connect();
 
-        const onConnect = () => setIsConnected(true);
-        const onDisconnect = () => setIsConnected(false);
+            socket.on("connect", () => {
+                console.log("Socket connected");
+                setIsConnected(true);
+            });
 
-        socket.on("connect", onConnect);
-        socket.on("disconnect", onDisconnect);
+            socket.on("disconnect", () => {
+                console.log("Socket disconnected");
+                setIsConnected(false);
+            });
+        }
+    };
 
-        return () => {
-            socket.off("connect", onConnect);
-            socket.off("disconnect", onDisconnect);
-        };
-    }, [socket]);
+    const disconnectSocket = () => {
+        if (socket) {
+            socket.disconnect();
+        }
+    };
 
     return (
-        <SocketContext.Provider value={{ socket, isConnected }}>
+        <SocketContext.Provider value={{ socket, isConnected, connectSocket, disconnectSocket }}>
             {children}
         </SocketContext.Provider>
     );
