@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSocket } from "@/context/SocketContext";
+import { useAuth } from "@/hooks/useAuth";
 import gsap from "gsap";
 
 export default function LoginPage() {
@@ -11,6 +12,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { connectSocket } = useSocket();
   const router = useRouter();
+  const { login } = useAuth();
 
   const formRef = useRef(null);
 
@@ -47,19 +49,15 @@ export default function LoginPage() {
         throw new Error(errorData.error || 'Login failed');
       }
 
-      const { token, data } = await response.json();
+      const { token, user } = await response.json();
 
-      localStorage.setItem('token', token);
-      console.log(token);
-      console.log(data)
-
-      localStorage.setItem('user', JSON.stringify(data.user))
+      login(token, user);
 
       // Connect socket with the received token
       connectSocket(token);
 
       // Redirect based on role
-      if (data.user.role === 'doctor') {
+      if (user.role === 'doctor') {
         router.push('/dashboard/doctor');
       } else {
         router.push('/dashboard/patient');
