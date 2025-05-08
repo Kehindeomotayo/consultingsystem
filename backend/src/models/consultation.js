@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
 const User = require('./user');
+const Message = require('./message');
 
 const Consultation = sequelize.define('Consultation', {
     id: {
@@ -31,8 +32,8 @@ const Consultation = sequelize.define('Consultation', {
         allowNull: false,
     },
     status: {
-        type: DataTypes.ENUM('pending', 'accepted', 'declined', 'completed'),
-        defaultValue: 'pending'
+        type: DataTypes.ENUM('active', 'archived'),
+        defaultValue: 'active'
     },
     scheduledAt: DataTypes.DATE,
     startedAt: DataTypes.DATE,
@@ -41,9 +42,20 @@ const Consultation = sequelize.define('Consultation', {
 }, {
     tableName: 'consultations',
     timestamps: true,
+    indexes: [
+        { fields: ['patientId'] },
+        { fields: ['doctorId'] },
+        { fields: ['status'] }
+    ]
 });
 
-Consultation.belongsTo(User, { as: 'Patient', foreignKey: 'patientId' });
-Consultation.belongsTo(User, { as: 'Doctor', foreignKey: 'doctorId' });
+Consultation.belongsTo(User, { as: 'patient', foreignKey: 'patientId' });
+Consultation.belongsTo(User, { as: 'doctor', foreignKey: 'doctorId' });
+
+Consultation.hasMany(Message, {
+    as: 'messages',
+    foreignKey: 'consultationId',
+    onDelete: 'CASCADE'
+})
 
 module.exports = Consultation;
