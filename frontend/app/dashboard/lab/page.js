@@ -7,6 +7,7 @@ import LabSummaryCards from '@/components/Dashboard/lab/LabSummaryCards';
 import UpcomingSamples from '@/components/Dashboard/lab/UpcomingSamples';
 import RecentTestResults from '@/components/Dashboard/lab/RecentTestResults';
 import NotificationsPanel from '@/components/Dashboard/lab/NotificationsPanel';
+import LabProfile from '@/components/Dashboard/lab/LabProfile';
 
 export default function LabDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function LabDashboard() {
       <div className="flex flex-col flex-1 w-full">
         <Navbar setSidebarOpen={setSidebarOpen} />
         <main className="p-4 space-y-6">
+          <LabProfile />
           <LabSummaryCards />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UpcomingSamples />
