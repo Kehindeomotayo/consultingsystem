@@ -1,0 +1,101 @@
+'use client';
+import { FileText, Heart, Thermometer, User } from 'lucide-react';
+
+export default function PatientProfile() {
+    return (
+        <div className="p-6 bg-gray-100 min-h-screen">
+            {/* Page Header */}
+            <div className="mb-6">
+                <h2 className="text-3xl font-bold text-gray-800">Patient Profile</h2>
+                <p className="text-gray-500">View and manage your personal health information.</p>
+            </div>
+
+            {/* Banner & Quick Stats */}
+            <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
+                <div className="relative h-100 w-full">
+                    <img
+                        src="/images/patient-banner.jpg"
+                        alt="Patient Banner"
+                        className="object-cover w-full h-full"
+                    />
+                    <div className="absolute bottom-4 left-6 text-white">
+                        <h3 className="text-2xl font-bold">Jane Doe</h3>
+                        <p className="text-sm opacity-90">Patient ID: #12456</p>
+                    </div>
+                </div>
+                <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
+                    <div className="text-center">
+                        <p className="text-gray-500 text-sm">Appointments</p>
+                        <p className="text-lg font-semibold text-gray-800">15</p>
+                    </div>
+                    <div className="text-center">
+                        <p className="text-gray-500 text-sm">Reports</p>
+                        <p className="text-lg font-semibold text-gray-800">8</p>
+                    </div>
+                    <div className="text-center">
+                        <p className="text-gray-500 text-sm">Tests</p>
+                        <p className="text-lg font-semibold text-gray-800">4</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Main Content Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Left Sidebar Info */}
+                <div className="space-y-6">
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-3 text-gray-800">Health Conditions</h4>
+                        <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
+                            <li>Diabetes Type II</li>
+                            <li>Hypertension</li>
+                            <li>Allergy - Penicillin</li>
+                        </ul>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-3 text-gray-800">Recent Activities</h4>
+                        <ul className="text-gray-700 text-sm space-y-1">
+                            <li><Thermometer className="inline mr-2" /> Visited Dr. Muli - April 10</li>
+                            <li><FileText className="inline mr-2" /> New test result uploaded - April 2</li>
+                            <li><Heart className="inline mr-2" /> Prescription renewed - March 28</li>
+                        </ul>
+                    </div>
+                </div>
+
+                {/* Right Main Panel */}
+                <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
+                    <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
+                        <div>
+                            <p className="font-medium text-gray-600">Full Name</p>
+                            <p>Jane Doe</p>
+                        </div>
+                        <div>
+                            <p className="font-medium text-gray-600">Mobile</p>
+                            <p>+254-712345678</p>
+                        </div>
+                        <div>
+                            <p className="font-medium text-gray-600">Email</p>
+                            <p>jane.doe@email.com</p>
+                        </div>
+                        <div>
+                            <p className="font-medium text-gray-600">Location</p>
+                            <p>Nairobi</p>
+                        </div>
+                        <div>
+                            <p className="font-medium text-gray-600">Gender</p>
+                            <p>Female</p>
+                        </div>
+                        <div>
+                            <p className="font-medium text-gray-600">Date of Birth</p>
+                            <p>1990-05-15</p>
+                        </div>
+                        <a href='/dashboard/patient/profile' className=" mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                            <User className="inline mr-2" /> Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -1,0 +1,28 @@
+Doctor Data to be recorded
+
+DoctorID: DOC1
+FullName: 
+Mobile:
+Email:
+Location:
+Gender:
+Date of Birth
+Licence Number:
+
+
+
+Specializations: ie General Medicine, Cardiology
+
+Certifications: BLS Certified, 
+
+
+Appointments
+PatientID:  PAT1
+DoctorID: DOC1
+Date: 
+Chats:
+VideoCall
+Prescription
+Test Recommended
+Referral Notes
+

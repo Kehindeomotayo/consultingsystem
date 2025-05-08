@@ -4,8 +4,8 @@ import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 
 export default function Navbar({ setSidebarOpen }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [notifOpen, setNotifOpen] = useState(false); 
-        
+    const [notifOpen, setNotifOpen] = useState(false);
+
     const notifications = [
         { id: 1, message: 'Your appointment with Dr. Kofi is confirmed..' },
         { id: 2, message: 'New message from Dr. Wanjiku.' },
@@ -13,7 +13,7 @@ export default function Navbar({ setSidebarOpen }) {
     ];
 
     return (
-        <header className="bg-gray-400 shadow px-4 py-3 flex justify-between items-center">
+        <header className="bg-white shadow px-4 py-3 flex justify-between items-center">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden">
                 <Menu className="h-6 w-6" />
             </button>
@@ -71,11 +71,27 @@ export default function Navbar({ setSidebarOpen }) {
                     {dropdownOpen && (
                         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
                             <ul className="text-sm text-gray-700">
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><User className="w-4 mr-2" />View Profile</li>
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><Settings className="w-4 mr-2" />Settings</li>
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><LogOut className="w-4 mr-2" />Logout</li>
+                                <li>
+                                    <a href="/dashboard/patient/profile" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <User className="w-4 mr-2" />
+                                        View Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="/dashboard/patient/settings" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <Settings className="w-4 mr-2" />
+                                        Settings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="/logout" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <LogOut className="w-4 mr-2" />
+                                        Logout
+                                    </a>
+                                </li>
                             </ul>
                         </div>
+
                     )}
                 </div>
             </div>
