@@ -2,16 +2,13 @@
 
 import { useState } from 'react';
 
-const tabs = ['Chat', 'Video Call', 'Prescribe', 'Test Recommendations', 'Referral Notes'];
+const tabs = ['Chat', 'Video Call'];
 
 export default function ConsultationWindow({ selectedDoctor }) {
     const [activeTab, setActiveTab] = useState('Chat');
     const [chatLog, setChatLog] = useState([]);
     const [message, setMessage] = useState('');
-    const [prescription, setPrescription] = useState('');
-    const [testRecommendation, setTestRecommendation] = useState('');
-    const [referralNote, setReferralNote] = useState('');
-
+   
     const handleChatSend = () => {
         if (message.trim() === '') return;
         setChatLog([...chatLog, { sender: 'Patient', text: message }]);
@@ -73,50 +70,7 @@ export default function ConsultationWindow({ selectedDoctor }) {
                 </div>
             )}
 
-            {activeTab === 'Prescribe' && (
-                <div>
-                    <textarea
-                        rows={4}
-                        value={prescription}
-                        onChange={(e) => setPrescription(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded mb-2"
-                        placeholder="Write prescription..."
-                    />
-                    <button className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
-                        Save Prescription
-                    </button>
-                </div>
-            )}
-
-            {activeTab === 'Test Recommendations' && (
-                <div>
-                    <textarea
-                        rows={3}
-                        value={testRecommendation}
-                        onChange={(e) => setTestRecommendation(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded mb-2"
-                        placeholder="Enter recommended tests..."
-                    />
-                    <button className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
-                        Save Test Recommendation
-                    </button>
-                </div>
-            )}
-
-            {activeTab === 'Referral Notes' && (
-                <div>
-                    <textarea
-                        rows={3}
-                        value={referralNote}
-                        onChange={(e) => setReferralNote(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded mb-2"
-                        placeholder="Write referral note..."
-                    />
-                    <button className="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700">
-                        Save Referral Note
-                    </button>
-                </div>
-            )}
+            
         </div>
     );
 }

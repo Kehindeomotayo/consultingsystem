@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react';
 export default function PatientSelection({ selectedPatient, setSelectedPatient }) {
   const [patientList, setPatientList] = useState([]);
 
-  // Dummy patients for testing
   useEffect(() => {
     const dummyPatients = [
       { id: 'p1', name: 'John Doe', age: 29 },
@@ -16,6 +15,12 @@ export default function PatientSelection({ selectedPatient, setSelectedPatient }
     setPatientList(dummyPatients);
   }, []);
 
+  const handleSelectionChange = (e) => {
+    const selectedId = e.target.value;
+    const patient = patientList.find(p => p.id === selectedId);
+    setSelectedPatient(patient);
+  };
+
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h2 className="text-lg font-semibold mb-4">Select a Patient</h2>
@@ -23,21 +28,18 @@ export default function PatientSelection({ selectedPatient, setSelectedPatient }
       {patientList.length === 0 ? (
         <p className="text-gray-600">No patients assigned or available for consultation.</p>
       ) : (
-        <div className="space-y-2">
+        <select
+          onChange={handleSelectionChange}
+          value={selectedPatient?.id || ''}
+          className="w-full p-2 border rounded text-gray-800"
+        >
+          <option value="" disabled>Select a patient</option>
           {patientList.map((patient) => (
-            <button
-              key={patient.id}
-              onClick={() => setSelectedPatient(patient)}
-              className={`w-full text-left px-4 py-2 rounded border ${
-                selectedPatient?.id === patient.id
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-              }`}
-            >
+            <option key={patient.id} value={patient.id}>
               {patient.name} — {patient.age} yrs
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
       )}
     </div>
   );

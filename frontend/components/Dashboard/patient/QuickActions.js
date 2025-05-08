@@ -5,7 +5,7 @@ import { MessageSquareText, CalendarPlus, FilePlus } from 'lucide-react';
 
 export default function QuickActions() {
   const actions = [
-    { label: 'Book Appointment', icon: CalendarPlus, href: '/dashboard/patient/appointments' },
+    { label: 'Book Appointment', icon: CalendarPlus, href: '/dashboard/patient/doctors' },
     { label: 'Send Message', icon: MessageSquareText, href: '/dashboard/patient/messages' },
     { label: 'Add Medical Records', icon: FilePlus, href: '/dashboard/patient/medical-records' },
   ];
