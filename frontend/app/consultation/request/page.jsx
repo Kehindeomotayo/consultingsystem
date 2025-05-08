@@ -24,7 +24,7 @@ export default function ConsultationRequest() {
 
     const handleSubmit = () => {
         if (socket && isConnected) {
-            socket.emit("consultation:request", {
+            socket.emit("consultation_request", {
                 message,
                 timestamp: new Date().toISOString(),
             });

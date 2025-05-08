@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
 
 const PatientProfile = sequelize.define('PatientProfile', {
     id: {
@@ -16,23 +15,21 @@ const PatientProfile = sequelize.define('PatientProfile', {
             model: 'users',
             key: 'id',
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'user_id'
     },
-    dateOfBirth: DataTypes.DATE,
+    dateOfBirth: { type: DataTypes.DATE, field: 'date_of_birth' },
     gender: DataTypes.STRING,
     address: DataTypes.STRING,
     phone: DataTypes.STRING,
-    bloodType: { type: DataTypes.ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') },
+    bloodType: { type: DataTypes.ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'), field: 'blood_type' },
     height: { type: DataTypes.DECIMAL(5, 2) },
     weight: { type: DataTypes.DECIMAL(5, 2) },
     allergies: { type: DataTypes.TEXT },
-    medicalHistory: { type: DataTypes.TEXT }
+    medicalHistory: { type: DataTypes.TEXT, field: 'medical_history' }
 }, {
     tableName: 'patient_profiles',
     timestamps: true
 });
-
-PatientProfile.belongsTo(User, { foreignKey: 'userId' });
-User.hasOne(PatientProfile, { foreignKey: 'userId' });
 
 module.exports = PatientProfile;

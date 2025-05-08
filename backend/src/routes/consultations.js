@@ -3,11 +3,11 @@ const router = express.Router();
 const { protect, restrictTo } = require('../middleware/auth');
 const consultationController = require('../controllers/consultationController');
 
-router.post('/request', protect, consultationController.create);
-router.get('/my-consultations', protect, consultationController.getMyConsultations);
-router.get('/:consultationId', protect, consultationController.getConsultation)
-router.get('/doctor', protect, consultationController.getDoctorConsultations);
-router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);
-router.patch('/:consultationId/complete', protect, restrictTo('doctor'), consultationController.completeConsultation);
+router.post('/', protect, consultationController.create);
+router.get('/', protect, consultationController.getConsultations);
+router.get('/:consultationId/messages', protect, consultationController.getConsultationMessages)
+// router.get('/doctor', protect, consultationController.getDoctorConsultations);
+// router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);
+// router.patch('/:consultationId/complete', protect, restrictTo('doctor'), consultationController.completeConsultation);
 
 module.exports = router;

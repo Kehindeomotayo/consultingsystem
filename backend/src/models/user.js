@@ -16,9 +16,10 @@ const User = sequelize.define('User', {
             isEmail: true
         }
     },
-    password_hash: {
+    passwordHash: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
+        field: 'password_hash'
     },
     role: {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
@@ -26,15 +27,18 @@ const User = sequelize.define('User', {
     },
     isVerified: {
         type: DataTypes.BOOLEAN,
-        defaultValue: false
+        defaultValue: false,
+        field: 'is_verified'
     },
     createdAt: {
         type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW
+        defaultValue: DataTypes.NOW,
+        field: 'created_at'
     }
 }, {
     tableName: 'users',
     timestamps: true,
+    underscored: true,
     hooks: {
     }
 });

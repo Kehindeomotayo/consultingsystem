@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
 
 const Consultation = sequelize.define('Consultation', {
     id: {
@@ -15,7 +14,8 @@ const Consultation = sequelize.define('Consultation', {
             model: 'users',
             key: 'id'
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'patient_id'
     },
     doctorId: {
         type: DataTypes.UUID,
@@ -24,26 +24,38 @@ const Consultation = sequelize.define('Consultation', {
             model: 'users',
             key: 'id'
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'doctor_id'
     },
     type: {
         type: DataTypes.ENUM('text', 'video'),
         allowNull: false,
     },
     status: {
-        type: DataTypes.ENUM('pending', 'accepted', 'declined', 'completed'),
-        defaultValue: 'pending'
+        type: DataTypes.ENUM('active', 'archived'),
+        defaultValue: 'active'
     },
-    scheduledAt: DataTypes.DATE,
-    startedAt: DataTypes.DATE,
-    endedAt: DataTypes.DATE,
+    scheduledAt: {
+        type: DataTypes.DATE,
+        field: 'scheduled_at'
+    },
+    startedAt: {
+        type: DataTypes.DATE,
+        field: 'started_at'
+    },
+    endedAt: {
+        type: DataTypes.DATE,
+        field: 'ended_at'
+    },
     notes: DataTypes.TEXT,
 }, {
     tableName: 'consultations',
     timestamps: true,
+    indexes: [
+        { fields: ['patient_id'] },
+        { fields: ['doctor_id'] },
+        { fields: ['status'] }
+    ]
 });
-
-Consultation.belongsTo(User, { as: 'Patient', foreignKey: 'patientId' });
-Consultation.belongsTo(User, { as: 'Doctor', foreignKey: 'doctorId' });
 
 module.exports = Consultation;

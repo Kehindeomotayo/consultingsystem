@@ -16,10 +16,11 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
             model: 'users',
             key: 'id',
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'user_id'
     },
-    pharmacyName: DataTypes.STRING,
-    licenseNumber: DataTypes.STRING,
+    pharmacyName: { type: DataTypes.STRING, field: 'pharmacy_name' },
+    licenseNumber: { type: DataTypes.STRING, field: 'license_number' },
     contact: DataTypes.STRING,
     address: DataTypes.TEXT,
 }, {
