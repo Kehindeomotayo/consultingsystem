@@ -5,7 +5,7 @@ import Link from 'next/link';
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const doctorLinks = [
     { name: 'Dashboard', href: '/dashboard/doctor', icon: FileText },
-    { name: 'Consultations', href: '/dashboard/doctor/consultations', icon: Calendar },
+    { name: 'Appointments', href: '/dashboard/doctor/consultations', icon: Calendar },
     { name: 'Messages', href: '/dashboard/doctor/messages', icon: MessageSquare },
     { name: 'Notifications', href: '/dashboard/doctor/notifications', icon: Bell },
     { name: 'Patient List', href: '/dashboard/doctor/patients', icon: UserPlus },
@@ -20,7 +20,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
       }
     )}>
       <div className="flex justify-between items-center md:hidden">
-        <h2 className="font-bold text-lg">Doctor</h2>
+        <h2 className="font-bold text-lg text-white">Doctor Dashboard</h2>
         <button onClick={() => setSidebarOpen(false)} className="text-white font-bold">X</button>
       </div>
       <nav>

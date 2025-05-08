@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
+import { Camera } from 'lucide-react';
 
 export default function PatientProfileEdit() {
   const [formData, setFormData] = useState({
@@ -13,15 +15,24 @@ export default function PatientProfileEdit() {
   });
 
   const [isEditing, setIsEditing] = useState(false);
+  const [profileImage, setProfileImage] = useState('/images/patient1.jpg');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imageURL = URL.createObjectURL(file);
+      setProfileImage(imageURL);
+      // TODO: Upload image to server
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: Replace with actual API call to update backend
     console.log('Submitted data:', formData);
     setIsEditing(false);
   };
@@ -38,7 +49,30 @@ export default function PatientProfileEdit() {
         </button>
       </div>
 
-      {/* Personal Information Form */}
+      {/* Avatar Section */}
+      <div className="flex justify-center mb-6 relative">
+        <div className="relative w-32 h-32">
+          <Image
+            src={profileImage}
+            alt="Profile Avatar"
+            fill
+            className="rounded-full object-cover border-4 border-white shadow-lg"
+          />
+          {isEditing && (
+            <label className="absolute bottom-0 right-0 bg-white p-1 rounded-full shadow cursor-pointer">
+              <Camera className="w-5 h-5 text-gray-700" />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
+          )}
+        </div>
+      </div>
+
+      {/* Form */}
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-xl shadow-md p-4 space-y-6"

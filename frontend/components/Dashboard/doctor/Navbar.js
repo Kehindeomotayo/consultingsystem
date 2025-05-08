@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function Navbar({ setSidebarOpen }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -50,9 +52,13 @@ export default function Navbar({ setSidebarOpen }) {
                                     </div>
                                 ))}
                             </div>
-                            <div className="text-center text-sm py-2 text-red-600 hover:bg-gray-500 cursor-pointer">
-                                View All
-                            </div>
+
+                            {/* View All Link */}
+                            <Link href="/dashboard/doctor/notifications">
+                                <div className="text-center text-sm py-2 text-red-600 hover:bg-gray-500 cursor-pointer">
+                                    View All
+                                </div>
+                            </Link>
                         </div>
                     )}
                 </div>
@@ -84,7 +90,7 @@ export default function Navbar({ setSidebarOpen }) {
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="/logout" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                    <a href="/" className="px-4 py-2 hover:bg-gray-400 flex items-center">
                                         <LogOut className="w-4 mr-2" />
                                         Logout
                                     </a>
