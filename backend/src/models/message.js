@@ -18,7 +18,8 @@ const Message = sequelize.define('Message', {
             model: 'consultations',
             key: 'id'
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'consultation_id'
     },
     senderId: {
         type: DataTypes.UUID,
@@ -27,18 +28,20 @@ const Message = sequelize.define('Message', {
             model: 'users',
             key: 'id'
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'sender_id'
     },
     seenAt: {
         type: DataTypes.DATE,
         allowNull: true,
+        field: 'seen_at'
     }
 }, {
     tableName: 'messages',
     timestamps: true,
     indexes: [
-        { fields: ['consultationId'] },
-        { fields: ['senderId'] }
+        { fields: ['consultation_id'] },
+        { fields: ['sender_id'] }
     ]
 });
 

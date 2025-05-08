@@ -1,12 +1,12 @@
-const express = require('express');
-const router = express.Router();
+const { Op } = require('sequelize');
+
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
 
 // Start a new conversation
 exports.create = async (req, res) => {
     try {
-        const { doctorId } = req.body;
+        const { doctorId, type } = req.body;
         const patientId = req.user.id;
 
         // Check if conversation already exists
@@ -15,13 +15,14 @@ exports.create = async (req, res) => {
         });
 
         if (existingConsultation) {
-            return res.json(existingConversation);
+            return res.json(existingConsultation);
         }
 
         // Create new conversation
         const consultation = await Consultation.create({
             patientId,
-            doctorId
+            doctorId,
+            type
         });
 
         res.status(201).json(consultation);
@@ -34,11 +35,12 @@ exports.create = async (req, res) => {
 // Get all conversations for current user
 exports.getConsultations = async (req, res) => {
     try {
+        console.log(req.user.id)
         const consultations = await Consultation.findAll({
             where: {
-                [Op.or]: [-
+                [Op.or]: [
                     { patientId: req.user.id },
-                { doctorId: req.user.id }
+                    { doctorId: req.user.id }
                 ]
             },
             include: [
@@ -54,6 +56,8 @@ exports.getConsultations = async (req, res) => {
                 }
             ]
         });
+
+        console.log(consultations)
 
         res.json(consultations);
     } catch (error) {

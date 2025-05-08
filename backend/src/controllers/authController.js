@@ -32,11 +32,11 @@ exports.signup = async (req, res, next) => {
         const existing = await User.findOne({ where: { email } });
         if (existing) return res.status(400).json({ error: 'Email already in use' });
 
-        const password_hash = await bcrypt.hash(password, 12);
+        const passwordHash = await bcrypt.hash(password, 12);
 
         const newUser = await User.create({
             email,
-            password_hash,
+            passwordHash,
             role
         }, { transaction });
 
@@ -99,7 +99,7 @@ exports.login = async (req, res, next) => {
 
         const user = await User.findOne({ where: { email } });
 
-        if (!user || !(await user.correctPassword(password, user.password_hash))) {
+        if (!user || !(await user.correctPassword(password, user.passwordHash))) {
             return res.status(400).json({ error: 'Incorrect email or password' });
         }
 

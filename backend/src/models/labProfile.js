@@ -16,12 +16,13 @@ const LabProfile = sequelize.define('LabProfile', {
             model: 'users',
             key: 'id',
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'user_id'
     },
-    labName: DataTypes.STRING,
+    labName: { type: DataTypes.STRING, field: 'lab_name' },
     accreditation: DataTypes.STRING,
     contact: DataTypes.STRING,
-    servicesOffered: DataTypes.TEXT,
+    servicesOffered: { type: DataTypes.TEXT, field: 'services_offered' }
 }, {
     tableName: 'lab_profiles',
     timestamps: true
