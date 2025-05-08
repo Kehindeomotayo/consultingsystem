@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { connectSocket } = useSocket();
+  const { socket } = useSocket();
   const router = useRouter();
   const { login } = useAuth();
 
@@ -52,9 +52,6 @@ export default function LoginPage() {
       const { token, user } = await response.json();
 
       login(token, user);
-
-      // Connect socket with the received token
-      connectSocket(token);
 
       // Redirect based on role
       if (user.role === 'doctor') {

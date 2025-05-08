@@ -1,4 +1,5 @@
 require('dotenv').config();
+const jwt = require('jsonwebtoken');
 const http = require('http');
 const socketIO = require('socket.io');
 const app = require('./app');
@@ -44,22 +45,24 @@ io.on('connection', (socket) => {
         socket.join('doctors_room');
     }
 
-    socket.on('request_consultation', async (data) => {
-        const consultation = await createConsultation(data);
+    socket.on('consultation_request', async (data) => {
+        console.log('I am here')
+        // const consultation = await createConsultation(data);
 
-        // Notify specific doctor
-        io.to(`user_${data.doctorId}`).emit('new_consultation_request', {
-            consultation,
-            patient: socket.user
-        });
+        // // Notify specific doctor
+        // io.to(`user_${data.doctorId}`).emit('new_consultation_request', {
+        //     consultation,
+        //     patient: socket.user
+        // });
     });
 
     // Real-time chat messages
     socket.on('send_message', async ({ consultationId, content }) => {
-        const message = await saveMessage(consultationId, content, socket.user.id);
+        console.log(content)
+        // const message = await saveMessage(consultationId, content, socket.user.id);
 
         // Broadcast to all participants in this consultation
-        io.to(`consultation_${consultationId}`).emit('new_message', message);
+        // io.to(`consultation_${consultationId}`).emit('new_message', message);
     });
 
     // Handle disconnection
