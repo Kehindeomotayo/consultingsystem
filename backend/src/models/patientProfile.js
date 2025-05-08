@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
 
 const PatientProfile = sequelize.define('PatientProfile', {
     id: {
@@ -31,8 +30,5 @@ const PatientProfile = sequelize.define('PatientProfile', {
     tableName: 'patient_profiles',
     timestamps: true
 });
-
-PatientProfile.belongsTo(User, { foreignKey: 'userId' });
-User.hasOne(PatientProfile, { foreignKey: 'userId' });
 
 module.exports = PatientProfile;

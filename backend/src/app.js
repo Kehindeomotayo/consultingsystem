@@ -6,6 +6,8 @@ const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
 
+require('./models/index');
+
 const app = express();
 
 app.use(cors({

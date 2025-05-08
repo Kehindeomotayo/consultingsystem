@@ -1,7 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
-const Consultation = require('./consultation');
 
 const Message = sequelize.define('Message', {
     id: {
@@ -43,9 +41,5 @@ const Message = sequelize.define('Message', {
         { fields: ['senderId'] }
     ]
 });
-
-// Associations
-Message.belongsTo(User, { as: 'sender', foreignKey: 'senderId' });
-Message.belongsTo(Consultation, { as: 'consultation', foreignKey: 'consultationId' });
 
 module.exports = Message;

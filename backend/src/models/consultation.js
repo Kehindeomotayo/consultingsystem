@@ -1,7 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
-const Message = require('./message');
 
 const Consultation = sequelize.define('Consultation', {
     id: {
@@ -48,14 +46,5 @@ const Consultation = sequelize.define('Consultation', {
         { fields: ['status'] }
     ]
 });
-
-Consultation.belongsTo(User, { as: 'patient', foreignKey: 'patientId' });
-Consultation.belongsTo(User, { as: 'doctor', foreignKey: 'doctorId' });
-
-Consultation.hasMany(Message, {
-    as: 'messages',
-    foreignKey: 'consultationId',
-    onDelete: 'CASCADE'
-})
 
 module.exports = Consultation;
