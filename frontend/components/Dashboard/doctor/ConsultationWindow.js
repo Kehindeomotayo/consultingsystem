@@ -33,7 +33,7 @@ export default function DoctorConsultationWindow({ selectedPatient }) {
       </h2>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 space-x-2 mb-4">
+      <div className="gap-2 space-x-2 mb-4">
         {tabs.map((tab) => (
           <button
             key={tab}

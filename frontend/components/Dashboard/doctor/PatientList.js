@@ -71,23 +71,23 @@ const patients = [
 
 export default function PatientList() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-4">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Patient List</h1>        
+        <h1 className="text-2xl font-semibold">Patient List</h1>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         {patients.map((patient) => (
           <div
             key={patient.id}
-            className="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between"
+            className="bg-white shadow-md rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300"
           >
             <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4">
               <Image
                 src={patient.image}
                 alt={patient.name}
                 fill
-                objectFit="cover"
+                className="object-cover"
               />
             </div>
             <div className="flex items-center -mt-12 justify-center">
@@ -103,15 +103,12 @@ export default function PatientList() {
             <p className="text-center text-sm text-gray-500">{patient.condition}</p>
             <p className="text-sm mt-2 text-gray-600">{patient.description}</p>
 
-            <div className="flex justify-between items-center mt-4">
-             
-              <a
-                href="#"
-                className="text-indigo-600 text-sm font-semibold hover:underline"
-              >
-                View Profile
-              </a>
-            </div>
+            <button
+              onClick={() => alert(`Viewing profile for ${patient.name}`)}
+              className="mt-4 w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-2 rounded-full text-sm font-semibold shadow hover:from-indigo-600 hover:to-purple-600 transition duration-300"
+            >
+              View Profile
+            </button>
           </div>
         ))}
       </div>
