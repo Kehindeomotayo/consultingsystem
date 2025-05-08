@@ -1,0 +1,63 @@
+Patient Data to be recorded
+
+PatientID:  PAT1  -- Probably autoincrement on display we use PAT-NUM
+Full Name: John Doe
+Mobile: 12345
+Email: johndoe@email.com
+Location: Abuja
+Gender: Male
+Date of Birth: 1990-05-05
+
+Medical Records 
+
+Existing Conditions:Asthma,Diabetes Type 2
+Past Surgeries:Appendectomy - 2015,Knee Surgery - 2020
+Allergies:Penicillin,Shellfish
+Medications:Metformin - 500mg, twice daily,Albuterol Inhaler - As needed
+
+
+
+Appointments
+PatientID:  PAT1
+DoctorID: DOC1
+Date: 
+Chats:
+VideoCall
+Prescription
+Test Recommended
+Referral Notes
+
+Test Results
+PatientID:  PAT1
+Test Name: 
+Date:
+Status: Pending/Completed
+Result: PDF or file attached
+
+Prescription
+PatientID:  PAT1
+Text: Amoxicillin 500mg - Twice daily for 7 days
+Date: 
+
+
+Medical reports
+Report Name : Blood Test - April 2025
+Date: 
+Results: Normal ranges observed. No anomalies.
+
+.... e.g. on display 
+Blood Test - April 2025
+Normal ranges observed. No anomalies.
+
+
+Messages
+To: PAT1
+From: Dr Amina
+Text: Your lab results are ready. Please review them.
+Date: May 5, 2025 - 10:15 AM
+
+
+
+
+
+
