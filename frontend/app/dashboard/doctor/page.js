@@ -9,6 +9,7 @@ import NotificationsPanel from '@/components/Dashboard/doctor/NotificationsPanel
 import QuickActions from '@/components/Dashboard/doctor/QuickActions';
 import PatientActivity from '@/components/Dashboard/doctor/PatientActivity';
 import { useState } from 'react';
+import DoctorProfile from '@/components/Dashboard/doctor/DoctorProfile';
 
 export default function DoctorDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -19,6 +20,7 @@ export default function DoctorDashboard() {
       <div className="flex flex-col flex-1 w-full">
         <Navbar setSidebarOpen={setSidebarOpen} />
         <main className="p-4 space-y-6">
+          <DoctorProfile/>
           <SummaryCards />
           <QuickActions />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

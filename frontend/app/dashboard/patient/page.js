@@ -8,6 +8,7 @@ import UpcomingAppointments from '@/components/Dashboard/patient/UpcomingAppoint
 import RecentConsultations from '@/components/Dashboard/patient/RecentConsultations';
 import NotificationsPanel from '@/components/Dashboard/patient/NotificationsPanel';
 import QuickActions from '@/components/Dashboard/patient/QuickActions';
+import PatientProfile from '@/components/Dashboard/patient/PatientProfile';
 
 export default function PatientDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -18,9 +19,11 @@ export default function PatientDashboard() {
       <div className="flex flex-col flex-1 w-full">
         <Navbar setSidebarOpen={setSidebarOpen} />
         <main className="p-4 space-y-6">
+          <PatientProfile />
           <SummaryCards />
           <QuickActions />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
             <UpcomingAppointments />
             <RecentConsultations />
             <NotificationsPanel />
