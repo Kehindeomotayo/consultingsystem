@@ -1,0 +1,96 @@
+'use client';
+
+import { X } from 'lucide-react';
+import Image from 'next/image';
+
+export default function LabProfileModal({ lab, onClose }) {
+  if (!lab) return null;
+
+  return (
+    <div
+      className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-xl w-full max-w-5xl shadow-2xl relative overflow-y-auto max-h-[90vh] animate-fade-in"
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-500 hover:text-black"
+        >
+          <X size={24} />
+        </button>
+
+        <div className="p-6">
+          <div className="mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">Lab Profile</h2>
+            <p className="text-gray-500">View detailed laboratory information.</p>
+          </div>
+
+          <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
+            <div className="relative h-48">
+              <img
+                src="/images/lab-banner.jpg"
+                alt="Banner"
+                className="object-cover w-full h-full"
+              />
+              <div className="absolute bottom-4 left-6 text-white drop-shadow">
+                <h3 className="text-xl font-bold">{lab.name}</h3>
+                <p className="text-sm">{lab.type}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="space-y-6">
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Type</h4>
+                <p className="text-sm text-gray-700">{lab.type}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Description</h4>
+                <p className="text-sm text-gray-700">{lab.description}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-2 bg-white rounded-xl shadow p-6">
+              <h4 className="text-lg font-semibold text-gray-800 mb-4">Contact Information</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
+                <div className="col-span-full mb-4 flex justify-center">
+                  <Image
+                    src={lab.image}
+                    alt="Lab"
+                    width={112}
+                    height={112}
+                    className="w-28 h-28 rounded-full object-cover shadow-md"
+                  />
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Lab Name</p>
+                  <p>{lab.name}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Type</p>
+                  <p>{lab.type}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Phone</p>
+                  <p>{lab.phone}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Email</p>
+                  <p>{lab.email}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">License Number</p>
+                  <p>{lab.license}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  
+    </div>
+  );
+}
