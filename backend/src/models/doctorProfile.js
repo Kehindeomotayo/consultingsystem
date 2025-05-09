@@ -18,6 +18,14 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
         onDelete: 'CASCADE',
         field: 'user_id'
     },
+    firstName: {
+        type: DataTypes.STRING,
+        field: 'first_name'
+    },
+    lastName: {
+        type: DataTypes.STRING,
+        field: 'last_name'
+    },
     specialization: DataTypes.STRING,
     licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
     yearsOfExperience: { type: DataTypes.INTEGER, field: 'years_of_experience' },
