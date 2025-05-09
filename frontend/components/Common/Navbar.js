@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false); // for mobile nav
+  const [open, setOpen] = useState(false);     // for dashboards dropdown
+
 
   return (
     <nav className="w-full px-6 py-4 bg-white border-b border-blue-100 shadow-sm fixed top-0 left-0 z-50">
@@ -25,9 +27,57 @@ export default function Navbar() {
               </a>
             </li>
           ))}
+          {/* Talk to a Doctor to go to login */}
+          <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
+            <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
+              <User className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="text-xs text-gray-500">Login / Sign up</span>
+              <a href="/login" className="flex items-center gap-1 font-semibold text-base">
+                My health <ChevronRight className="w-4 h-4" />
+              </a>
+            </div>
+          </li>
+          <div className="relative">
+            <button
+              onClick={() => setOpen(!open)}
+              className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm w-full"
+            >
+              <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
+                <User className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col leading-tight text-left">
+                <span className="text-xs text-gray-500">Dashboards</span>
+                <span className="flex items-center gap-1 font-semibold text-base">
+                  Access <ChevronDown className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
 
+            {open && (
+              <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
+                {[
+                  { label: "Patient Dashboard", href: "/dashboard/patient" },
+                  { label: "Doctor Dashboard", href: "/dashboard/doctor" },
+                  { label: "Lab Dashboard", href: "/dashboard/lab" },
+                  { label: "Pharmacy Dashboard", href: "/dashboard/pharmacy" },
+                  { label: "Admin Dashboard", href: "/dashboard/admin" },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {/* Login/Sign Up Buttons */}
-          <li className="flex gap-4">
+          {/* <li className="flex gap-4">
             <a
               href="/login"
               className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200"
@@ -40,7 +90,7 @@ export default function Navbar() {
             >
               Sign Up
             </a>
-          </li>
+          </li> */}
         </ul>
 
         {/* Hamburger Menu */}
@@ -66,9 +116,57 @@ export default function Navbar() {
               </a>
             </li>
           ))}
+          {/* Talk to a Doctor to go to login */}
+          <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
+            <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
+              <User className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="text-xs text-gray-500">Login / Sign up</span>
+              <a href="/login" className="flex items-center gap-1 font-semibold text-base">
+                My health <ChevronRight className="w-4 h-4" />
+              </a>
+            </div>
+          </li>
+          <div className="relative">
+            <button
+              onClick={() => setOpen(!open)}
+              className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm w-full"
+            >
+              <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
+                <User className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col leading-tight text-left">
+                <span className="text-xs text-gray-500">Dashboards</span>
+                <span className="flex items-center gap-1 font-semibold text-base">
+                  Access <ChevronDown className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
 
+            {open && (
+              <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
+                {[
+                  { label: "Patient Dashboard", href: "/dashboard/patient" },
+                  { label: "Doctor Dashboard", href: "/dashboard/doctor" },
+                  { label: "Lab Dashboard", href: "/dashboard/lab" },
+                  { label: "Pharmacy Dashboard", href: "/dashboard/pharmacy" },
+                  { label: "Admin Dashboard", href: "/dashboard/admin" },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {/* Mobile Login/Sign Up Buttons */}
-          <li className="flex gap-4">
+          {/* <li className="flex gap-4">
             <a
               href="/login"
               onClick={() => setIsOpen(false)}
@@ -83,7 +181,7 @@ export default function Navbar() {
             >
               Sign Up
             </a>
-          </li>
+          </li> */}
         </ul>
       )}
     </nav>
