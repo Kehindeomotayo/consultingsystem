@@ -18,6 +18,9 @@ const PatientProfile = sequelize.define('PatientProfile', {
         onDelete: 'CASCADE',
         field: 'user_id'
     },
+    firstName: { type: DataTypes.STRING, field: 'first_name' },
+    lastName: { type: DataTypes.STRING, field: 'last_name' },
+    middleName: { type: DataTypes.STRING, field: 'middle_name' },
     dateOfBirth: { type: DataTypes.DATE, field: 'date_of_birth' },
     gender: DataTypes.STRING,
     address: DataTypes.STRING,

@@ -6,6 +6,7 @@ const app = require('./app');
 const { sequelize } = require('./config/database');
 const logger = require('./utils/logger');
 const Consultation = require('./models/consultation');
+const Message = require('./models/message');
 
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
@@ -89,7 +90,6 @@ io.on('connection', (socket) => {
         try {
             const message = await Message.create({
                 consultationId,
-                senderId,
                 senderId: socket.user.id,
                 content,
             })

@@ -97,7 +97,31 @@ exports.login = async (req, res, next) => {
             return res.status(400).json({ error: 'Please provide email and password!' });
         }
 
-        const user = await User.findOne({ where: { email } });
+        const user = await User.findOne({
+            where: { email },
+            include: [
+                {
+                    association: 'patientProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
+                },
+                {
+                    association: 'doctorProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
+                }
+                // {
+                //     association: 'labProfile',
+                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
+                //     required: false
+                // },
+                // {
+                //     association: 'pharmacyProfile',
+                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
+                //     required: false
+                // }
+            ]
+        });
 
         if (!user || !(await user.correctPassword(password, user.passwordHash))) {
             return res.status(400).json({ error: 'Incorrect email or password' });
@@ -105,10 +129,18 @@ exports.login = async (req, res, next) => {
 
         const token = signToken(user);
 
+        const payload = {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            profile: user.role === 'patient' ? user.patientProfile : user.doctorProfile
+        }
+
         res.status(200).json({
             status: 'success',
             token,
-            user
+            user: payload
+
         });
     } catch (error) {
         console.log(error)
