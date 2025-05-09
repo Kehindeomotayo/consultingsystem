@@ -4,54 +4,99 @@ import { X } from 'lucide-react';
 import Image from 'next/image';
 
 export default function DoctorProfileModal({ doctor, onClose }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 backdrop-blur-sm transition">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl mx-4 md:mx-0 overflow-hidden animate-fadeIn">
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b">
-                    <h2 className="text-lg font-semibold">{doctor.name}'s Profile</h2>
-                    <button onClick={onClose} className="text-gray-500 hover:text-gray-800">
-                        <X />
-                    </button>
-                </div>
+  if (!doctor) return null;
 
-                {/* Content */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
-                    <div className="col-span-1 flex justify-center">
-                        <Image
-                            src={doctor.image}
-                            alt={doctor.name}
-                            width={120}
-                            height={120}
-                            className="rounded-full border-4 border-indigo-600 shadow-lg object-cover"
-                        />
-                    </div>
-                    <div className="md:col-span-2 space-y-2">
-                        <h3 className="text-xl font-bold text-gray-800">{doctor.name}</h3>
-                        <p className="text-indigo-600 font-medium">{doctor.specialization}</p>
-                        <p className="text-gray-600">{doctor.description}</p>
+  return (
+    <div
+      className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-xl w-full max-w-5xl shadow-2xl relative overflow-y-auto max-h-[90vh] animate-fade-in"
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-500 hover:text-black"
+        >
+          <X size={24} />
+        </button>
 
-                        <div className="mt-4">
-                            <p className="text-sm text-gray-500">License Number:</p>
-                            <p className="text-sm text-gray-800">KEN-MED-84728</p>
-                        </div>
-                        <div className="mt-2">
-                            <p className="text-sm text-gray-500">Email:</p>
-                            <p className="text-sm text-gray-800">doctor.email@example.com</p>
-                        </div>
-                    </div>
-                </div>
+        {/* Modal Content */}
+        <div className="p-6">
+          {/* Header */}
+          <div className="mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">Doctor Profile</h2>
+            <p className="text-gray-500">View and manage personal health information.</p>
+          </div>
 
-                {/* Footer */}
-                <div className="px-6 pb-6 flex justify-end">
-                    <button
-                        onClick={onClose}
-                        className="bg-gray-100 text-gray-700 px-4 py-2 rounded hover:bg-gray-200"
-                    >
-                        Close
-                    </button>
-                </div>
+          {/* Banner Section */}
+          <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
+            <div className="relative h-48">
+              <img
+                src="/images/doctor-banner.jpg"
+                alt="Banner"
+                className="object-cover w-full h-full"
+              />
+              <div className="absolute bottom-4 left-6 text-white drop-shadow">
+                <h3 className="text-xl font-bold">{doctor.name}</h3>
+                <p className="text-sm">{doctor.specialization}</p>
+              </div>
             </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Sidebar Info */}
+            <div className="space-y-6">
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Specializations</h4>
+                <p className="text-sm text-gray-700">{doctor.specialization}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Description</h4>
+                <p className="text-sm text-gray-700">{doctor.description}</p>
+              </div>
+            </div>
+
+            {/* Personal Info */}
+            <div className="lg:col-span-2 bg-white rounded-xl shadow p-6">
+              <h4 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
+                <div className="col-span-full mb-4 flex justify-center">
+                  <Image
+                    src={doctor.image}
+                    alt="Avatar"
+                    width={112}
+                    height={112}
+                    className="w-28 h-28 rounded-full object-cover shadow-md"
+                  />
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Full Name</p>
+                  <p>{doctor.name}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Specialization</p>
+                  <p>{doctor.specialization}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Phone</p>
+                  <p>{doctor.phone || '+254-712345678'}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Email</p>
+                  <p>{doctor.email || 'dr.example@example.com'}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">License Number</p>
+                  <p>{doctor.license || 'KEN-MED-84728'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-    );
+      </div>  
+    </div>
+  );
 }
