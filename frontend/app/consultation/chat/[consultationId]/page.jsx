@@ -13,7 +13,7 @@ export default function ChatPage() {
     const [newMsg, setNewMsg] = useState('');
     const [consultation, setConsultation] = useState(null);
     const bottomRef = useRef(null);
-    const { token } = useAuth();
+    const { token, user } = useAuth();
     console.log(token);
 
     const fetchMessages = async () => {
@@ -70,11 +70,10 @@ export default function ChatPage() {
 
         const message = {
             content: newMsg,
-            senderId: user.id,
-            receiverId: doctorId,
+            consultationId
         };
 
-        socket.emit('message:send', message);
+        socket.emit('send_message', message);
         setMessages((prev) => [...prev, { ...message, createdAt: new Date() }]);
         setNewMsg('');
     };

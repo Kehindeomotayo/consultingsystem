@@ -47,7 +47,7 @@ exports.getConsultations = async (req, res) => {
                 {
                     association: req.user.role === 'patient' ? 'doctor' : 'patient',
                     attributes: ['id', 'email', 'role'],
-                    // include: ['profile']
+                    include: [req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile']
                 },
                 {
                     association: 'messages',
@@ -89,13 +89,12 @@ exports.getConsultationMessages = async (req, res) => {
         const messages = await Message.findAll({
             where: { consultationId },
             order: [['createdAt', 'ASC']],
-            // include: [
-            //     {
-            //         association: 'sender',
-            //         attributes: ['id', 'email', 'role'],
-            //         include: ['profile']
-            //     }
-            // ]
+            include: [
+                {
+                    association: 'Sender',
+                    attributes: ['id', 'email', 'role'],
+                }
+            ]
         });
 
         res.json(messages);
