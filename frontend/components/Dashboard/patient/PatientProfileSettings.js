@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
-export default function DoctorProfileSettings() {
+export default function PatientProfileSettings() {
   const [darkMode, setDarkMode] = useState(false);
   const [profileImage, setProfileImage] = useState('/images/patient1.jpg');
   const [passwords, setPasswords] = useState({

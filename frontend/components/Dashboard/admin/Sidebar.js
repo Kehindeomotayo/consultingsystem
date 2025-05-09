@@ -1,11 +1,12 @@
 'use client';
 
-import { Users, Syringe, Microscope, FileText,PillBottle, Hospital } from 'lucide-react';
+import { Users, Syringe, Microscope, FileText,PillBottle, Hospital, Home } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const adminLinks = [
+    { name: 'Home', href: '/dashboard/admin', icon: Home },
     { name: 'Users', href: '/dashboard/admin/users', icon: Users },
     { name: 'Patients', href: '/dashboard/admin/patients', icon: Hospital },
     { name: 'Doctors', href: '/dashboard/admin/doctors', icon: Syringe },
