@@ -37,9 +37,11 @@ export default function Footer() {
         </p>
 
         <div className="flex justify-center md:justify-end gap-4 text-sm text-gray-500 dark:text-gray-400">
-          <a href="#privacy" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Privacy</a>
-          <a href="#terms" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Terms</a>
-          <a href="#contact" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Contact</a>
+          <a href="/privacy" target="_blank" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Privacy</a>
+          <a href="/terms" target="_blank" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Terms</a>
+          <a href="/agreementdoctor" target="_blank" className="hover:text-blue-700 dark:hover:text-blue-300 transition">SLA Doctors</a>
+          <a href="/agreementlabpharmacy" target="_blank" className="hover:text-blue-700 dark:hover:text-blue-300 transition">SLA Lab/Pharmacy</a>
+          <a href="/contact" className="hover:text-blue-700 dark:hover:text-blue-300 transition">Contact</a>
         </div>
       </div>
     </footer>

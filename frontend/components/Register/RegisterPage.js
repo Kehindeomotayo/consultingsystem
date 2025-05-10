@@ -5,7 +5,6 @@ import gsap from "gsap";
 export default function RegisterPage() {
   const formRef = useRef(null);
   const [role, setRole] = useState("patient");
-  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     gsap.fromTo(
@@ -44,8 +43,8 @@ export default function RegisterPage() {
               key={r}
               onClick={() => setRole(r)}
               className={`py-2 rounded-lg font-medium transition-all duration-300 ${role === r
-                  ? "bg-blue-800 text-white"
-                  : "bg-white border border-blue-300 text-blue-800"
+                ? "bg-blue-800 text-white"
+                : "bg-white border border-blue-300 text-blue-800"
                 }`}
             >
               {r.charAt(0).toUpperCase() + r.slice(1)}
@@ -109,6 +108,19 @@ export default function RegisterPage() {
               access sensitive patient data and agree to maintain full confidentiality
               in compliance with HIPAA/GDPR regulations and local laws. Any misuse or
               unauthorized access will lead to account suspension and legal action.
+              <br />
+              <input
+                type="checkbox"
+                id="SLAdoc"
+                required
+                className="mt-1"
+              /> {" "}
+              <label htmlFor="SLAdoc">
+                I agree to the{" "}
+                <a href="/agreementdoctor" className="underline hover:text-blue-700" target="_blank">
+                  Service Level Agreement
+                </a>
+              </label>
             </div>
           )}
 
@@ -159,15 +171,22 @@ export default function RegisterPage() {
 
           {(role === "lab" || role === "pharmacy") && (
             <p className="text-xs text-blue-800">
-              By registering, you agree to our{" "}
-              <button
-                type="button"
-                onClick={() => setShowModal(true)}
-                className="underline hover:text-blue-600"
-              >
-                Service Level Agreement
-              </button>
-              .
+              <input
+                type="checkbox"
+                id="SLAlabpharmacy"
+                required
+                className="mt-1"
+              /> {" "}
+              <label htmlFor="SLAlabpharmacy">
+                I agree to the{" "}
+                <a
+                  href="/agreementlabpharmacy"
+                  target="_blank"
+                  className="underline hover:text-blue-600"
+                >
+                  Service Level Agreement
+                </a>
+                .</label>
             </p>
           )}
 
@@ -187,96 +206,7 @@ export default function RegisterPage() {
         </p>
       </div>
 
-      {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white max-w-2xl p-6 rounded-xl shadow-xl overflow-y-auto max-h-[80vh] relative">
-            <h3 className="text-xl font-bold text-blue-900 mb-4 text-center">
-              Service Level Agreement (SLA)
-            </h3>
-            <div className="text-sm text-gray-800 space-y-3">
-              <p><strong>Between:</strong> [Virtual Health Provider Company Name] and [Third Party Name – Laboratory or Pharmacy]</p>
-              <p><strong>Effective Date:</strong> [Sign Up Date]<br /><strong>Duration:</strong> Renewable annually</p>
 
-              <p><strong>1. Purpose:</strong> This SLA outlines the terms under which [Third Party Name] provides services to support digital healthcare delivery.</p>
-
-              <p><strong>2. Scope of Services</strong></p>
-              <ul className="list-disc ml-5">
-                <li><strong>Lab Services:</strong> Accept and process test orders, handle patient samples, and deliver results within 24–48 hours.</li>
-                <li><strong>Pharmacy Services:</strong> Fulfill prescriptions, counsel on medications, and deliver within 4 hours in urban areas.</li>
-              </ul>
-
-              <p><strong>3. Service Performance Standards:</strong></p>
-              <table className="w-full text-xs border border-gray-300">
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th className="border px-2 py-1">Service Type</th>
-                    <th className="border px-2 py-1">SLA Metric</th>
-                    <th className="border px-2 py-1">Target Performance</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="border px-2 py-1">Lab Test Turnaround</td>
-                    <td className="border px-2 py-1">Time from sample receipt to result delivery</td>
-                    <td className="border px-2 py-1">95% within 48 hours</td>
-                  </tr>
-                  <tr>
-                    <td className="border px-2 py-1">Prescription Fulfillment</td>
-                    <td className="border px-2 py-1">Time to delivery or pickup</td>
-                    <td className="border px-2 py-1">90% within 4 hours</td>
-                  </tr>
-                  <tr>
-                    <td className="border px-2 py-1">Data Accuracy</td>
-                    <td className="border px-2 py-1">Error rate in results/prescriptions</td>
-                    <td className="border px-2 py-1">&lt;1% per month</td>
-                  </tr>
-                  <tr>
-                    <td className="border px-2 py-1">Availability</td>
-                    <td className="border px-2 py-1">System uptime</td>
-                    <td className="border px-2 py-1">99.5% monthly</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <p><strong>4. Responsibilities:</strong></p>
-              <p><strong>Provider:</strong> Ensure orders, urgent notifications, and platform reliability.<br />
-                <strong>Third Party:</strong> Provide timely services, maintain licenses, notify delays.</p>
-
-              <p><strong>5. Data Privacy & Compliance:</strong> Follow HIPAA/GDPR, encrypt data, report breaches within 24 hours.</p>
-
-              <p><strong>6. Monitoring:</strong> Monthly reviews, shared KPIs, breach follow-ups.</p>
-
-              <p><strong>7. Penalties:</strong> Repeated underperformance may lead to termination.</p>
-
-              <p><strong>8. Termination:</strong> 30-day notice or immediate on breach.</p>
-
-              <p><strong>9. Amendments:</strong> Only via written agreement signed by both parties.</p>
-
-              <p className="mt-4">
-                📄 <a
-                  href="/docs/sla.pdf"
-                  className="text-blue-700 underline hover:text-blue-900"
-                  download
-                >
-                  For full details, download the SLA here
-                </a>{" "}
-                or request a signed copy via{" "}
-                <a href="mailto:admin@healthportal.com" className="underline hover:text-blue-600">
-                  admin@healthportal.com
-                </a>.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowModal(false)}
-              className="absolute top-2 right-3 text-gray-600 hover:text-red-500 text-lg"
-              aria-label="Close"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
