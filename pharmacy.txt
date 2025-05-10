@@ -1,0 +1,28 @@
+Pharmacy Data 
+
+Full Name
+Email Address
+Password
+Pharmacy Name
+
+For Profile 
+Drug Categories  Antibiotics, Analgesics, Chronic Illness Meds, Vitamins & Supplements
+Contact
+Location
+Established
+Licence No
+
+Prescription
+
+PatientID
+PharmacyID
+Medicine
+Date
+
+Based on Prescription
+
+Have orders
+
+OrderID
+PrescriptionID
+Status Pending , Completed, Out of Stock
