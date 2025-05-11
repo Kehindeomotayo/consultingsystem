@@ -46,7 +46,12 @@ exports.getConsultations = async (req, res) => {
                 {
                     association: req.user.role === 'patient' ? 'doctor' : 'patient',
                     attributes: ['id', 'email', 'role'],
-                    include: [req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile']
+                    include: [{
+                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
+                        as: 'profile',
+                        attributes: { exclude: ['createdAt', 'updatedAt'] }
+
+                    }]
                 },
                 {
                     association: 'messages',
