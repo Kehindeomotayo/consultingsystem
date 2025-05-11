@@ -35,7 +35,6 @@ exports.create = async (req, res) => {
 // Get all conversations for current user
 exports.getConsultations = async (req, res) => {
     try {
-        console.log(req.user.id)
         const consultations = await Consultation.findAll({
             where: {
                 [Op.or]: [
@@ -67,10 +66,10 @@ exports.getConsultations = async (req, res) => {
 };
 
 // Get messages for a specific conversation
-exports.getConsultationMessages = async (req, res) => {    
+exports.getConsultationMessages = async (req, res) => {
     try {
         const { consultationId } = req.params;
-        console.log('Messages',consultationId);
+        console.log('Messages', consultationId);
 
         // Verify user has access to this conversation
         const consultation = await Consultation.findOne({
