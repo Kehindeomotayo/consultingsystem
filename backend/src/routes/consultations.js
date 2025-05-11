@@ -5,6 +5,7 @@ const consultationController = require('../controllers/consultationController');
 
 router.post('/', protect, consultationController.create);
 router.get('/', protect, consultationController.getConsultations);
+router.get('/:consultationId', protect, consultationController.getConsultation);
 router.get('/:consultationId/messages', protect, consultationController.getConsultationMessages)
 // router.get('/doctor', protect, consultationController.getDoctorConsultations);
 // router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);

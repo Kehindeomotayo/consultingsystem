@@ -2,12 +2,6 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 
 const protect = async (req, res, next) => {
-    console.log('headers', req.headers)
-    // const authHeader = req.headers.authorization;
-
-    // if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    //     return res.status(401).json({ error: 'You must be logged in to perform this action' });
-    // }
 
     const token = req.cookies?.token;
 
