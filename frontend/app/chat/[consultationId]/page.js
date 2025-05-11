@@ -1,9 +1,14 @@
-import ConsultationList from '@/components/consultation/ConsultationList';
+"use client"
+
+import { useParams } from 'next/navigation';
+
 import ChatMessages from '@/components/consultation/ChatMessages';
 
-export default function ConversationPage({
-    params,
-}) {
+export default function ConversationPage() {
+
+    const params = useParams();
+    const consultationId = params.consultationId
+
     if (!params) {
         return (
             <div className="flex-1 flex items-center justify-center">
@@ -13,16 +18,8 @@ export default function ConversationPage({
     }
     return (
         <>
-            <div className="hidden md:block md:w-80 lg:w-96 border-r">
-                <div className="h-full flex flex-col">
-                    <div className="p-4 border-b">
-                        <h2 className="text-xl font-semibold">Conversations</h2>
-                    </div>
-                    <ConsultationList />
-                </div>
-            </div>
             {params.consultationId ? (
-                <ChatMessages consultationId={params.consultationId} />
+                <ChatMessages consultationId={consultationId} />
             ) : (
                 <div className="flex items-center justify-center h-full">
                     <p>Select a conversation to start chatting</p>

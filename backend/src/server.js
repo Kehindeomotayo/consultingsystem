@@ -21,8 +21,14 @@ const io = socketIO(server, {
         origin: 'http://localhost:3000',
         methods: ['GET', 'POST'],
         credentials: true
-    }
+    },
+    serveClient: false,
+    pingInterval: 10000,
+    pingTimeout: 5000,
+    cookie: false
 });
+
+server.setMaxListeners(20);
 
 // socket authentication middleware
 io.use((socket, next) => {
@@ -113,8 +119,14 @@ io.on('connection', (socket) => {
         }
     });
 
+    const cleanup = () => {
+        socket.removeAllListeners();
+        socket.leave(`user_${socket.user.id}`);
+    }
+
     // Handle disconnection
     socket.on('disconnect', () => {
+        cleanup();
         console.log(`User ${socket.user.id} disconnected`);
     });
 })
@@ -194,6 +206,7 @@ process.on('uncaughtException', (err) => {
 // Graceful shutdown
 process.on('SIGTERM', () => {
     logger.info('SIGTERM received. Shutting down gracefully');
+    io.close();
     server.close(() => {
         logger.info('Process terminated');
         sequelize.close();
@@ -202,6 +215,7 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
     logger.info('SIGINT received. Shutting down gracefully');
+    io.close();
     server.close(() => {
         logger.info('Process terminated');
         sequelize.close();

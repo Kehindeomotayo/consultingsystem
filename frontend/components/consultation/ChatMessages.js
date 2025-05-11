@@ -97,7 +97,10 @@ export default function ChatMessages({ consultationId }) {
     const otherUser = conversation.patientId === user.userId
         ? conversation.doctor
         : conversation.patient;
-    const profile = otherUser.role === 'doctor' ? otherUser.doctorProfile
+
+    const isDoctor = otherUser.role === 'doctor';
+
+    const profile = isDoctor ? otherUser.doctorProfile
         : otherUser.patientProfile;
 
     return (
@@ -111,7 +114,7 @@ export default function ChatMessages({ consultationId }) {
                 </div>
                 <div className="ml-3">
                     <h2 className="text-lg font-semibold">
-                        Dr. {profile.firstName} {profile.lastName}
+                        {isDoctor ? 'Dr.' : ''} {profile.firstName} {profile.lastName}
                     </h2>
                     <p className="text-sm text-gray-500">{profile.specialization}</p>
                 </div>
@@ -120,7 +123,7 @@ export default function ChatMessages({ consultationId }) {
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
                 {messages.map((message) => (
                     <div
-                        key={message.id}
+                        key={message.createdAt}
                         className={`flex ${message.senderId === user.userId ? 'justify-end' : 'justify-start'}`}
                     >
                         <div
@@ -145,6 +148,7 @@ export default function ChatMessages({ consultationId }) {
             <div className="border-t p-4 bg-white">
                 <div className="flex gap-2">
                     <input
+                        id="messageInput"
                         type="text"
                         className="flex-1 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-stone-950"
                         value={newMessage}

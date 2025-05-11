@@ -14,6 +14,9 @@ export const SocketProvider = ({ children }) => {
         const socketInstance = io(process.env.NEXT_PUBLIC_BACKEND_URL, {
             withCredentials: true,
             autoConnect: false, // Wait until we have auth token
+            reconnectionAttempts: 5,
+            reconnectionDelay: 1000,
+            transports: ['websocket'],
         });
 
         setSocket(socketInstance);
