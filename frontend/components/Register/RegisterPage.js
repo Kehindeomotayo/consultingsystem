@@ -5,6 +5,8 @@ import gsap from "gsap";
 export default function RegisterPage() {
   const formRef = useRef(null);
   const [role, setRole] = useState("patient");
+  const [showModal, setShowModal] = useState(false);
+  const [slaAgreed, setSlaAgreed] = useState(false);
 
   useEffect(() => {
     gsap.fromTo(
@@ -24,6 +26,16 @@ export default function RegisterPage() {
     doctor: "Diaspora doctor or nurse",
     lab: "Lab uploading test results",
     pharmacy: "Pharmacy receiving prescriptions",
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!slaAgreed) {
+      alert("You must agree to the SLA before registering.");
+      return;
+    }
+    // Proceed with registration logic
+    alert("Registration submitted successfully!");
   };
 
   return (
@@ -53,7 +65,7 @@ export default function RegisterPage() {
           ))}
         </div>
 
-        <form className="space-y-5 text-black">
+        <form onSubmit={handleSubmit} className="space-y-5 text-black">
           <div>
             <label className="block text-blue-800 mb-1 font-medium">
               Full Name
@@ -129,9 +141,35 @@ export default function RegisterPage() {
             </div>
           )}
 
+          <div className="flex items-start space-x-2">
+            <input
+              type="checkbox"
+              id="slaAgree"
+              className="mt-1"
+              checked={slaAgreed}
+              onChange={(e) => setSlaAgreed(e.target.checked)}
+              required
+            />
+            <label htmlFor="slaAgree" className="text-sm text-blue-800">
+              I agree to the{" "}
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="underline text-blue-600 hover:text-blue-900"
+              >
+                SLA Terms & Conditions
+              </button>
+            </label>
+          </div>
+
           <button
             type="submit"
-            className="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 rounded-lg transition-all duration-300"
+            disabled={!slaAgreed}
+            className={`w-full font-semibold py-2 rounded-lg transition-all duration-300 ${
+              slaAgreed
+                ? "bg-blue-800 hover:bg-blue-900 text-white"
+                : "bg-gray-300 text-gray-600 cursor-not-allowed"
+            }`}
           >
             Register
           </button>
@@ -144,6 +182,41 @@ export default function RegisterPage() {
           </a>
         </p>
       </div>
+
+      {/* SLA Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+          <div className="bg-white w-full max-w-2xl p-6 rounded-lg shadow-lg relative max-h-[80vh] overflow-y-auto">
+            <h3 className="text-xl font-semibold text-blue-900 mb-4">
+              Service Level Agreement (SLA)
+            </h3>
+            <div className="text-sm text-gray-700 space-y-4">
+              {/* Replace with actual SLA content or dynamically inject from Word */}
+              <p>
+                By registering on this platform, you agree to comply with the
+                terms set forth in this SLA including responsibilities as a
+                doctor, patient, lab or pharmacy. The SLA outlines acceptable
+                use, confidentiality, response timelines, data handling, and
+                professional obligations.
+              </p>
+              <p>
+                Breach of this agreement may lead to suspension or termination
+                of your access depending on severity.
+              </p>
+              <p>
+                For full details, please download or request a signed copy from
+                admin@healthportal.com.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowModal(false)}
+              className="mt-6 bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-900"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

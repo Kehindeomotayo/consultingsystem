@@ -29,6 +29,7 @@ Referral Notes
 
 Test Results
 PatientID:  PAT1
+LabID
 Test Name: 
 Date:
 Status: Pending/Completed
@@ -36,6 +37,7 @@ Result: PDF or file attached
 
 Prescription
 PatientID:  PAT1
+PharmacyID: 
 Text: Amoxicillin 500mg - Twice daily for 7 days
 Date: 
 
