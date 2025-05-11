@@ -42,11 +42,10 @@ export default function RegisterPage() {
             <button
               key={r}
               onClick={() => setRole(r)}
-              className={`py-2 rounded-lg font-medium transition-all duration-300 ${
-                role === r
-                  ? "bg-blue-800 text-white"
-                  : "bg-white border border-blue-300 text-blue-800"
-              }`}
+              className={`py-2 rounded-lg font-medium transition-all duration-300 ${role === r
+                ? "bg-blue-800 text-white"
+                : "bg-white border border-blue-300 text-blue-800"
+                }`}
             >
               {r.charAt(0).toUpperCase() + r.slice(1)}
             </button>
@@ -102,6 +101,47 @@ export default function RegisterPage() {
               />
             </div>
           )}
+          {/* Doctor confidentiality notice */}
+          {role === "doctor" && (
+            <div className="bg-blue-50 border border-blue-200 p-3 rounded-md text-sm text-blue-900">
+              By registering as a medical professional, you acknowledge that you will
+              access sensitive patient data and agree to maintain full confidentiality
+              in compliance with HIPAA/GDPR regulations and local laws. Any misuse or
+              unauthorized access will lead to account suspension and legal action.
+              <br />
+              <input
+                type="checkbox"
+                id="SLAdoc"
+                required
+                className="mt-1"
+              /> {" "}
+              <label htmlFor="SLAdoc">
+                I agree to the{" "}
+                <a href="/agreementdoctor" className="underline hover:text-blue-700" target="_blank">
+                  Service Level Agreement
+                </a>
+              </label>
+            </div>
+          )}
+
+          {/* Patient terms & conditions checkbox */}
+          {role === "patient" && (
+            <div className="flex items-start gap-2 text-sm text-blue-900">
+              <input
+                type="checkbox"
+                id="terms"
+                required
+                className="mt-1"
+              />
+              <label htmlFor="terms">
+                I agree to the{" "}
+                <a href="/terms" className="underline hover:text-blue-700" target="_blank">
+                  Terms and Conditions
+                </a>
+                .
+              </label>
+            </div>
+          )}
 
           {role === "lab" && (
             <div>
@@ -129,6 +169,27 @@ export default function RegisterPage() {
             </div>
           )}
 
+          {(role === "lab" || role === "pharmacy") && (
+            <p className="text-xs text-blue-800">
+              <input
+                type="checkbox"
+                id="SLAlabpharmacy"
+                required
+                className="mt-1"
+              /> {" "}
+              <label htmlFor="SLAlabpharmacy">
+                I agree to the{" "}
+                <a
+                  href="/agreementlabpharmacy"
+                  target="_blank"
+                  className="underline hover:text-blue-600"
+                >
+                  Service Level Agreement
+                </a>
+                .</label>
+            </p>
+          )}
+
           <button
             type="submit"
             className="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 rounded-lg transition-all duration-300"
@@ -144,6 +205,8 @@ export default function RegisterPage() {
           </a>
         </p>
       </div>
+
+
     </section>
   );
 }

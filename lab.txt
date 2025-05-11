@@ -1,0 +1,37 @@
+Lab Data to be stored
+
+LabID
+Full Name
+Email Address
+Password
+Laboratory Name
+
+
+For Profile 
+Lab Specializations
+Contact
+Location
+Established
+Accreditation
+
+
+Sample Part
+
+Sample Name
+Sample Type
+Date
+
+According to Sample Offer Results
+
+Sample Name, Sample Type -- Probably SAMPLEID for this
+
+Result Satus Pending, Completed
+
+
+Sample Tracking Base on Sample Part 
+
+SAMPLEID 
+Patient Name
+Test Blood, Urine, etc
+Status In Transit, Received, Processing
+Date

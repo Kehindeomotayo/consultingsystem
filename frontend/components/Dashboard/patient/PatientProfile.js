@@ -66,6 +66,14 @@ export default function PatientProfile() {
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
                     <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
+                        <div className="relative left-6">
+                            <img
+                                src="/images/patient1.jpg"
+                                alt="Patient Avatar"
+                                className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
+                            />
+                        </div>
+
                         <div>
                             <p className="font-medium text-gray-600">Full Name</p>
                             <p>Jane Doe</p>

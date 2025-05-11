@@ -4,10 +4,10 @@ import { useState } from 'react';
 import Sidebar from '@/components/Dashboard/pharmacy/Sidebar';
 import PharmacyOverview from '@/components/Dashboard/pharmacy/PharmacyOverview';
 import PrescriptionHistory from '@/components/Dashboard/pharmacy/PrescriptionHistory';
-import MedicationInventory from '@/components/Dashboard/pharmacy/MedicationInventory';
 import Orders from '@/components/Dashboard/pharmacy/Orders';
 import Notifications from '@/components/Dashboard/pharmacy/Notifications';
 import Navbar from '@/components/Dashboard/pharmacy/Navbar';
+import PharmacyProfile from '@/components/Dashboard/pharmacy/PharmacyProfile';
 export default function PharmacyDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -19,9 +19,9 @@ export default function PharmacyDashboard() {
               <Navbar setSidebarOpen={setSidebarOpen} />
         {/* Content Sections */}
         <main className="p-4 space-y-6">
+          <PharmacyProfile/>
           <PharmacyOverview />
           <PrescriptionHistory />
-          <MedicationInventory />
           <Orders />
           <Notifications />
         </main>

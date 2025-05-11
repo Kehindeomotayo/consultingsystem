@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-const tabs = ['Chat', 'Prescribe', 'Test Recommendations', 'Referral Notes'];
+const tabs = ['Chat','Video Call', 'Prescribe', 'Test Recommendations', 'Referral Notes'];
 
 export default function DoctorConsultationWindow({ selectedPatient }) {
   const [activeTab, setActiveTab] = useState('Chat');
@@ -33,15 +33,14 @@ export default function DoctorConsultationWindow({ selectedPatient }) {
       </h2>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 space-x-2 mb-4">
+      <div className="gap-2 space-x-2 mb-4">
         {tabs.map((tab) => (
           <button
             key={tab}
-            className={`px-4 py-2 mt-3 rounded ${
-              activeTab === tab
+            className={`px-4 py-2 mt-3 rounded ${activeTab === tab
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-200 text-gray-700'
-            }`}
+              }`}
             onClick={() => setActiveTab(tab)}
           >
             {tab}
@@ -77,6 +76,14 @@ export default function DoctorConsultationWindow({ selectedPatient }) {
         </div>
       )}
 
+      {activeTab === 'Video Call' && (
+        <div className="text-center text-blue-700 font-medium">
+          <p>Video call feature will launch here (WebRTC / Twilio integration).</p>
+          <button className="mt-4 bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+            Start Video Call
+          </button>
+        </div>
+      )}
       {activeTab === 'Prescribe' && (
         <div>
           <textarea

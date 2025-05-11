@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Navbar({ setSidebarOpen }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -13,7 +14,7 @@ export default function Navbar({ setSidebarOpen }) {
     ];
 
     return (
-        <header className="bg-gray-400 shadow px-4 py-3 flex justify-between items-center">
+        <header className="bg-white shadow px-4 py-3 flex justify-between items-center">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden">
                 <Menu className="h-6 w-6" />
             </button>
@@ -29,7 +30,6 @@ export default function Navbar({ setSidebarOpen }) {
                         setDropdownOpen(false);
                     }}
                 >
-
                     <Bell className="h-6 w-6 text-gray-700" />
                     {notifications.length > 0 && (
                         <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
@@ -50,9 +50,11 @@ export default function Navbar({ setSidebarOpen }) {
                                     </div>
                                 ))}
                             </div>
-                            <div className="text-center text-sm py-2 text-red-600 hover:bg-gray-500 cursor-pointer">
-                                View All
-                            </div>
+                            <Link href="/dashboard/admin/notifications">
+                                <div className="text-center text-sm py-2 text-red-600 hover:bg-gray-500 cursor-pointer">
+                                    View All
+                                </div>
+                            </Link>
                         </div>
                     )}
                 </div>
@@ -71,9 +73,24 @@ export default function Navbar({ setSidebarOpen }) {
                     {dropdownOpen && (
                         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
                             <ul className="text-sm text-gray-700">
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><User className="w-4 mr-2" />View Profile</li>
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><Settings className="w-4 mr-2" />Settings</li>
-                                <li className="px-4 py-2 hover:bg-gray-400 flex items-center"><LogOut className="w-4 mr-2" />Logout</li>
+                                <li>
+                                    <Link href="/dashboard/admin/profile" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <User className="w-4 mr-2" />
+                                        View Profile
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/dashboard/admin/settings" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <Settings className="w-4 mr-2" />
+                                        Settings
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                        <LogOut className="w-4 mr-2" />
+                                        Logout
+                                    </Link>
+                                </li>
                             </ul>
                         </div>
                     )}
