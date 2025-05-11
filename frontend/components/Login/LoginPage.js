@@ -10,7 +10,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { socket } = useSocket();
   const router = useRouter();
   const { login } = useAuth();
 
@@ -35,13 +34,12 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:3001/api/auth/login', {
+      const response = await fetch('/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ email, password }),
-        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -49,9 +47,9 @@ export default function LoginPage() {
         throw new Error(errorData.error || 'Login failed');
       }
 
-      const { token, user } = await response.json();
+      const { user } = await response.json();
 
-      login(token, user);
+      login(user);
 
       // Redirect based on role
       if (user.role === 'doctor') {
