@@ -7,38 +7,45 @@ const AuthContext = createContext(undefined);
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const savedToken = localStorage.getItem("token");
-        const savedUser = localStorage.getItem("user");
+        const fetchUser = async () => {
+            try {
+                const res = await fetch("/api/me", {
+                    method: "GET",
+                    credentials: "include",
+                });
 
-        if (savedToken && savedUser) {
-            setToken(savedToken);
-            setUser(JSON.parse(savedUser));
-        }
+                if (!res.ok) throw new Error("Not authenticated");
+
+                const data = await res.json();
+                setUser(data.user);
+            } catch (err) {
+                setUser(null);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUser();
     }, []);
 
-    const login = (token, user) => {
-        setToken(token);
+    const login = (user) => {
         setUser(user);
-        localStorage.setItem("token", token);
-        localStorage.setItem("user", JSON.stringify(user));
     };
 
-    const logout = () => {
-        setToken(null);
+    const logout = async () => {
+        await fetch("/api/logout", { method: "POST", credentials: "include" });
         setUser(null);
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
     };
 
     return (
         <AuthContext.Provider
             value={{
                 user,
-                token,
-                isAuthenticated: !!token,
+                isAuthenticated: !!user,
+                loading,
                 login,
                 logout,
             }}
