@@ -1,36 +1,31 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SocketProvider } from "@/context/SocketContext";
-import { AuthProvider } from "@/context/AuthContext";
+import localFont from "next/font/local";
 
-const geistSans = Geist({
+// Use local Geist Sans
+const geistSans = localFont({
+  src: [
+    {
+      path: "../public/fonts/geist/Geist-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+  ],
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata = {
   title: "HealthConnect - Accessible Healthcare for Africa",
-  description: "Consult diaspora doctors, access lab results, and manage health records securely.",
+  description:
+    "Consult diaspora doctors, access lab results, and manage health records securely.",
 };
-
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        suppressHydrationWarning
-      >
-        <AuthProvider>
-          <SocketProvider>
-            {children}
-          </SocketProvider>
-        </AuthProvider>
+    <html lang="en" className={geistSans.variable}>
+      <body className="antialiased">
+        {children}
       </body>
     </html>
   );
