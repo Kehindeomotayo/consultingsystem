@@ -1,9 +1,7 @@
 import { cookies } from "next/headers";
 
 export async function GET(req, { params }) {
-    console.log('My name is Derrick')
     const cookie = await cookies();
-    console.log("cookie", cookie);
     const token = cookie.get("token")?.value;
 
     if (!token) {
@@ -15,25 +13,20 @@ export async function GET(req, { params }) {
         });
     }
 
-    const { consultationId } = params;
-
-    console.log('heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeere');
-
-    console.log('token', token);
-    console.log('consultationId', consultationId);
+    const { consultationId } = await params;
 
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/consultations/${consultationId}/messages`, {
             method: 'GET',
             headers: {
-                Authorization: `Bearer ${token}`
+                cookie: req.headers.get("cookie") || "",
             },
         });
 
         if (!response.ok) {
             throw new Error('Failed to fetch messages');
         }
-        console.log('response', response);
+
         const data = await response.json();
         return new Response(JSON.stringify(data), { status: 200 });
     } catch (error) {

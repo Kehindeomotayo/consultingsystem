@@ -17,12 +17,10 @@ export default function ChatPage() {
 
     const fetchMessages = async () => {
         const url = `/api/consultations/${consultationId}/messages`;
-        console.log('Fetching from:', url);
 
         try {
             const res = await fetch(url);
             const data = await res.json();
-            console.log(data)
             setMessages(data);
         } catch (err) {
             console.error('Error loading messages', err);
@@ -86,7 +84,7 @@ export default function ChatPage() {
 
             <div className="flex-1 overflow-y-auto space-y-2">
                 {messages.map((msg, idx) => {
-                    const isSender = msg.senderId === user.id;
+                    const isSender = msg.senderId === user.userId;
                     return (
                         <div
                             key={idx}
