@@ -4,9 +4,9 @@ import Navbar from '@/components/Dashboard/admin/Navbar';
 import Sidebar from '@/components/Dashboard/admin/Sidebar';
 import { useState } from 'react';
 
-// import UserRoleDistribution from '@/components/Dashboard/admin/UserRoleDistribution';
+import UserRoleDistribution from '@/components/Dashboard/admin/UserRoleDistribution';
 import ConsultationsReport from '@/components/Dashboard/admin/ConsultationsReport';
-// import MonthlyActivityChart from '@/components/Dashboard/admin/MonthlyActivityChart';
+import MonthlyActivityChart from '@/components/Dashboard/admin/MonthlyActivityChart';
 import ReportDownloadCard from '@/components/Dashboard/admin/ReportDownloadCard';
 
 export default function AdminReports() {
@@ -21,11 +21,11 @@ export default function AdminReports() {
           <h1 className="text-2xl font-bold">Reports & Analytics</h1>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* <UserRoleDistribution /> */}
+            <UserRoleDistribution />
             <ConsultationsReport />
           </div>
 
-          {/* <MonthlyActivityChart /> */}
+          <MonthlyActivityChart />
           <ReportDownloadCard />
         </main>
       </div>
