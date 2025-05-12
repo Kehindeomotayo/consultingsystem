@@ -129,25 +129,29 @@ exports.verifyEmail = async (req, res, next) => {
         switch (user.role) {
             case 'patient':
                 profile = await PatientProfile.create({
-                    userId: newUser.id
+                    userId: user.id,
+                    firstName: user.firstName,
+                    lastName: user.lastName
                 }, { transaction });
                 break;
 
             case 'doctor':
                 profile = await DoctorProfile.create({
-                    userId: newUser.id
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    userId: user.id
                 }, { transaction });
                 break;
 
             case 'lab':
                 profile = await LabProfile.create({
-                    userId: newUser.id,
+                    userId: user.id,
                 }, { transaction });
                 break;
 
             case 'pharmacy':
                 profile = await PharmacyProfile.create({
-                    userId: newUser.id
+                    userId: user.id
                 }, { transaction });
                 break;
 
@@ -157,7 +161,7 @@ exports.verifyEmail = async (req, res, next) => {
 
         await transaction.commit();
 
-        const token = signToken(newUser);
+        const token = signToken(user);
 
         res.status(201).json({
             status: 'success',
