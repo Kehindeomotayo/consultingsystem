@@ -108,7 +108,6 @@ exports.getConsultations = async (req, res) => {
 exports.getConsultationMessages = async (req, res) => {
     try {
         const { consultationId } = req.params;
-        console.log('Messages', consultationId);
 
         // Verify user has access to this conversation
         const consultation = await Consultation.findOne({
