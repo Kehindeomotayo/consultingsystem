@@ -1,5 +1,6 @@
 require('dotenv').config();
 const jwt = require('jsonwebtoken');
+const cookie = require('cookie');
 const http = require('http');
 const socketIO = require('socket.io');
 const app = require('./app');
@@ -25,8 +26,14 @@ const io = socketIO(server, {
 
 // socket authentication middleware
 io.use((socket, next) => {
-    const token = socket.handshake.auth.token;
-    if (!token) return next(new Error('Authentication error'));
+    const rawCookie = socket.handshake.headers.cookie;
+    if (!rawCookie) return next(new Error('No cookie found'));
+
+    const parsed = cookie.parse(rawCookie);
+    const token = parsed.token;
+    if (!token) return next(new Error('No token found'));
+
+    // Verify JWT token
 
     jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
         if (err) return next(new Error('Authentication error'));

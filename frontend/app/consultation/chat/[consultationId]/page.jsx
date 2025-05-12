@@ -11,17 +11,17 @@ export default function ChatPage() {
     const { socket, isConnected } = useSocket();
     const [messages, setMessages] = useState([]);
     const [newMsg, setNewMsg] = useState('');
-    const [consultation, setConsultation] = useState(null);
     const bottomRef = useRef(null);
-    const { token, user } = useAuth();
-    console.log(token);
+
+    const { user } = useAuth();
 
     const fetchMessages = async () => {
+        const url = `/api/consultations/${consultationId}/messages`;
+
         try {
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/consultations/${consultationId}/messages`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setMessages(res.data);
+            const res = await fetch(url);
+            const data = await res.json();
+            setMessages(data);
         } catch (err) {
             console.error('Error loading messages', err);
         }
@@ -84,7 +84,7 @@ export default function ChatPage() {
 
             <div className="flex-1 overflow-y-auto space-y-2">
                 {messages.map((msg, idx) => {
-                    const isSender = msg.senderId === user.id;
+                    const isSender = msg.senderId === user.userId;
                     return (
                         <div
                             key={idx}

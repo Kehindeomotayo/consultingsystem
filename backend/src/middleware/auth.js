@@ -2,13 +2,15 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 
 const protect = async (req, res, next) => {
-    const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'You must be logged in to perform this action' });
+    const token = req.cookies?.token;
+
+    if (!token) {
+        console.log('No token found in cookies');
+        return res.status(401).json({
+            error: 'Not authorized, no token found in cookies'
+        });
     }
-
-    const token = authHeader.split(' ')[1];
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);

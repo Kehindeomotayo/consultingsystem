@@ -8,38 +8,32 @@ import { useAuth } from '@/hooks/useAuth';
 
 export default function DoctorsList() {
     const [doctors, setDoctors] = useState([]);
-    const { token } = useAuth();
-    const { socket } = useSocket();
     const router = useRouter();
     const [loadingConversations, setLoadingConversations] = useState({});
 
     useEffect(() => {
-        if (!token) return;
 
         const fetchDoctors = async () => {
             try {
-                const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/doctors`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                const res = await fetch("/api/doctors", {
+                    method: "GET",
+                    credentials: "include",
                 });
-                console.log(res.data)
-                setDoctors(res.data);
+                const data = await res.json();
+                setDoctors(data);
             } catch (err) {
                 console.error('Failed to fetch doctors:', err);
             }
         };
-
         fetchDoctors();
-    }, [token]);
+    }, []);
 
     const startChat = async (doctorId) => {
         try {
             setLoadingConversations(prev => ({ ...prev, [doctorId]: true }));
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/consultations`, {
+            const response = await fetch('/api/consultations', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({ doctorId, type: "text" })
             });
 

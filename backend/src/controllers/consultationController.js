@@ -32,10 +32,45 @@ exports.create = async (req, res) => {
     }
 };
 
+exports.getConsultation = async (req, res) => {
+    try {
+        const { consultationId } = req.params;
+
+        // Verify user has access to this conversation
+        const consultation = await Consultation.findOne({
+            where: {
+                id: consultationId,
+                [Op.or]: [
+                    { patientId: req.user.id },
+                    { doctorId: req.user.id }
+                ]
+            },
+            include: [
+                {
+                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [{
+                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
+                        as: 'profile',
+                        attributes: { exclude: ['createdAt', 'updatedAt'] }
+                    }]
+                }
+            ]
+        });
+        if (!consultation) {
+            return res.status(404).json({ error: 'Conversation not found' });
+        }
+        res.json(consultation);
+    }
+    catch (error) {
+        console.error('Error fetching conversation:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 // Get all conversations for current user
 exports.getConsultations = async (req, res) => {
     try {
-        console.log(req.user.id)
         const consultations = await Consultation.findAll({
             where: {
                 [Op.or]: [
@@ -47,7 +82,12 @@ exports.getConsultations = async (req, res) => {
                 {
                     association: req.user.role === 'patient' ? 'doctor' : 'patient',
                     attributes: ['id', 'email', 'role'],
-                    include: [req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile']
+                    include: [{
+                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
+                        as: 'profile',
+                        attributes: { exclude: ['createdAt', 'updatedAt'] }
+
+                    }]
                 },
                 {
                     association: 'messages',
@@ -56,8 +96,6 @@ exports.getConsultations = async (req, res) => {
                 }
             ]
         });
-
-        console.log(consultations)
 
         res.json(consultations);
     } catch (error) {
@@ -70,6 +108,7 @@ exports.getConsultations = async (req, res) => {
 exports.getConsultationMessages = async (req, res) => {
     try {
         const { consultationId } = req.params;
+        console.log('Messages', consultationId);
 
         // Verify user has access to this conversation
         const consultation = await Consultation.findOne({
