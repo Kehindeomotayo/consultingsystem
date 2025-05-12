@@ -8,6 +8,7 @@ const { sequelize } = require('./config/database');
 const logger = require('./utils/logger');
 const Consultation = require('./models/consultation');
 const Message = require('./models/message');
+const User = require('./models/user');
 
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
@@ -53,12 +54,29 @@ io.on('connection', (socket) => {
     console.log(`User ${socket.user.id} connected`);
 
     // join user to their personal room
-    socket.join(`user_${socket.user.id}`);
+    // socket.join(`user_${socket.user.id}`);
 
     // join consulttion rooms if needed
-    if (socket.user.role === 'doctor') {
-        socket.join('doctors_room');
+    socket.on('join-consultation', async (consultationId) => {
+        try {
+            if (!consultationId) {
+                socket.emit('error', { message: 'Consultation ID is required' });
+                return;
+            }
+
+            const consultation = await Consultation.findOne({ where: { id: consultationId } });
+            if (!consultation) {
+                socket.emit('error', { message: 'Consultation not found' });
+                return;
+            }
+
+            socket.join(`consultation_${consultationId}`);
+            console.log(`User ${socket.user.id} joined consultation room ${consultationId}`);
+        } catch (error) {
+            console.error('Error joining consultation room:', error);
+        }
     }
+    );
 
     socket.on('start_chat', async ({ doctorId }, callback) => {
         try {
@@ -99,7 +117,7 @@ io.on('connection', (socket) => {
     });
 
     // Real-time chat messages
-    socket.on('send_message', async ({ consultationId, content }) => {
+    socket.on('send-message', async ({ consultationId, content }) => {
         try {
             const message = await Message.create({
                 consultationId,
@@ -107,15 +125,12 @@ io.on('connection', (socket) => {
                 content,
             })
 
-            io.to(`consultation_${consultationId}`).emit('new_message', {
-                id: message.id,
-                content: message.content,
-                senderId: socket.user.id,
-                createdAt: message.createdAt
-            });
+            const fullMessage = await Message.findByPk(message.id);
+
+            io.to(`consultation_${consultationId}`).emit('new-message', fullMessage);
         } catch (error) {
             console.error('❌ Failed to send message:', error);
-            socket.emit('message_error', { error: 'Failed to send message.' });
+            socket.emit('message-error', { error: 'Failed to send message.' });
         }
     });
 

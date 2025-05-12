@@ -41,19 +41,7 @@ export default function ChatMessages({ consultationId }) {
 
         if (!socket) return;
 
-        socket.emit('join-room', consultationId); // optional: join room per consultation
-
-        socket.on('message:receive', (message) => {
-            setMessages((prev) => [...prev, message]);
-        });
-
-        return () => {
-            socket.off('message:receive');
-        };
-    }, [socket, consultationId]);
-
-    useEffect(() => {
-        if (!socket || !consultationId) return;
+        socket.emit('join-consultation', consultationId);
 
         const handleNewMessage = (message) => {
             if (message.consultationId === consultationId) {
@@ -61,10 +49,10 @@ export default function ChatMessages({ consultationId }) {
             }
         };
 
-        socket.on('new_message', handleNewMessage);
+        socket.on('new-message', handleNewMessage);
 
         return () => {
-            socket.off('new_message', handleNewMessage);
+            socket.off('new-message', handleNewMessage);
         };
     }, [socket, consultationId]);
 
@@ -81,12 +69,12 @@ export default function ChatMessages({ consultationId }) {
             consultationId
         };
 
-        socket.emit('send_message', message, (response) => {
+        socket.emit('send-message', message, (response) => {
             if (response.error) {
                 console.error('Error sending message:', response.error);
             }
         });
-        setMessages((prev) => [...prev, { ...message, createdAt: new Date() }]);
+        
         setNewMessage('');
     };
 
