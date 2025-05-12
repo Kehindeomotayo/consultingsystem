@@ -6,9 +6,14 @@ const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
 
+require('./models/index');
+
 const app = express();
 
-app.use(cors());
+app.use(cors({
+    origin: 'http://localhost:3000',
+    credentials:true
+}));
 app.use(helmet());
 app.use(express.json());
 

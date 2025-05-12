@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
-const User = require('./user');
 
 const DoctorProfile = sequelize.define('DoctorProfile', {
     id: {
@@ -16,19 +15,25 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
             model: 'users',
             key: 'id',
         },
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
+        field: 'user_id'
+    },
+    firstName: {
+        type: DataTypes.STRING,
+        field: 'first_name'
+    },
+    lastName: {
+        type: DataTypes.STRING,
+        field: 'last_name'
     },
     specialization: DataTypes.STRING,
-    licenceNumber: DataTypes.STRING,
-    yearsOfExperience: DataTypes.INTEGER,
+    licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
+    yearsOfExperience: { type: DataTypes.INTEGER, field: 'years_of_experience' },
     education: DataTypes.TEXT,
-    hospitalAffiliation: DataTypes.STRING
+    hospitalAffiliation: { type: DataTypes.STRING, field: 'hospital_affiliation' }
 }, {
     tableName: 'doctor_profiles',
     timestamps: true
 });
-
-DoctorProfile.belongsTo(User, { foreignKey: 'userId' });
-User.hasOne(DoctorProfile, { foreignKey: 'userId' });
 
 module.exports = DoctorProfile;

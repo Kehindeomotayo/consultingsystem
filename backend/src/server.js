@@ -1,8 +1,12 @@
 require('dotenv').config();
+const jwt = require('jsonwebtoken');
 const http = require('http');
+const socketIO = require('socket.io');
 const app = require('./app');
 const { sequelize } = require('./config/database');
 const logger = require('./utils/logger');
+const Consultation = require('./models/consultation');
+const Message = require('./models/message');
 
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
@@ -10,6 +14,103 @@ app.set('port', port);
 
 // Create HTTP server
 const server = http.createServer(app);
+
+const io = socketIO(server, {
+    cors: {
+        origin: 'http://localhost:3000',
+        methods: ['GET', 'POST'],
+        credentials: true
+    }
+});
+
+// socket authentication middleware
+io.use((socket, next) => {
+    const token = socket.handshake.auth.token;
+    if (!token) return next(new Error('Authentication error'));
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+        if (err) return next(new Error('Authentication error'));
+        socket.user = decoded;
+        next();
+    });
+});
+
+//connection handler
+io.on('connection', (socket) => {
+    console.log(`User ${socket.user.id} connected`);
+
+    // join user to their personal room
+    socket.join(`user_${socket.user.id}`);
+
+    // join consulttion rooms if needed
+    if (socket.user.role === 'doctor') {
+        socket.join('doctors_room');
+    }
+
+    socket.on('start_chat', async ({ doctorId }, callback) => {
+        try {
+            const patientId = socket.user.id;
+
+            let consultation = await Consultation.findOne({
+                where: {
+                    patientId,
+                    doctorId,
+                },
+            });
+
+            if (!consultation) {
+                consultation = await Consultation.create({
+                    patientId,
+                    doctorId,
+                    type: 'text',
+                    status: 'active',
+                });
+            }
+
+            const consultationRoom = `consultation_${consultation.id}`;
+
+            socket.join(consultationRoom);
+
+            io.to(`user_${doctorId}`).emit('new_consultation_request', {
+                consultation,
+                patient: socket.user,
+            });
+
+            if (callback) callback({ success: true, consultationId: consultation.id });
+
+        } catch (err) {
+            console.error('start_chat error:', err);
+            if (callback) callback({ success: false, error: 'Failed to start chat.' });
+        }
+
+    });
+
+    // Real-time chat messages
+    socket.on('send_message', async ({ consultationId, content }) => {
+        try {
+            const message = await Message.create({
+                consultationId,
+                senderId: socket.user.id,
+                content,
+            })
+
+            io.to(`consultation_${consultationId}`).emit('new_message', {
+                id: message.id,
+                content: message.content,
+                senderId: socket.user.id,
+                createdAt: message.createdAt
+            });
+        } catch (error) {
+            console.error('❌ Failed to send message:', error);
+            socket.emit('message_error', { error: 'Failed to send message.' });
+        }
+    });
+
+    // Handle disconnection
+    socket.on('disconnect', () => {
+        console.log(`User ${socket.user.id} disconnected`);
+    });
+})
 
 // Test database connection and sync models
 async function initializeDatabase() {

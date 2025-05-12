@@ -32,11 +32,11 @@ exports.signup = async (req, res, next) => {
         const existing = await User.findOne({ where: { email } });
         if (existing) return res.status(400).json({ error: 'Email already in use' });
 
-        const password_hash = await bcrypt.hash(password, 12);
+        const passwordHash = await bcrypt.hash(password, 12);
 
         const newUser = await User.create({
             email,
-            password_hash,
+            passwordHash,
             role
         }, { transaction });
 
@@ -97,20 +97,50 @@ exports.login = async (req, res, next) => {
             return res.status(400).json({ error: 'Please provide email and password!' });
         }
 
-        const user = await User.findOne({ where: { email } });
+        const user = await User.findOne({
+            where: { email },
+            include: [
+                {
+                    association: 'patientProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
+                },
+                {
+                    association: 'doctorProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
+                }
+                // {
+                //     association: 'labProfile',
+                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
+                //     required: false
+                // },
+                // {
+                //     association: 'pharmacyProfile',
+                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
+                //     required: false
+                // }
+            ]
+        });
 
-        if (!user || !(await user.correctPassword(password, user.password_hash))) {
+        if (!user || !(await user.correctPassword(password, user.passwordHash))) {
             return res.status(400).json({ error: 'Incorrect email or password' });
         }
 
         const token = signToken(user);
 
+        const payload = {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            profile: user.role === 'patient' ? user.patientProfile : user.doctorProfile
+        }
+
         res.status(200).json({
             status: 'success',
             token,
-            data: {
-                user
-            }
+            user: payload
+
         });
     } catch (error) {
         console.log(error)

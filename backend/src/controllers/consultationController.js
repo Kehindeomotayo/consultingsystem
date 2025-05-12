@@ -1,105 +1,105 @@
-// controllers/consultationController.js
+const { Op } = require('sequelize');
+
 const Consultation = require('../models/consultation');
+const Message = require('../models/message');
 
+// Start a new conversation
 exports.create = async (req, res) => {
-    const patientId = req.user.id;
-
-    const { doctorId, type, scheduledAt } = req.body;
-    if (!doctorId || !type || !scheduledAt) {
-        return res.status(400).json({ error: 'doctorId, type, and scheduledAt are required.' });
-    }
-
     try {
+        const { doctorId, type } = req.body;
+        const patientId = req.user.id;
+
+        // Check if conversation already exists
+        const existingConsultation = await Consultation.findOne({
+            where: { patientId, doctorId }
+        });
+
+        if (existingConsultation) {
+            return res.json(existingConsultation);
+        }
+
+        // Create new conversation
         const consultation = await Consultation.create({
             patientId,
             doctorId,
-            type,
-            scheduledAt,
+            type
         });
 
-        res.status(201).json({
-            status: 'success',
-            data: consultation
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to create consultation' });
+        res.status(201).json(consultation);
+    } catch (error) {
+        console.error('Error creating conversation:', error);
+        res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-
-exports.getDoctorConsultations = async (req, res) => {
+// Get all conversations for current user
+exports.getConsultations = async (req, res) => {
     try {
-        const doctorId = req.user.id;
+        console.log(req.user.id)
         const consultations = await Consultation.findAll({
-            where: { doctorId },
-            order: [['createdAt', 'DESC']],
-            include: [{ association: 'Patient', attributes: ['id', 'email'] }]
+            where: {
+                [Op.or]: [
+                    { patientId: req.user.id },
+                    { doctorId: req.user.id }
+                ]
+            },
+            include: [
+                {
+                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile']
+                },
+                {
+                    association: 'messages',
+                    limit: 1,
+                    order: [['createdAt', 'DESC']]
+                }
+            ]
         });
 
-        res.status(200).json({ data: consultations });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch consultations' });
+        console.log(consultations)
+
+        res.json(consultations);
+    } catch (error) {
+        console.error('Error fetching conversations:', error);
+        res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-
-exports.respondToConsultation = async (req, res) => {
-    const { consultationId } = req.params;
-    const { action } = req.body;
-
-    if (!['accept', 'decline'].includes(action)) {
-        return res.status(400).json({ error: 'Invalid action' });
-    }
-
+// Get messages for a specific conversation
+exports.getConsultationMessages = async (req, res) => {
     try {
-        const consultation = await Consultation.findOne({
-            where: { id: consultationId, doctorId: req.user.id }
-        });
-
-        if (!consultation) {
-            return res.status(404).json({ error: 'Consultation not found' });
-        }
-
-        consultation.status = action === 'accept' ? 'accepted' : 'declined';
-        if (action === 'accept') consultation.startedAt = new Date();
-
-        await consultation.save();
-
-        res.status(200).json({ message: `Consultation ${action}ed`, data: consultation });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to respond to consultation' });
-    }
-};
-
-
-exports.completeConsultation = async (req, res) => {
-    try {
-        const doctorId = req.user.id;
         const { consultationId } = req.params;
-        const { notes } = req.body;
 
+        // Verify user has access to this conversation
         const consultation = await Consultation.findOne({
             where: {
                 id: consultationId,
-                doctorId,
-                status: 'accepted',
+                [Op.or]: [
+                    { patientId: req.user.id },
+                    { doctorId: req.user.id }
+                ]
             }
         });
 
         if (!consultation) {
-            return res.status(404).json({ error: 'Consultation not found or not accepted yet' });
+            return res.status(404).json({ error: 'Conversation not found' });
         }
 
-        consultation.status = 'completed';
-        consultation.endedAt = new Date();
-        consultation.notes = notes;
+        const messages = await Message.findAll({
+            where: { consultationId },
+            order: [['createdAt', 'ASC']],
+            include: [
+                {
+                    association: 'Sender',
+                    attributes: ['id', 'email', 'role'],
+                }
+            ]
+        });
 
-        await consultation.save();
-
-        res.status(200).json({ message: 'Consultation marked as completed', consultation });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to complete consultation' });
+        res.json(messages);
+    } catch (error) {
+        console.error('Error fetching messages:', error);
+        res.status(500).json({ error: 'Internal server error' });
     }
 };
-

@@ -4,8 +4,10 @@ const { protect, restrictTo } = require('../middleware/auth');
 const consultationController = require('../controllers/consultationController');
 
 router.post('/', protect, consultationController.create);
-router.get('/doctor', protect, consultationController.getDoctorConsultations);
-router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);
-router.patch('/:consultationId/complete', protect, restrictTo('doctor'), consultationController.completeConsultation);
+router.get('/', protect, consultationController.getConsultations);
+router.get('/:consultationId/messages', protect, consultationController.getConsultationMessages)
+// router.get('/doctor', protect, consultationController.getDoctorConsultations);
+// router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);
+// router.patch('/:consultationId/complete', protect, restrictTo('doctor'), consultationController.completeConsultation);
 
 module.exports = router;
