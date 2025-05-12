@@ -6,7 +6,38 @@ const LabProfile = require('../models/labProfile');
 const PharmacyProfile = require('../models/pharmacyProfile');
 const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs')
-const { promisify } = require('util');
+const crypto = require('crypto');
+const { Op } = require('sequelize');
+const nodemailer = require('nodemailer');
+
+async function sendVerificationEmail(email, code, name) {
+    // Create a transporter
+    const transporter = nodemailer.createTransport({
+        host: 'mail.supremecluster.com',
+        port: 465,
+        secure: true, // or your email service
+        auth: {
+            user: process.env.EMAIL_USERNAME,
+            pass: process.env.EMAIL_PASSWORD,
+        },
+    });
+
+    // Send mail
+    await transporter.sendMail({
+        from: process.env.EMAIL_USERNAME,
+        to: email,
+        subject: 'Verify Your Email Address',
+        html: `
+      <div>
+        <h2>Hello ${name},</h2>
+        <p>Thank you for registering with us. Please use the following verification code to complete your registration:</p>
+        <h3 style="font-size: 24px; letter-spacing: 2px;">${code}</h3>
+        <p>This code will expire in 30 minutes.</p>
+        <p>If you didn't request this, please ignore this email.</p>
+      </div>
+    `,
+    });
+}
 
 const signToken = user => {
     return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
@@ -16,7 +47,7 @@ const signToken = user => {
 
 exports.signup = async (req, res, next) => {
     const transaction = await sequelize.transaction();
-    const { email, password, role } = req?.body;
+    const { email, password, role, firstName, lastName } = req?.body;
 
     if (!email || !password || !role) {
         return res.status(400).json({ error: 'Email, password, and role are required.' });
@@ -32,16 +63,70 @@ exports.signup = async (req, res, next) => {
         const existing = await User.findOne({ where: { email } });
         if (existing) return res.status(400).json({ error: 'Email already in use' });
 
+        // Generate verification code
+        const verificationCode = crypto.randomInt(100000, 999999).toString();
+        const verificationCodeExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes from now
+
         const passwordHash = await bcrypt.hash(password, 12);
 
         const newUser = await User.create({
             email,
             passwordHash,
-            role
+            role,
+            verificationCode,
+            verificationCodeExpires,
+            firstName,
+            lastName
         }, { transaction });
 
+        await sendVerificationEmail(email, verificationCode, firstName);
+
+        await transaction.commit();
+
+        res.status(201).json({
+            status: 'success',
+            message: 'User created successfully. Please check your email for verification code.',
+            data: {
+                user: {
+                    id: newUser.id,
+                    email: newUser.email,
+                    role: newUser.role,
+                    firstName: newUser.firstName,
+                    lastName: newUser.lastName
+                }
+            }
+        });
+    } catch (error) {
+        await transaction.rollback();
+        console.log(error)
+        next(error);
+    }
+};
+
+exports.verifyEmail = async (req, res, next) => {
+    const transaction = await sequelize.transaction();
+    const { email, verificationCode } = req.body;
+    if (!email || !verificationCode) {
+        return res.status(400).json({ error: 'Email and verification code are required.' });
+    }
+    try {
+        const user = await User.findOne({
+            where: {
+                email,
+                verificationCode,
+                verificationCodeExpires: {
+                    [Op.gt]: new Date() // Check if the code is still valid
+                }
+            }
+        });
+        if (!user) {
+            return res.status(400).json({ error: 'Invalid verification code or email.' });
+        }
+        // Update user to verified
+        await user.update({ isVerified: true, verificationCode: null, verificationCodeExpires: null }, { transaction });
+
         let profile;
-        switch (role) {
+        switch (user.role) {
             case 'patient':
                 profile = await PatientProfile.create({
                     userId: newUser.id
@@ -78,13 +163,43 @@ exports.signup = async (req, res, next) => {
             status: 'success',
             token,
             data: {
-                user: newUser,
-                profile: profile
+                user,
+                profile
             }
         });
     } catch (error) {
         await transaction.rollback();
         console.log(error)
+        next(error);
+    }
+};
+
+exports.resendVerificationCode = async (req, res, next) => {
+    const { email } = req.body;
+
+    try {
+        const user = await User.findOne({ where: { email, isVerified: false } });
+        if (!user) {
+            return res.status(400).json({ error: 'User not found or already verified' });
+        }
+
+        // Generate new verification code
+        const verificationCode = crypto.randomInt(100000, 999999).toString();
+        const verificationCodeExpires = new Date(Date.now() + 30 * 60 * 1000);
+
+        await user.update({
+            verificationCode,
+            verificationCodeExpires
+        });
+
+        await sendVerificationEmail(email, verificationCode, user.name);
+
+        res.status(200).json({
+            status: 'success',
+            message: 'New verification code sent'
+        });
+
+    } catch (error) {
         next(error);
     }
 };
