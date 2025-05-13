@@ -8,7 +8,7 @@ const { sequelize } = require('./config/database');
 const logger = require('./utils/logger');
 const Consultation = require('./models/consultation');
 const Message = require('./models/message');
-const User = require('./models/user');
+const { sendNotification } = require('./controllers/notificationController');
 
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
@@ -126,6 +126,14 @@ io.on('connection', (socket) => {
             })
 
             const fullMessage = await Message.findByPk(message.id);
+            const consultation = await Consultation.findByPk(consultationId);
+            const recipientId = consultation.doctorId === socket.user.id ? consultation.patientId : consultation.doctorId;
+
+            await sendNotification(recipientId, {
+                type: 'message',
+                title: 'New message in consultation',
+                message: content
+            });
 
             io.to(`consultation_${consultationId}`).emit('new-message', fullMessage);
         } catch (error) {

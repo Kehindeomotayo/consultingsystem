@@ -8,36 +8,7 @@ const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs')
 const crypto = require('crypto');
 const { Op } = require('sequelize');
-const nodemailer = require('nodemailer');
-
-async function sendVerificationEmail(email, code, name) {
-    // Create a transporter
-    const transporter = nodemailer.createTransport({
-        host: 'mail.supremecluster.com',
-        port: 465,
-        secure: true, // or your email service
-        auth: {
-            user: process.env.EMAIL_USERNAME,
-            pass: process.env.EMAIL_PASSWORD,
-        },
-    });
-
-    // Send mail
-    await transporter.sendMail({
-        from: process.env.EMAIL_USERNAME,
-        to: email,
-        subject: 'Verify Your Email Address',
-        html: `
-      <div>
-        <h2>Hello ${name},</h2>
-        <p>Thank you for registering with us. Please use the following verification code to complete your registration:</p>
-        <h3 style="font-size: 24px; letter-spacing: 2px;">${code}</h3>
-        <p>This code will expire in 30 minutes.</p>
-        <p>If you didn't request this, please ignore this email.</p>
-      </div>
-    `,
-    });
-}
+const sendEmail = require('../utils/sendEmail');
 
 const signToken = user => {
     return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
@@ -79,7 +50,18 @@ exports.signup = async (req, res, next) => {
             lastName
         }, { transaction });
 
-        await sendVerificationEmail(email, verificationCode, firstName);
+        const emailHtml = `
+             <div>
+                <h2>Hello ${firstName},</h2>
+                <p>Thank you for registering with us. Please use the following verification code to complete your registration:</p>
+                <h3 style="font-size: 24px; letter-spacing: 2px;">${verificationCode}</h3>
+                <p>This code will expire in 30 minutes.</p>
+                <p>If you didn't request this, please ignore this email.</p>
+            </div>
+            
+        `
+
+        await sendEmail(email, 'Verify Your Email Address', emailHtml);
 
         await transaction.commit();
 
@@ -163,13 +145,25 @@ exports.verifyEmail = async (req, res, next) => {
 
         const token = signToken(user);
 
-        res.status(201).json({
+        const payload = {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            profile: profile
+        }
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 60 * 60 * 24 // 1 day
+        });
+
+        res.status(200).json({
             status: 'success',
             token,
-            data: {
-                user,
-                profile
-            }
+            user: payload
+
         });
     } catch (error) {
         await transaction.rollback();
@@ -196,7 +190,18 @@ exports.resendVerificationCode = async (req, res, next) => {
             verificationCodeExpires
         });
 
-        await sendVerificationEmail(email, verificationCode, user.name);
+        const emailHtml = `
+             <div>
+                <h2>Hello ${user.firstName},</h2>
+                <p>Thank you for registering with us. Please use the following verification code to complete your registration:</p>
+                <h3 style="font-size: 24px; letter-spacing: 2px;">${verificationCode}</h3>
+                <p>This code will expire in 30 minutes.</p>
+                <p>If you didn't request this, please ignore this email.</p>
+            </div>
+            
+        `
+
+        await sendEmail(email, 'Verify Your Email Address', emailHtml);
 
         res.status(200).json({
             status: 'success',
@@ -244,6 +249,10 @@ exports.login = async (req, res, next) => {
 
         if (!user || !(await user.correctPassword(password, user.passwordHash))) {
             return res.status(400).json({ error: 'Incorrect email or password' });
+        }
+
+        if (!user.isVerified) {
+            return res.status(401).json({ error: "Please verify your email to login" });
         }
 
         const token = signToken(user);
