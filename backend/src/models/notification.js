@@ -19,21 +19,25 @@ const Notification = sequelize.define('Notification', {
     },
 
     type: {
-        type: DataTypes.TEXT,
+        type: DataTypes.STRING,
         allowNull: false,
     },
     title: {
-        type: DataTypes.TEXT,
+        type: DataTypes.STRING,
         allowNull: false,
     },
     message: {
         type: DataTypes.TEXT,
         allowNull: false,
     },
-    isRead: {
+    relatedEntityId: {
+        type: DataTypes.Integer,
+        allowNull: true,
+        field: 'related_entity_id'
+    },
+    read: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
-        field: 'is_read'
     },
     createdAt: {
         type: DataTypes.DATE,
@@ -46,7 +50,7 @@ const Notification = sequelize.define('Notification', {
         field: 'updated_at'
     }
 }, {
-    tableName: 'consultations',
+    tableName: 'notifications',
     timestamps: true,
 });
 
