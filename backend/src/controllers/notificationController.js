@@ -1,4 +1,4 @@
-const Notification = require('../models/Notification');
+const Notification = require('../models/notification');
 
 const clients = new Map();
 
@@ -29,7 +29,6 @@ exports.sendNotification = async (userId, data) => {
             type: data.type,
             title: data.title,
             message: data.message,
-            relatedEntityId: data.relatedEntityId || null,
             read: false
         });
 

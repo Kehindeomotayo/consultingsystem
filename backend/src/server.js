@@ -132,8 +132,7 @@ io.on('connection', (socket) => {
             await sendNotification(recipientId, {
                 type: 'message',
                 title: 'New message in consultation',
-                message: content,
-                relatedEntityId: consultationId,
+                message: content
             });
 
             io.to(`consultation_${consultationId}`).emit('new-message', fullMessage);

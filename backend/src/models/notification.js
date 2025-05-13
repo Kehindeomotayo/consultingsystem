@@ -30,11 +30,6 @@ const Notification = sequelize.define('Notification', {
         type: DataTypes.TEXT,
         allowNull: false,
     },
-    relatedEntityId: {
-        type: DataTypes.Integer,
-        allowNull: true,
-        field: 'related_entity_id'
-    },
     read: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
