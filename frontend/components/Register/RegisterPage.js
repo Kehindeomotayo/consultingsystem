@@ -82,7 +82,7 @@ export default function RegisterPage() {
       const response = await fetch("/api/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email, code: confirmationCode }),
+        body: JSON.stringify({ email: formData.email, verificationCode: confirmationCode }),
       });
 
       if (response.ok) {
