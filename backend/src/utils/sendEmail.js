@@ -5,7 +5,7 @@ async function sendEmail(email, subject, html) {
     const transporter = nodemailer.createTransport({
         host: 'mail.supremecluster.com',
         port: 465,
-        secure: true, // or your email service
+        secure: true,
         auth: {
             user: process.env.EMAIL_USERNAME,
             pass: process.env.EMAIL_PASSWORD,

@@ -251,6 +251,10 @@ exports.login = async (req, res, next) => {
             return res.status(400).json({ error: 'Incorrect email or password' });
         }
 
+        if (!user.isVerified) {
+            return res.status(401).json({ error: "Please verify your email to login" });
+        }
+
         const token = signToken(user);
 
         const payload = {
