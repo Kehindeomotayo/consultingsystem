@@ -6,7 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
-const { cleanupMiddleware } = require('./middleware/cleanup');
+// const { cleanupMiddleware } = require('./middleware/cleanup');
 
 require('./models/index');
 
@@ -19,7 +19,7 @@ app.use(cors({
 app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
-app.use(cleanupMiddleware);
+// app.use(cleanupMiddleware);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
