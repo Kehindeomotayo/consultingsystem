@@ -21,9 +21,25 @@ const User = sequelize.define('User', {
         allowNull: false,
         field: 'password_hash'
     },
+    firstName: {
+        type: DataTypes.STRING,
+        field: 'first_name'
+    },
+    lastName: {
+        type: DataTypes.STRING,
+        field: 'last_name'
+    },
     role: {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
         allowNull: false
+    },
+    verificationCode: {
+        type: DataTypes.STRING,
+        field: 'verification_code'
+    },
+    verificationCodeExpires: {
+        type: DataTypes.DATE,
+        field: 'verification_code_expires'
     },
     isVerified: {
         type: DataTypes.BOOLEAN,
