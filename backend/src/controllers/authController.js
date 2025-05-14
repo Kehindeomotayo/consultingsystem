@@ -282,7 +282,14 @@ exports.login = async (req, res, next) => {
 
 exports.forgotPassword = async (req, res, next) => {
     try {
-        const { email } = req.body;
+        const { email } = req?.body;
+
+        if (!email) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide your email address'
+            });
+        }
 
         // 1. Find user by email
         const user = await User.findOne({ where: { email } });
@@ -317,7 +324,7 @@ exports.forgotPassword = async (req, res, next) => {
             subject: 'Your password reset token (valid for 10 minutes)',
             template: 'passwordReset',
             variables: {
-                name: user.name,
+                name: user.firstName,
                 resetURL
             }
         });
@@ -327,9 +334,6 @@ exports.forgotPassword = async (req, res, next) => {
             message: 'A reset link has been sent to your email address'
         });
     } catch (err) {
-        user.passwordResetToken = undefined;
-        user.passwordResetExpires = undefined;
-        await user.save();
         next(err);
     }
 };
@@ -360,6 +364,13 @@ exports.resetPassword = async (req, res, next) => {
         // 3. Update password
         const { password, passwordConfirm } = req.body;
 
+        if (!password || !passwordConfirm) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide a new password and confirm it'
+            });
+        }
+
         if (password !== passwordConfirm) {
             return res.status(400).json({
                 status: 'error',
@@ -378,7 +389,7 @@ exports.resetPassword = async (req, res, next) => {
             subject: 'Your password has been changed',
             template: 'passwordChanged',
             variables: {
-                name: user.name,
+                name: user.firstName,
                 date: new Date().toLocaleString()
             }
         });
