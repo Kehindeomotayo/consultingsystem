@@ -12,7 +12,7 @@ export async function POST(req) {
     });
 
     const data = await response.json();
-
+    console.log("Verify response:", data);
     if (!response.ok) {
       return NextResponse.json({ error: data.error || 'Verification failed' }, { status: response.status });
     }
