@@ -8,6 +8,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [role, setRole] = useState("patient");
+  const [isSubmitting, setIsSubmitting] = useState(false); 
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -48,32 +49,25 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true); // 👈 start spinner
     try {
       const payload = {
         role,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        password: formData.password,
-        license: formData.license,
-        labName: formData.labName,
-        pharmacyName: formData.pharmacyName,
+        ...formData,
       };
+
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (res.ok) {
-        setStep(4); // confirmation code step
-      } else {
-        setStep(4); // confirmation code step
-        console.error("Signup failed");
-      }
+      setStep(4); // move to confirmation step regardless
     } catch (err) {
-      setStep(4); // confirmation code step
       console.error("Error submitting form:", err);
+      setStep(4);
+    } finally {
+      setIsSubmitting(false); // 👈 stop spinner
     }
   };
 
@@ -86,7 +80,6 @@ export default function RegisterPage() {
       });
 
       if (response.ok) {
-        // Redirect to role-based profile dashboard
         router.push(`/dashboard/${role}/profile`);
       } else {
         alert("Invalid confirmation code.");
@@ -207,8 +200,34 @@ export default function RegisterPage() {
                 <button type="button" onClick={prevStep} className="text-blue-700 hover:underline">
                   Back
                 </button>
-                <button type="submit" className="bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg">
-                  Register
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`flex items-center justify-center bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <svg className="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                        />
+                      </svg>
+                      Creating Profile ...
+                    </>
+                  ) : (
+                    "Register"
+                  )}
                 </button>
               </div>
             </>
