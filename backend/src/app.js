@@ -6,7 +6,8 @@ const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
-// const { cleanupMiddleware } = require('./middleware/cleanup');
+const notificationRoutes = require('./routes/notifications');
+const { cleanupMiddleware } = require('./middleware/cleanup');
 
 require('./models/index');
 
@@ -14,7 +15,7 @@ const app = express();
 
 app.use(cors({
     origin: 'http://localhost:3000',
-    credentials:true
+    credentials: true
 }));
 app.use(helmet());
 app.use(express.json());
@@ -25,5 +26,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/consultations', consultationRoutes);
+app.use('/api/notifications', notificationRoutes)
 
 module.exports = app;

@@ -20,6 +20,10 @@ const protect = async (req, res, next) => {
             return res.status(401).json({ error: 'User no longer exists' });
         }
 
+        if (!user.isVerified) {
+            return res.status(401).json({ error: 'Please verify your email to continue'})
+        }
+
         req.user = user;
         next();
     } catch (err) {
