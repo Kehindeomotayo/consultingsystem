@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useSocket } from "@/context/SocketContext";
 import { useAuth } from "@/hooks/useAuth";
 import gsap from "gsap";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -42,9 +43,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
+
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Login failed');
+        throw new Error(errorData.err.message || 'Login failed');
       }
 
       const { user } = await response.json();
@@ -119,15 +121,15 @@ export default function LoginPage() {
         </form>
         <p className="text-sm text-blue-800 mt-4 text-center">
           Don’t have an account?{" "}
-          <a href="/signup" className="underline hover:text-blue-600">
+          <Link href="/signup" className="underline hover:text-blue-600">
             Sign up
-          </a>
+          </Link>
         </p>
         <p className="text-sm text-blue-800 mt-4 text-center">
           Forgot Password?{" "}
-          <a href="/signup" className="underline hover:text-blue-600">
+          <Link href="/forgot-password" className="underline hover:text-blue-600">
             Click Here
-          </a>
+          </Link>
         </p>
       </div>
     </section>

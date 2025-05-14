@@ -7,6 +7,7 @@ router.post('/login', authController.login);
 router.post('/verify-email', authController.verifyEmail);
 router.post('/resend-verification', authController.resendVerificationCode);
 router.post('/forgot-password', authController.forgotPassword);
+router.get('/validate-reset-token/:token', authController.validateResetToken);
 router.patch('/reset-password/:token', authController.resetPassword);
 
 module.exports = router;

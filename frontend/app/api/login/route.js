@@ -13,7 +13,7 @@ export async function POST(req) {
 
         if (!response.ok) {
             const err = await response.json();
-            return new Response(JSON.stringify({ error: err.error }), { status: 401 });
+            return new Response(JSON.stringify({ err }), { status: 401 });
         }
 
         const { token, user } = await response.json();

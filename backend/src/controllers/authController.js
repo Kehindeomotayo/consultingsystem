@@ -317,7 +317,7 @@ exports.forgotPassword = async (req, res, next) => {
         });
 
         // 5. Send email with reset URL
-        const resetURL = `${req.protocol}://${req.get('host')}/reset-password/${resetToken}`;
+        const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
         await sendEmail({
             email: user.email,
@@ -332,6 +332,36 @@ exports.forgotPassword = async (req, res, next) => {
         res.status(200).json({
             status: 'success',
             message: 'A reset link has been sent to your email address'
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.validateResetToken = async (req, res, next) => {
+    try {
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(req.params.token)
+            .digest('hex');
+
+        const user = await User.findOne({
+            where: {
+                passwordResetToken: hashedToken,
+                passwordResetExpires: { [Op.gt]: Date.now() }
+            }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                status: 'fail',
+                message: 'Token is invalid or has expired'
+            });
+        }
+
+        res.status(200).json({
+            status: 'success',
+            message: 'Token is valid'
         });
     } catch (err) {
         next(err);
