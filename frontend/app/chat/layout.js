@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google';
 import ConsultationList from '@/components/consultation/ConsultationList';
+import NotificationBell from '@/components/notificationBell';
 import '../globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -16,6 +17,7 @@ export default function ChatLayout({
         <html lang="en" suppressHydrationWarning>
             <body className={inter.className} suppressHydrationWarning>
                 <div className="flex h-screen">
+
                     <div className="hidden md:block md:w-80 lg:w-96 border-r">
                         <div className="h-full flex flex-col">
                             <div className="p-4 border-b">
@@ -24,7 +26,13 @@ export default function ChatLayout({
                             <ConsultationList />
                         </div>
                     </div>
-                    {children}
+                    <div className="flex-1 flex flex-col">
+                        <div className="flex items-center justify-between p-4 border-b">
+                            <h1 className="text-2xl font-semibold">Chat</h1>
+                            <NotificationBell userId={1} />
+                        </div>
+                        {children}
+                    </div>
                 </div>
             </body>
         </html>

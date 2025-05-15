@@ -64,10 +64,10 @@ export default function Navbar({ setSidebarOpen }) {
                 {/* Profile Avatar and Dropdown */}
                 <div className="relative">
                     <Image
-                        width={32}
-                        height={32}
                         src="/images/avatar.png"
                         alt="Profile"
+                        width={32}
+                        height={32}
                         className="h-8 w-8 rounded-full cursor-pointer"
                         onClick={() => {
                             setDropdownOpen(!dropdownOpen);

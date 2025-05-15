@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ServicesPage() {
@@ -97,10 +97,10 @@ export default function ServicesPage() {
             className="bg-white border border-gray-100 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
           >
             <Image
-              width={500}
-              height={300}
               src={service.image}
               alt={service.title}
+              width={400}
+              height={208}
               className="w-full h-52 object-cover"
             />
             <div className="p-6">

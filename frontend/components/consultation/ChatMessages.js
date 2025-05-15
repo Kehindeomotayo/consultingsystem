@@ -14,29 +14,29 @@ export default function ChatMessages({ consultationId }) {
 
     const { user } = useAuth();
 
-    const fetchMessages = async () => {
-
-        try {
-            const [conversationRes, messagesRes] = await Promise.all([
-                fetch(`/api/consultations/${consultationId}`, { credentials: 'include' }),
-                fetch(`/api/consultations/${consultationId}/messages`, { credentials: 'include' })
-            ]);
-            if (!conversationRes.ok || !messagesRes.ok) {
-                throw new Error('Failed to load conversation');
-            }
-
-            const [conversationData, messagesData] = await Promise.all([
-                conversationRes.json(),
-                messagesRes.json()
-            ]);
-            setConversation(conversationData);
-            setMessages(messagesData);
-        } catch (err) {
-            console.error('Error loading messages', err);
-        }
-    };
-
     useEffect(() => {
+        const fetchMessages = async () => {
+
+            try {
+                const [conversationRes, messagesRes] = await Promise.all([
+                    fetch(`/api/consultations/${consultationId}`, { credentials: 'include' }),
+                    fetch(`/api/consultations/${consultationId}/messages`, { credentials: 'include' })
+                ]);
+                if (!conversationRes.ok || !messagesRes.ok) {
+                    throw new Error('Failed to load conversation');
+                }
+
+                const [conversationData, messagesData] = await Promise.all([
+                    conversationRes.json(),
+                    messagesRes.json()
+                ]);
+                setConversation(conversationData);
+                setMessages(messagesData);
+            } catch (err) {
+                console.error('Error loading messages', err);
+            }
+        };
+
         fetchMessages();
 
         if (!socket) return;
@@ -74,7 +74,7 @@ export default function ChatMessages({ consultationId }) {
                 console.error('Error sending message:', response.error);
             }
         });
-        
+
         setNewMessage('');
     };
 

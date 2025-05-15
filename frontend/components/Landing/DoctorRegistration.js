@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function DoctorRegistration() {
@@ -80,10 +80,10 @@ export default function DoctorRegistration() {
         {/* Image Section */}
         <div className="flex justify-center">
           <Image
-            width={500}
-            height={300}
             src="/images/doctor-verification.jpg"
             alt="Doctor Verification"
+            width={640}
+            height={480}
             className="rounded-xl shadow-lg w-full max-w-lg"
           />
         </div>

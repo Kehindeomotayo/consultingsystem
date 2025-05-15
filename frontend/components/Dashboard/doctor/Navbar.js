@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export default function Navbar({ setSidebarOpen }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);

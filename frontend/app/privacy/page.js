@@ -105,7 +105,7 @@ const PrivacyPolicy = () => {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2">8. Children&rsquo;s Privacy</h2>
+        <h2 className="text-2xl font-semibold mb-2">8. Children&apos;s Privacy</h2>
         <p>
           Our platform is not intended for individuals under 18 without parental
           consent. We do not knowingly collect data from minors without

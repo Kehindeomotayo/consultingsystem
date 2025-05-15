@@ -34,10 +34,10 @@ export default function DoctorProfileModal({ doctor, onClose }) {
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
               <Image
-                width={500}
-                height={200}
                 src="/images/doctor-banner.jpg"
                 alt="Banner"
+                width={1200}
+                height={192}
                 className="object-cover w-full h-full"
               />
               <div className="absolute bottom-4 left-6 text-white drop-shadow">

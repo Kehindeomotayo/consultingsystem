@@ -2,7 +2,6 @@
 
 import { UserCog, ShieldCheck, CalendarDays } from 'lucide-react';
 import Image from 'next/image';
-
 export default function AdminProfile() {
     return (
         <div className="p-6 bg-gray-100 min-h-screen">

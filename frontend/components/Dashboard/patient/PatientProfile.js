@@ -1,7 +1,6 @@
 'use client';
-
-import { useAuthContext } from "@/context/AuthContext";
-import { FileText, Heart, Thermometer, User } from 'lucide-react';
+import { UserCog, Thermometer, FileText, Heart, User } from 'lucide-react';
+import { useAuthContext } from '@/context/AuthContext';
 import Image from 'next/image';
 export default function PatientProfile() {
     const { user, loading } = useAuthContext();
@@ -26,10 +25,10 @@ export default function PatientProfile() {
             <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
                 <div className="relative h-100 w-full">
                     <Image
-                        width={500}
-                        height={200}
                         src="/images/patient-banner.jpg"
                         alt="Patient Banner"
+                        width={1200}
+                        height={300}
                         className="object-cover w-full h-full"
                     />
                     <div className="absolute bottom-4 left-6 text-white">
@@ -82,10 +81,10 @@ export default function PatientProfile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
                             <Image
-                                width={112}
-                                height={112}
-                                src="/images/patient2.jpg"
+                                src="/images/patient1.jpg"
                                 alt="Patient Avatar"
+                                width={120}
+                                height={120}
                                 className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
                             />
                         </div>

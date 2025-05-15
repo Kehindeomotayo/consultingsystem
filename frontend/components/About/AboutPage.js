@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { HeartHandshake, Eye, ShieldCheck, Star, Smile, Users } from 'lucide-react';
-import Image from 'next/image';
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { HeartHandshake, Eye, ShieldCheck, Star, Smile, Users } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,7 +79,6 @@ export default function AboutPage() {
         connecting patients with diaspora-based doctors, labs, and pharmacies
         through secure, modern technology.
       </p>
-
       <div className="mt-12 grid md:grid-cols-2 gap-12 max-w-6xl mx-auto text-left">
         <div>
           <div className="flex items-center gap-4 mb-3">

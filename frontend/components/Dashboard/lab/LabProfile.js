@@ -1,7 +1,6 @@
 'use client';
-
-import { Microscope, TestTube, CalendarCheck, User } from 'lucide-react';
 import Image from 'next/image';
+import { Microscope, TestTube, CalendarCheck, User } from 'lucide-react';
 export default function LabProfile() {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
@@ -15,10 +14,10 @@ export default function LabProfile() {
       <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
         <div className="relative h-100 w-full">
           <Image
-            width={500}
-            height={200}
             src="/images/lab-banner.jpg"
-            alt="Lab Banner"
+            alt="Banner"
+            width={1200}
+            height={300}
             className="object-cover w-full h-full"
           />
           <div className="absolute bottom-4 left-6 text-white">
@@ -70,13 +69,13 @@ export default function LabProfile() {
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Lab Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
-              <Image
-                width={112}
-                height={112}
-                src="/images/lab-avatar.jpg"
-                alt="Lab Avatar"
-                className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
-              />
+            <Image
+              src="/images/lab1.jpg"
+              alt="Lab"
+              width={128}
+              height={128}
+              className="w-32 h-32 rounded-full border-4 border-white shadow-md object-cover"
+            />
             </div>
 
             <div>
