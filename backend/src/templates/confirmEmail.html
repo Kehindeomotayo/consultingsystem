@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+        }
+
+        .code-container {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .code {
+            font-family: monospace;
+            font-size: 40px;
+            letter-spacing: 8px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin: 0;
+        }
+
+        .expiry {
+            display: inline-block;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 16px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 16px;
+            margin: 0;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 16px;
+            background: linear-gradient(to tight, #3b82f6, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .info {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-top: 24px;
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 40px;
+            padding: 32px;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 class="title">Hello {{firstName}},</h2>
+            <p class="subtitle">Use the following code to proceed</p>
+        </div>
+        <div class="code-container">
+            <h3 class="code">{{verificationCode}}</h3>
+            <p class="expiry">This code will expire in 30 minutes.</p>
+        </div>
+        <div class="info">
+            For your security, never share this verification code. Our team will never ask for this code.
+        </div>
+        <div class="footer">
+            <p>If you didn't request this, please ignore this email.</p>
+        </div>
+    </div>
+</body>
+
+</html>

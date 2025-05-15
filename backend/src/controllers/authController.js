@@ -21,18 +21,18 @@ exports.signup = async (req, res, next) => {
     const { email, password, role, firstName, lastName } = req?.body;
 
     if (!email || !password || !role) {
-        return res.status(400).json({ error: 'Email, password, and role are required.' });
+        return res.status(400).json({ status: 'error', message: 'password, and role are required.' });
     }
 
     const validRoles = ['patient', 'doctor', 'lab', 'pharmacy'];
     if (!validRoles.includes(role)) {
-        return res.status(400).json({ error: 'Invalid role specified.' });
+        return res.status(400).json({ status: 'error', message: 'Invalid role specified.' });
     }
 
     try {
 
         const existing = await User.findOne({ where: { email } });
-        if (existing) return res.status(400).json({ error: 'Email already in use' });
+        if (existing) return res.status(400).json({ status: 'error', message: 'Email already in use' });
 
         // Generate verification code
         const verificationCode = crypto.randomInt(100000, 999999).toString();
@@ -50,18 +50,15 @@ exports.signup = async (req, res, next) => {
             lastName
         }, { transaction });
 
-        const emailHtml = `
-             <div>
-                <h2>Hello ${firstName},</h2>
-                <p>Thank you for registering with us. Please use the following verification code to complete your registration:</p>
-                <h3 style="font-size: 24px; letter-spacing: 2px;">${verificationCode}</h3>
-                <p>This code will expire in 30 minutes.</p>
-                <p>If you didn't request this, please ignore this email.</p>
-            </div>
-            
-        `
-
-        await sendEmail(email, 'Verify Your Email Address', emailHtml);
+        await sendEmail({
+            email: email,
+            subject: 'Email Verification Code',
+            template: 'confirmEmail',
+            variables: {
+                firstName: firstName,
+                verificationCode: verificationCode
+            }
+        });
 
         await transaction.commit();
 
@@ -89,7 +86,7 @@ exports.verifyEmail = async (req, res, next) => {
     const transaction = await sequelize.transaction();
     const { email, verificationCode } = req.body;
     if (!email || !verificationCode) {
-        return res.status(400).json({ error: 'Email and verification code are required.' });
+        return res.status(400).json({ status: 'error', message: 'Email and verification code are required.' });
     }
     try {
         const user = await User.findOne({
@@ -102,7 +99,7 @@ exports.verifyEmail = async (req, res, next) => {
             }
         });
         if (!user) {
-            return res.status(400).json({ error: 'Invalid verification code or email.' });
+            return res.status(400).json({ status: 'error', message: 'Invalid verification code or email.' });
         }
         // Update user to verified
         await user.update({ isVerified: true, verificationCode: null, verificationCodeExpires: null }, { transaction });
@@ -178,7 +175,7 @@ exports.resendVerificationCode = async (req, res, next) => {
     try {
         const user = await User.findOne({ where: { email, isVerified: false } });
         if (!user) {
-            return res.status(400).json({ error: 'User not found or already verified' });
+            return res.status(400).json({ status: 'error', message: 'User not found or already verified' });
         }
 
         // Generate new verification code
@@ -218,7 +215,7 @@ exports.login = async (req, res, next) => {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).json({ error: 'Please provide email and password!' });
+            return res.status(400).json({ status: 'error', message: 'Please provide email and password!' });
         }
 
         const user = await User.findOne({
@@ -248,11 +245,11 @@ exports.login = async (req, res, next) => {
         });
 
         if (!user || !(await user.correctPassword(password, user.passwordHash))) {
-            return res.status(400).json({ error: 'Incorrect email or password' });
+            return res.status(400).json({ status: 'error', message: 'Incorrect email or password' });
         }
 
         if (!user.isVerified) {
-            return res.status(401).json({ error: "Please verify your email to login" });
+            return res.status(401).json({ status: 'error', message: "Please verify your email to login" });
         }
 
         const token = signToken(user);
@@ -281,4 +278,163 @@ exports.login = async (req, res, next) => {
         console.log(error)
         next(error)
     }
-}
+};
+
+exports.forgotPassword = async (req, res, next) => {
+    try {
+        const { email } = req?.body;
+
+        if (!email) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide your email address'
+            });
+        }
+
+        // 1. Find user by email
+        const user = await User.findOne({ where: { email } });
+        if (!user) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'There is no user with this email address, please check the email and try again'
+            });
+        }
+
+        // 2. Generate random reset token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        const passwordResetToken = crypto
+            .createHash('sha256')
+            .update(resetToken)
+            .digest('hex');
+
+        // 3. Set token expiration (10 minutes)
+        const passwordResetExpires = Date.now() + 10 * 60 * 1000;
+
+        // 4. Save to database
+        await user.update({
+            passwordResetToken,
+            passwordResetExpires
+        });
+
+        // 5. Send email with reset URL
+        const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+        await sendEmail({
+            email: user.email,
+            subject: 'Your password reset token (valid for 10 minutes)',
+            template: 'passwordReset',
+            variables: {
+                name: user.firstName,
+                resetURL
+            }
+        });
+
+        res.status(200).json({
+            status: 'success',
+            message: 'A reset link has been sent to your email address'
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.validateResetToken = async (req, res, next) => {
+    try {
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(req.params.token)
+            .digest('hex');
+
+        const user = await User.findOne({
+            where: {
+                passwordResetToken: hashedToken,
+                passwordResetExpires: { [Op.gt]: Date.now() }
+            }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                status: 'fail',
+                message: 'Token is invalid or has expired'
+            });
+        }
+
+        res.status(200).json({
+            status: 'success',
+            message: 'Token is valid'
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.resetPassword = async (req, res, next) => {
+    try {
+        // 1. Get token from URL and hash it
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(req.params.token)
+            .digest('hex');
+
+        // 2. Find user with this token and check expiration
+        const user = await User.findOne({
+            where: {
+                passwordResetToken: hashedToken,
+                passwordResetExpires: { [Op.gt]: Date.now() }
+            }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Token is invalid or has expired'
+            });
+        }
+
+        // 3. Update password
+        const { password, passwordConfirm } = req.body;
+
+        if (!password || !passwordConfirm) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide a new password and confirm it'
+            });
+        }
+
+        if (password !== passwordConfirm) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Passwords do not match'
+            });
+        }
+
+        user.passwordHash = await bcrypt.hash(password, 12);
+        user.passwordResetToken = null;
+        user.passwordResetExpires = null;
+        await user.save();
+
+        // 4. Send confirmation email
+        await sendEmail({
+            email: user.email,
+            subject: 'Your password has been changed',
+            template: 'passwordChanged',
+            variables: {
+                name: user.firstName,
+                date: new Date().toLocaleString()
+            }
+        });
+
+        // 5. Create and send JWT
+        const token = signToken(user.id);
+
+        res.status(200).json({
+            status: 'success',
+            token,
+            data: {
+                user
+            }
+        });
+    } catch (err) {
+        next(err);
+    }
+};
