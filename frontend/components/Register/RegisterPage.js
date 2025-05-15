@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
-
+import Image from "next/image";
 export default function RegisterPage() {
   const formRef = useRef(null);
   const router = useRouter();
@@ -251,9 +251,12 @@ export default function RegisterPage() {
           {/* Step 4: Confirmation Code */}
           {step === 4 && (
             <div className="text-center space-y-6">
-              <div className="text-4xl font-bold text-blue-900">Let's go!</div>
+              <div className="text-4xl font-bold text-blue-900">Lets go!</div>
               <div className="flex justify-center">
-                <img src="/images/mail-icon.png" alt="Mail Icon" className="w-16 h-16" />
+                <Image 
+                  width={64}
+                  height={64}
+                 src="/images/mail-icon.png" alt="Mail Icon" className="w-16 h-16" />
               </div>
               <p className="text-lg">{verificationmessage}</p>
               <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{formData.email}</p>
