@@ -4,7 +4,6 @@ import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 
 export default function Navbar({ setSidebarOpen }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);

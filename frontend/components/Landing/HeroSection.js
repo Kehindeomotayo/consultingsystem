@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
 const slides = [
   {
     title: "Accessible Healthcare for Africa",
@@ -55,8 +54,7 @@ export default function HeroSection() {
           <p className="mt-6 text-lg text-gray-700">{slides[index].text}</p>
         </div>
         <div className="relative w-full h-64 md:h-96 rounded-xl overflow-hidden shadow-xl">
-          <Image
-            fill            
+          <Image           
             src={slides[index].image}
             alt={slides[index].title}
             width={800}

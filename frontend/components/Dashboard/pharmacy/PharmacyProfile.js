@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import { PackageCheck, ClipboardList, CalendarCheck, User } from 'lucide-react';
-import Image from 'next/image';
 
 
 export default function PharmacyProfile() {

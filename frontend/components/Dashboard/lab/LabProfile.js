@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import { Microscope, TestTube, CalendarCheck, User } from 'lucide-react';
-import Image from 'next/image';
 export default function LabProfile() {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
