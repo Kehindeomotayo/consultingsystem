@@ -1,6 +1,6 @@
 'use client';
 import { UserCog, ShieldCheck, CalendarDays } from 'lucide-react';
-
+import Image from 'next/image';
 export default function AdminProfile() {
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
@@ -13,9 +13,11 @@ export default function AdminProfile() {
             {/* Banner & Stats */}
             <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
                 <div className="relative h-100 w-full">
-                    <img
+                    <Image
                         src="/images/admin-banner.jpg"
                         alt="Admin Banner"
+                        width={1200}
+                        height={300}
                         className="object-cover w-full h-full"
                     />
                     <div className="absolute bottom-4 left-6 text-white">
@@ -67,9 +69,11 @@ export default function AdminProfile() {
                     <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
-                            <img
+                            <Image
                                 src="/images/patient1.jpg"
                                 alt="Admin Avatar"
+                                width={120}
+                                height={120}
                                 className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
                             />
                         </div>

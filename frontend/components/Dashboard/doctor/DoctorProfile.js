@@ -1,5 +1,5 @@
 'use client';
-
+import Image from 'next/image';
 import { FileText, CalendarCheck, Stethoscope, User } from 'lucide-react';
 
 export default function DoctorProfile() {
@@ -14,9 +14,11 @@ export default function DoctorProfile() {
       {/* Banner & Quick Stats */}
       <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
         <div className="relative h-100 w-full">
-          <img
+          <Image
             src="/images/doctor-banner.jpg"
-            alt="Doctor Banner"
+            alt="Banner"
+            width={1200}
+            height={300}
             className="object-cover w-full h-full"
           />
           <div className="absolute bottom-4 left-6 text-white">
@@ -68,11 +70,13 @@ export default function DoctorProfile() {
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Professional Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
-              <img
-                src="/images/patient4.jpg"
-                alt="Doctor Avatar"
-                className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
-              />
+            <Image
+              src="/images/doctor1.jpg"
+              alt="Doctor"
+              width={128}
+              height={128}
+              className="w-32 h-32 rounded-full border-4 border-white shadow-md object-cover"
+            />
             </div>
             <div>
               <p className="font-medium text-gray-600">Full Name</p>

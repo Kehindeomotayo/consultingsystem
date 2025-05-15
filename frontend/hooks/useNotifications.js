@@ -11,17 +11,24 @@ export function useNotifications(userId) {
         const fetchNotifications = async () => {
             const response = await fetch('/api/notifications');
             const data = await response.json();
-            setNotifications(data);
+            setNotifications(prev => [...prev, data.notifications]);
+            console.log('Fetched notifications:', data.notifications);
+            console.log('All notifications:', notifications);
         };
 
         fetchNotifications();
 
         // Set up SSE connection
-        const eventSource = new EventSource(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/notifications/stream`);
+        const eventSource = new EventSource(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/notifications/stream`, {
+            withCredentials: true
+        });
 
         eventSource.onmessage = (e) => {
+            console.log(e);
             const newNotification = JSON.parse(e.data);
-            setNotifications(prev => [newNotification, ...prev]);
+            console.log('New notification:', newNotification);
+            console.log(notifications);
+            setNotifications(prev => [...prev, newNotification]);
         };
 
         eventSource.onerror = () => {

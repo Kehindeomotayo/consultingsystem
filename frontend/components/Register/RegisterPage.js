@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import gsap from "gsap";
 
 export default function RegisterPage() {
@@ -238,7 +239,7 @@ export default function RegisterPage() {
             <div className="text-center space-y-6">
               <div className="text-4xl font-bold text-blue-900">Let&apos;s go!</div>
               <div className="flex justify-center">
-                <Image src="/images/mail-icon.png" alt="Mail Icon" className="w-16 h-16" />
+                <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} className="w-16 h-16" />
               </div>
               <p className="text-lg">We just emailed you.</p>
               <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{formData.email}</p>

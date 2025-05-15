@@ -30,9 +30,11 @@ export default function LabProfileModal({ lab, onClose }) {
 
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
-              <img
+              <Image
                 src="/images/lab-banner.jpg"
                 alt="Banner"
+                width={1200}
+                height={192}
                 className="object-cover w-full h-full"
               />
               <div className="absolute bottom-4 left-6 text-white drop-shadow">

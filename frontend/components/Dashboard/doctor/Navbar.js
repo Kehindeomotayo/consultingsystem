@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 export default function Navbar({ setSidebarOpen }) {
@@ -65,9 +66,11 @@ export default function Navbar({ setSidebarOpen }) {
 
                 {/* Profile Avatar and Dropdown */}
                 <div className="relative">
-                    <img
+                    <Image
                         src="/images/avatar.png"
                         alt="Profile"
+                        width={32}
+                        height={32}
                         className="h-8 w-8 rounded-full cursor-pointer"
                         onClick={() => {
                             setDropdownOpen(!dropdownOpen);
@@ -78,22 +81,22 @@ export default function Navbar({ setSidebarOpen }) {
                         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
                             <ul className="text-sm text-gray-700">
                                 <li>
-                                    <a href="/dashboard/doctor/profile" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                    <Link href="/dashboard/doctor/profile" className="px-4 py-2 hover:bg-gray-400 flex items-center">
                                         <User className="w-4 mr-2" />
                                         View Profile
-                                    </a>
+                                    </Link>
                                 </li>
                                 <li>
-                                    <a href="/dashboard/doctor/settings" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                    <Link href="/dashboard/doctor/settings" className="px-4 py-2 hover:bg-gray-400 flex items-center">
                                         <Settings className="w-4 mr-2" />
                                         Settings
-                                    </a>
+                                    </Link>
                                 </li>
                                 <li>
-                                    <a href="/" className="px-4 py-2 hover:bg-gray-400 flex items-center">
+                                    <Link href="/" className="px-4 py-2 hover:bg-gray-400 flex items-center">
                                         <LogOut className="w-4 mr-2" />
                                         Logout
-                                    </a>
+                                    </Link>
                                 </li>
                             </ul>
                         </div>

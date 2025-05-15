@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeartHandshake, Eye, ShieldCheck, Star, Smile, Users } from "lucide-react";
@@ -75,10 +76,9 @@ export default function AboutPage() {
         About Our Healthcare System
       </h2>
       <p className="mt-3 text-gray-700 text-lg max-w-2xl mx-auto">
-        We're transforming healthcare access for millions in Africa by connecting patients
+        We&apos;re transforming healthcare access for millions in Africa by connecting patients
         with diaspora-based doctors, labs, and pharmacies through secure, modern technology.
       </p>
-
       <div className="mt-12 grid md:grid-cols-2 gap-12 max-w-6xl mx-auto text-left">
         <div>
           <div className="flex items-center gap-4 mb-3">
@@ -104,13 +104,14 @@ export default function AboutPage() {
 
       {/* Decorative image */}
       <div className="mt-16 flex justify-center">
-        <img
+        <Image
           src="/images/about-illustration.png"
           alt="Patient using healthcare system"
+          width={1200}
+          height={675}
           className="w-full max-w-3xl rounded-xl shadow-md"
         />
       </div>      
-
       <div className="grid md:grid-cols-3 gap-8 mt-12 max-w-6xl mx-auto">
         {values.map((val, idx) => (
           <div

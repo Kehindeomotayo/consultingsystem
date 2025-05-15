@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { X, Thermometer, FileText, Heart } from 'lucide-react';
+import Image from 'next/image';
 
 export default function PatientModal({ patient, onClose }) {
   if (!patient) return null;
@@ -32,9 +32,11 @@ export default function PatientModal({ patient, onClose }) {
           {/* Banner */}
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
-              <img
+              <Image
                 src="/images/patient-banner.jpg"
                 alt="Banner"
+                width={1200}
+                height={192}
                 className="object-cover w-full h-full"
               />
               <div className="absolute bottom-4 left-6 text-white drop-shadow">
@@ -67,9 +69,11 @@ export default function PatientModal({ patient, onClose }) {
               <h4 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
-                  <img
+                  <Image
                     src={patient.image}
                     alt="Avatar"
+                    width={112}
+                    height={112}
                     className="w-28 h-28 rounded-full object-cover shadow-md"
                   />
                 </div>

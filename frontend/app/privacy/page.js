@@ -15,7 +15,7 @@ const PrivacyPolicy = () => {
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">1. Introduction</h2>
         <p>
-          Accessible Healthcare for Africa ("we", "our", "us") is committed to protecting your privacy. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services.
+          Accessible Healthcare for Africa (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services.
         </p>
       </section>
 
@@ -86,7 +86,7 @@ const PrivacyPolicy = () => {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2">8. Children's Privacy</h2>
+        <h2 className="text-2xl font-semibold mb-2">8. Children&apos;s Privacy</h2>
         <p>
           Our platform is not intended for individuals under 18 without parental consent. We do not knowingly collect data from minors without verified authorization.
         </p>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -96,9 +97,11 @@ export default function ServicesPage() {
             ref={(el) => (cardRefs.current[idx] = el)}
             className="bg-white border border-gray-100 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
           >
-            <img
+            <Image
               src={service.image}
               alt={service.title}
+              width={400}
+              height={208}
               className="w-full h-52 object-cover"
             />
             <div className="p-6">

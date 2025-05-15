@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -85,9 +86,11 @@ export default function PatientAccess() {
 
       {/* Decorative image */}
       <div className="mt-16 flex justify-center">
-        <img
+        <Image
           src="/images/patient-access-illustration.png"
           alt="Patient using healthcare system"
+          width={1200}
+          height={675}
           className="w-full max-w-3xl rounded-xl shadow-md"
         />
       </div>
