@@ -27,7 +27,7 @@ export default function PatientProfileEdit() {
   });
 
   const [isEditing, setIsEditing] = useState(false);
-  const [profileImage, setProfileImage] = useState('/images/patient1.jpg');
+  const [profileImage, setProfileImage] = useState('/images/patient2.jpg');
 
   useEffect(() => {
     const fetchProfile = async () => {

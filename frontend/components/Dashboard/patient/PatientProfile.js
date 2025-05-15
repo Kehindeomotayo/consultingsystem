@@ -80,7 +80,7 @@ export default function PatientProfile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
                             <img
-                                src="/images/patient1.jpg"
+                                src="/images/patient2.jpg"
                                 alt="Patient Avatar"
                                 className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
                             />
