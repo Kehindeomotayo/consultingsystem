@@ -32,7 +32,9 @@ export default function PatientModal({ patient, onClose }) {
           {/* Banner */}
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
-              <img
+              <Image
+                width={500}
+                height={200}
                 src="/images/patient-banner.jpg"
                 alt="Banner"
                 className="object-cover w-full h-full"
@@ -59,15 +61,17 @@ export default function PatientModal({ patient, onClose }) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-         
-         
+
+
 
             {/* Main Info */}
             <div className="lg:col-span-2 bg-white rounded-xl shadow p-6">
               <h4 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
-                  <img
+                  <Image
+                  width={112}
+                  height={112}  
                     src={patient.image}
                     alt="Avatar"
                     className="w-28 h-28 rounded-full object-cover shadow-md"

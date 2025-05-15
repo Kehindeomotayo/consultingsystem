@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
-
+import Image from 'next/image';
 export default function Navbar({ setSidebarOpen }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [notifOpen, setNotifOpen] = useState(false);
@@ -63,7 +63,9 @@ export default function Navbar({ setSidebarOpen }) {
 
                 {/* Profile Avatar and Dropdown */}
                 <div className="relative">
-                    <img
+                    <Image
+                        width={32}
+                        height={32}
                         src="/images/avatar.png"
                         alt="Profile"
                         className="h-8 w-8 rounded-full cursor-pointer"

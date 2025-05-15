@@ -33,7 +33,9 @@ export default function DoctorProfileModal({ doctor, onClose }) {
           {/* Banner Section */}
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
-              <img
+              <Image
+                width={500}
+                height={200}
                 src="/images/doctor-banner.jpg"
                 alt="Banner"
                 className="object-cover w-full h-full"

@@ -30,7 +30,9 @@ export default function PharmacyProfileModal({ pharmacy, onClose }) {
 
           <div className="bg-gray-100 rounded-lg overflow-hidden mb-6">
             <div className="relative h-48">
-              <img
+              <Image
+                width={500}
+                height={200}
                 src="/images/pharmacy-banner.jpg"
                 alt="Banner"
                 className="object-cover w-full h-full"

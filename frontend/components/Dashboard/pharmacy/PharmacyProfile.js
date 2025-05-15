@@ -1,6 +1,8 @@
 'use client';
 
 import { PackageCheck, ClipboardList, CalendarCheck, User } from 'lucide-react';
+import Image from 'next/image';
+
 
 export default function PharmacyProfile() {
   return (
@@ -14,7 +16,9 @@ export default function PharmacyProfile() {
       {/* Banner & Quick Stats */}
       <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
         <div className="relative h-100 w-full">
-          <img
+          <Image
+            width={500}
+            height={200}
             src="/images/pharmacy-banner.jpg"
             alt="Pharmacy Banner"
             className="object-cover w-full h-full"
@@ -69,7 +73,9 @@ export default function PharmacyProfile() {
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Pharmacy Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
-              <img
+              <Image
+                width={112}
+                height={112}
                 src="/images/patient3.jpg"
                 alt="Pharmacy Avatar"
                 className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
