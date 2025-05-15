@@ -58,24 +58,30 @@ export default function RegisterPage() {
         role,
         ...formData,
       };
-
+  
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      console.log(res.message);
-      if (res.status) {
-        setverificationmessage(res.message);
-        setStep(4);
+  
+      const data = await res.json(); // Parse JSON response
+  
+      if (data.status === "success") {
+        setverificationmessage(data.message);
+        setStep(4); 
+      } else {
+        
+        alert(data.message || "Something went wrong. Please try again.");
       }
     } catch (err) {
       console.error("Error submitting form:", err);
-      // setStep(4);
+      alert("Network or server error. Please try again later.");
     } finally {
-      setIsSubmitting(false); //
+      setIsSubmitting(false);
     }
   };
+  
 
   const handleVerifyCode = async () => {
     setIsVerifying(true);

@@ -1,7 +1,19 @@
 'use client';
+
+import { useAuthContext } from "@/context/AuthContext";
 import { FileText, Heart, Thermometer, User } from 'lucide-react';
 
 export default function PatientProfile() {
+    const { user, loading } = useAuthContext();
+
+    if (loading) {
+        return <div className="p-6">Loading...</div>;
+    }
+    console.log(user);
+    if (!user) {
+        return <div className="p-6 text-red-500">User not authenticated.</div>;
+    }
+
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
             {/* Page Header */}
@@ -19,8 +31,8 @@ export default function PatientProfile() {
                         className="object-cover w-full h-full"
                     />
                     <div className="absolute bottom-4 left-6 text-white">
-                        <h3 className="text-2xl font-bold">Jane Doe</h3>
-                        <p className="text-sm opacity-90">Patient ID: #12456</p>
+                        <h3 className="text-2xl font-bold">{user.firstName} {user.lastName}</h3>
+                        <p className="text-sm opacity-90">Patient ID: #{user.id?.slice(0, 6) || "N/A"}</p>
                     </div>
                 </div>
                 <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
@@ -76,29 +88,33 @@ export default function PatientProfile() {
 
                         <div>
                             <p className="font-medium text-gray-600">Full Name</p>
-                            <p>Jane Doe</p>
+                            <p>{user.firstName} {user.lastName}</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Mobile</p>
-                            <p>+254-712345678</p>
+                            <p>{user.phone || "N/A"}</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Email</p>
-                            <p>jane.doe@email.com</p>
+                            <p>{user.email}</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Location</p>
-                            <p>Nairobi</p>
+                            <p>{user.address || "Not specified"}</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Gender</p>
-                            <p>Female</p>
+                            <p>{user.gender || "Not specified"}</p>
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Date of Birth</p>
-                            <p>1990-05-15</p>
+                            <p>{user.dob || "Not specified"}</p>
                         </div>
-                        <a href='/dashboard/patient/profile' className=" mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200">
+
+                        <a
+                            href="/dashboard/patient/profile"
+                            className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
+                        >
                             <User className="inline mr-2" /> Edit Profile
                         </a>
                     </div>
