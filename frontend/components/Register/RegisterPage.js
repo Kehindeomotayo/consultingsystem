@@ -8,7 +8,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [role, setRole] = useState("patient");
-  const [isSubmitting, setIsSubmitting] = useState(false); 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -236,9 +236,9 @@ export default function RegisterPage() {
           {/* Step 4: Confirmation Code */}
           {step === 4 && (
             <div className="text-center space-y-6">
-              <div className="text-4xl font-bold text-blue-900">Let's go!</div>
+              <div className="text-4xl font-bold text-blue-900">Let&apos;s go!</div>
               <div className="flex justify-center">
-                <img src="/images/mail-icon.png" alt="Mail Icon" className="w-16 h-16" />
+                <Image src="/images/mail-icon.png" alt="Mail Icon" className="w-16 h-16" />
               </div>
               <p className="text-lg">We just emailed you.</p>
               <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{formData.email}</p>
