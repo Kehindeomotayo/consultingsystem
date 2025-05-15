@@ -61,8 +61,8 @@ export default function PatientModal({ patient, onClose }) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-         
-         
+
+
 
             {/* Main Info */}
             <div className="lg:col-span-2 bg-white rounded-xl shadow p-6">

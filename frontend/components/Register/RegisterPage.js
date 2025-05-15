@@ -10,6 +10,9 @@ export default function RegisterPage() {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState("patient");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [verificationmessage, setverificationmessage] = useState();
+  const [isVerifying, setIsVerifying] = useState(false);
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -50,29 +53,39 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true); // 👈 start spinner
+    setIsSubmitting(true);
     try {
       const payload = {
         role,
         ...formData,
       };
-
+  
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      setStep(4); // move to confirmation step regardless
+  
+      const data = await res.json(); // Parse JSON response
+  
+      if (data.status === "success") {
+        setverificationmessage(data.message);
+        setStep(4); 
+      } else {
+        
+        alert(data.message || "Something went wrong. Please try again.");
+      }
     } catch (err) {
       console.error("Error submitting form:", err);
-      setStep(4);
+      alert("Network or server error. Please try again later.");
     } finally {
-      setIsSubmitting(false); // 👈 stop spinner
+      setIsSubmitting(false);
     }
   };
+  
 
   const handleVerifyCode = async () => {
+    setIsVerifying(true);
     try {
       const response = await fetch("/api/verify-code", {
         method: "POST",
@@ -88,6 +101,8 @@ export default function RegisterPage() {
     } catch (error) {
       console.error("Verification failed:", error);
       alert("Verification error. Try again.");
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -241,7 +256,7 @@ export default function RegisterPage() {
               <div className="flex justify-center">
                 <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} className="w-16 h-16" />
               </div>
-              <p className="text-lg">We just emailed you.</p>
+              <p className="text-lg">{verificationmessage}</p>
               <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{formData.email}</p>
 
               <input
@@ -256,10 +271,19 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={handleVerifyCode}
-                className="w-full py-3 bg-blue-800 text-white font-bold rounded-lg"
+                className="w-full py-3 bg-blue-800 text-white font-bold rounded-lg flex items-center justify-center"
+                disabled={isVerifying}
               >
-                Verify
+                {isVerifying ? (
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                ) : (
+                  'Verify'
+                )}
               </button>
+
 
               <div className="text-sm text-blue-700">
                 <a href="#" className="underline mr-4">Resend code</a>

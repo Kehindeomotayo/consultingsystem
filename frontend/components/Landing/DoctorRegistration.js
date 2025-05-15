@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
+import Image from "next/image";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function DoctorRegistration() {

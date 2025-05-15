@@ -1,4 +1,5 @@
-// pages/privacy-policy.js
+// app/privacy/page.js
+'use client';
 
 import React from 'react';
 
@@ -15,7 +16,10 @@ const PrivacyPolicy = () => {
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">1. Introduction</h2>
         <p>
-          Accessible Healthcare for Africa (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services.
+          Accessible Healthcare for Africa (&ldquo;we&rdquo;, &ldquo;our&rdquo;,
+          &ldquo;us&rdquo;) is committed to protecting your privacy. This
+          Privacy Policy outlines how we collect, use, and protect your
+          personal information when you use our services.
         </p>
       </section>
 
@@ -24,11 +28,26 @@ const PrivacyPolicy = () => {
         <div className="space-y-2">
           <p>We collect the following types of information:</p>
           <ul className="list-disc list-inside text-gray-700">
-            <li><strong>Personal Info:</strong> Name, email, phone number, date of birth</li>
-            <li><strong>Medical Info:</strong> Medical history, test results, prescriptions</li>
-            <li><strong>Professional Info:</strong> Doctor credentials, licenses, certifications</li>
-            <li><strong>Usage Data:</strong> IP address, browser type, pages visited</li>
-            <li><strong>Communication:</strong> Messages, consultation notes, support queries</li>
+            <li>
+              <strong>Personal Info:</strong> Name, email, phone number, date of
+              birth
+            </li>
+            <li>
+              <strong>Medical Info:</strong> Medical history, test results,
+              prescriptions
+            </li>
+            <li>
+              <strong>Professional Info:</strong> Doctor credentials, licenses,
+              certifications
+            </li>
+            <li>
+              <strong>Usage Data:</strong> IP address, browser type, pages
+              visited
+            </li>
+            <li>
+              <strong>Communication:</strong> Messages, consultation notes,
+              support queries
+            </li>
           </ul>
         </div>
       </section>
@@ -46,10 +65,8 @@ const PrivacyPolicy = () => {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2">4. Data Sharing & Disclosure</h2>
-        <p>
-          We do not sell your personal data. We may share data only with:
-        </p>
+        <h2 className="text-2xl font-semibold mb-2">4. Data Sharing &amp; Disclosure</h2>
+        <p>We do not sell your personal data. We may share data only with:</p>
         <ul className="list-disc list-inside text-gray-700 space-y-1">
           <li>Verified doctors for consultation purposes</li>
           <li>Laboratories and pharmacies involved in your care</li>
@@ -61,15 +78,15 @@ const PrivacyPolicy = () => {
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">5. Data Security</h2>
         <p>
-          We use encryption, firewalls, and role-based access control to protect your data. Patient and doctor information is stored securely and monitored continuously.
+          We use encryption, firewalls, and role-based access control to protect
+          your data. Patient and doctor information is stored securely and
+          monitored continuously.
         </p>
       </section>
 
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">6. Your Rights</h2>
-        <p>
-          You have the right to:
-        </p>
+        <p>You have the right to:</p>
         <ul className="list-disc list-inside text-gray-700 space-y-1">
           <li>Access the personal data we hold about you</li>
           <li>Request corrections or deletion of your data</li>
@@ -79,38 +96,50 @@ const PrivacyPolicy = () => {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2">7. Cookies & Tracking</h2>
+        <h2 className="text-2xl font-semibold mb-2">7. Cookies &amp; Tracking</h2>
         <p>
-          We use cookies to enhance user experience and gather analytics. You may disable cookies in your browser settings, but this may impact functionality.
+          We use cookies to enhance user experience and gather analytics. You may
+          disable cookies in your browser settings, but this may impact
+          functionality.
         </p>
       </section>
 
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">8. Children&apos;s Privacy</h2>
         <p>
-          Our platform is not intended for individuals under 18 without parental consent. We do not knowingly collect data from minors without verified authorization.
+          Our platform is not intended for individuals under 18 without parental
+          consent. We do not knowingly collect data from minors without
+          verified authorization.
         </p>
       </section>
 
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">9. Data Retention</h2>
         <p>
-          We retain your data for as long as your account is active or as required by applicable health laws. You may request deletion at any time.
+          We retain your data for as long as your account is active or as
+          required by applicable health laws. You may request deletion at any
+          time.
         </p>
       </section>
 
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">10. International Users</h2>
         <p>
-          Data may be transferred and stored outside your country of residence. We ensure all transfers comply with data protection laws and encryption standards.
+          Data may be transferred and stored outside your country of residence.
+          We ensure all transfers comply with data protection laws and
+          encryption standards.
         </p>
       </section>
 
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-2">11. Contact Us</h2>
         <p>
-          For any concerns or questions about your privacy, please contact us at:{" "}
-          <a href="mailto:privacy@healthcareforafrica.com" className="text-blue-600 underline">
+          For any concerns or questions about your privacy, please contact us
+          at:{' '}
+          <a
+            href="mailto:privacy@healthcareforafrica.com"
+            className="text-blue-600 underline"
+          >
             privacy@healthcareforafrica.com
           </a>
         </p>

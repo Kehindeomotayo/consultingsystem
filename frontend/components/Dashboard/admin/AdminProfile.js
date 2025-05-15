@@ -1,4 +1,5 @@
 'use client';
+
 import { UserCog, ShieldCheck, CalendarDays } from 'lucide-react';
 import Image from 'next/image';
 export default function AdminProfile() {
@@ -12,13 +13,12 @@ export default function AdminProfile() {
 
             {/* Banner & Stats */}
             <div className="bg-white shadow-md rounded-2xl overflow-hidden mb-8">
-                <div className="relative h-100 w-full">
+                <div className="relative w-full h-60 md:h-80">
                     <Image
                         src="/images/admin-banner.jpg"
                         alt="Admin Banner"
-                        width={1200}
-                        height={300}
-                        className="object-cover w-full h-full"
+                        fill
+                        className="object-cover"
                     />
                     <div className="absolute bottom-4 left-6 text-white">
                         <h3 className="text-2xl font-bold">John Admin</h3>
@@ -68,13 +68,12 @@ export default function AdminProfile() {
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
                     <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
-                        <div className="relative left-6">
+                        <div className="relative w-24 h-24 md:w-32 md:h-32">
                             <Image
                                 src="/images/patient1.jpg"
                                 alt="Admin Avatar"
-                                width={120}
-                                height={120}
-                                className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
+                                fill
+                                className="rounded-full border-4 border-white shadow-md object-cover"
                             />
                         </div>
                         <div>
@@ -97,7 +96,10 @@ export default function AdminProfile() {
                             <p className="font-medium text-gray-600">Joined</p>
                             <p>2022-01-05</p>
                         </div>
-                        <a href='/dashboard/admin/profile/edit' className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                        <a
+                            href="/dashboard/admin/profile/edit"
+                            className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
+                        >
                             <UserCog className="inline mr-2" /> Edit Profile
                         </a>
                     </div>

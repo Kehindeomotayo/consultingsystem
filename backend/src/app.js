@@ -7,7 +7,7 @@ const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
 const notificationRoutes = require('./routes/notifications');
-const { cleanupMiddleware } = require('./middleware/cleanup');
+// const { cleanupMiddleware } = require('./middleware/cleanup');
 
 require('./models/index');
 
