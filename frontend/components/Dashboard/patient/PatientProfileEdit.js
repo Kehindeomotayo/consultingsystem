@@ -76,7 +76,7 @@ export default function PatientProfileEdit() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
-      });
+    });
       setIsEditing(false);
     } catch (err) {
       console.error('Update failed:', err);
