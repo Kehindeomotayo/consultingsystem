@@ -110,7 +110,8 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await PatientProfile.create({
                     userId: user.id,
                     firstName: user.firstName,
-                    lastName: user.lastName
+                    lastName: user.lastName,
+                    email: user.email
                 }, { transaction });
                 break;
 
@@ -118,19 +119,22 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await DoctorProfile.create({
                     firstName: user.firstName,
                     lastName: user.lastName,
-                    userId: user.id
+                    userId: user.id,
+                    email: user.email
                 }, { transaction });
                 break;
 
             case 'lab':
                 profile = await LabProfile.create({
                     userId: user.id,
+                    email: user.email
                 }, { transaction });
                 break;
 
             case 'pharmacy':
                 profile = await PharmacyProfile.create({
-                    userId: user.id
+                    userId: user.id,
+                    email: user.email
                 }, { transaction });
                 break;
 

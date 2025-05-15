@@ -19,6 +19,11 @@ const LabProfile = sequelize.define('LabProfile', {
         onDelete: 'CASCADE',
         field: 'user_id'
     },
+    email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true
+    },
     labName: { type: DataTypes.STRING, field: 'lab_name' },
     accreditation: DataTypes.STRING,
     contact: DataTypes.STRING,
