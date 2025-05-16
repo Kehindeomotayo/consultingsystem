@@ -55,25 +55,21 @@ export default function PatientProfile() {
             {/* Main Content Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Sidebar Info */}
-                <div className="space-y-6">
-                    <div className="bg-white rounded-xl shadow-md p-5">
-                        <h4 className="text-lg font-semibold mb-3 text-gray-800">Health Conditions</h4>
-                        <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-                            <li>Diabetes Type II</li>
-                            <li>Hypertension</li>
-                            <li>Allergy - Penicillin</li>
-                        </ul>
-                    </div>
+                <div className="bg-white rounded-xl shadow-md p-5 space-y-4">
+                    <div className="space-y-6">
+                        {/* Allergies */}
+                        <div className="bg-white rounded-xl shadow-md p-5">
+                            <h4 className="text-lg font-semibold mb-2 text-gray-800">Allergies</h4>
+                            <p className="text-sm text-gray-700">{user.allergies || 'No known allergies.'}</p>
+                        </div>
 
-                    <div className="bg-white rounded-xl shadow-md p-5">
-                        <h4 className="text-lg font-semibold mb-3 text-gray-800">Recent Activities</h4>
-                        <ul className="text-gray-700 text-sm space-y-1">
-                            <li><Thermometer className="inline mr-2" /> Visited Dr. Muli - April 10</li>
-                            <li><FileText className="inline mr-2" /> New test result uploaded - April 2</li>
-                            <li><Heart className="inline mr-2" /> Prescription renewed - March 28</li>
-                        </ul>
+                        {/* Medical History */}
+                        <div className="bg-white rounded-xl shadow-md p-5">
+                            <h4 className="text-lg font-semibold mb-2 text-gray-800">Medical History</h4>
+                            <p className="text-sm text-gray-700">{user.medicalHistory || 'No medical history available.'}</p>
+                        </div>
                     </div>
-                </div>
+                </div>                
 
                 {/* Right Main Panel */}
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
@@ -111,7 +107,8 @@ export default function PatientProfile() {
                         </div>
                         <div>
                             <p className="font-medium text-gray-600">Date of Birth</p>
-                            <p>{user.dob || "Not specified"}</p>
+                            <p>{user.dateOfBirth ? user.dateOfBirth.split('T')[0] : "Not specified"}</p>
+
                         </div>
 
                         <a
