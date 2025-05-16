@@ -23,6 +23,11 @@ const PatientProfile = sequelize.define('PatientProfile', {
         allowNull: false,
         unique: true
     },
+    avatar: {
+        type: DataTypes.STRING, // Stores the file path or URL
+        allowNull: true,
+        defaultValue: null
+    },
     firstName: { type: DataTypes.STRING, field: 'first_name' },
     lastName: { type: DataTypes.STRING, field: 'last_name' },
     middleName: { type: DataTypes.STRING, field: 'middle_name' },
