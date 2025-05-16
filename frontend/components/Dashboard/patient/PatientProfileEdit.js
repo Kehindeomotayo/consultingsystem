@@ -11,6 +11,7 @@ export default function PatientProfileEdit() {
   const { user } = useAuthContext();
 
   const [formData, setFormData] = useState({
+    id: '',
     firstName: '',
     middleName: '',
     lastName: '',
@@ -29,15 +30,21 @@ export default function PatientProfileEdit() {
   const [isEditing, setIsEditing] = useState(false);
   const [profileImage, setProfileImage] = useState('/images/patient2.jpg');
 
+  // Loader and message states
+  const [loading, setLoading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         setFormData({
+          id: user.id || '',
           firstName: user.firstName || '',
           middleName: user.middleName || '',
           lastName: user.lastName || '',
           phone: user.phone || '',
-          email: user?.email || '',
+          email: user.email || '',
           gender: user.gender || '',
           dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
           bloodType: user.bloodType || '',
@@ -71,15 +78,33 @@ export default function PatientProfileEdit() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+
     try {
-      await fetch('/api/me', {
+      const res = await fetch('/api/update', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
-    });
-      setIsEditing(false);
+      });
+
+      if (res.ok) {
+        setIsEditing(false);
+        setSuccessMsg('Profile updated successfully.');
+      } else {
+        const data = await res.json();
+        throw new Error(data.message || 'Update failed.');
+      }
     } catch (err) {
       console.error('Update failed:', err);
+      setErrorMsg(err.message || 'Something went wrong.');
+    } finally {
+      setLoading(false);
+      setTimeout(() => {
+        setSuccessMsg('');
+        setErrorMsg('');
+      }, 4000);
     }
   };
 
@@ -90,10 +115,50 @@ export default function PatientProfileEdit() {
         <button
           onClick={() => setIsEditing((prev) => !prev)}
           className="bg-blue-600 text-white px-4 py-1 rounded-md hover:bg-blue-700"
+          disabled={loading}
         >
           {isEditing ? 'Cancel' : 'Edit Profile'}
         </button>
       </div>
+
+      {/* Notifications */}
+      {loading && (
+        <div className="mb-4 flex items-center text-blue-600 font-medium">
+          <svg
+            className="animate-spin h-5 w-5 mr-2 text-blue-600"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+            ></path>
+          </svg>
+          Updating profile...
+        </div>
+      )}
+
+      {successMsg && (
+        <div className="mb-4 text-green-600 bg-green-100 border border-green-300 px-4 py-2 rounded-md">
+          {successMsg}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="mb-4 text-red-600 bg-red-100 border border-red-300 px-4 py-2 rounded-md">
+          {errorMsg}
+        </div>
+      )}
 
       {/* Avatar */}
       <div className="flex justify-center mb-6">
@@ -112,6 +177,7 @@ export default function PatientProfileEdit() {
                 accept="image/*"
                 onChange={handleImageChange}
                 className="hidden"
+                disabled={loading}
               />
             </label>
           )}
@@ -124,18 +190,19 @@ export default function PatientProfileEdit() {
         className="bg-white rounded-xl shadow-md p-6 space-y-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-          <Input label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Middle Name" name="middleName" value={formData.middleName} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Mobile" name="phone" value={formData.phone} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Email" name="email" value={formData.email} onChange={handleChange} disabled />
-          <Select label="Gender" name="gender" value={formData.gender} onChange={handleChange} disabled={!isEditing} options={['Male', 'Female', 'Other']} />
-          <Input label="Date of Birth" type="date" name="dateOfBirth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Blood Type" name="bloodType" value={formData.bloodType} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Height (cm)" name="height" value={formData.height} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Weight (kg)" name="weight" value={formData.weight} onChange={handleChange} disabled={!isEditing} />
-          <Input label="Address" name="address" value={formData.address} onChange={handleChange} disabled={!isEditing} />
 
+          <Input label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Middle Name" name="middleName" value={formData.middleName} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Mobile" name="phone" value={formData.phone} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Email" name="email" value={formData.email} onChange={handleChange} disabled />
+          <Select label="Gender" name="gender" value={formData.gender} onChange={handleChange} disabled={!isEditing || loading} options={['Male', 'Female', 'Other']} />
+          <Input label="Date of Birth" type="date" name="dateOfBirth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Blood Type" name="bloodType" value={formData.bloodType} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Height (cm)" name="height" value={formData.height} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Weight (kg)" name="weight" value={formData.weight} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input label="Address" name="address" value={formData.address} onChange={handleChange} disabled={!isEditing || loading} />
+          <Input type="hidden" name="id" value={formData.id} />
           {/* Allergies TextArea */}
           <div className="col-span-1 md:col-span-2 lg:col-span-3">
             <label className="block mb-1 text-sm font-medium text-gray-700">Allergies</label>
@@ -143,11 +210,10 @@ export default function PatientProfileEdit() {
               name="allergies"
               value={formData.allergies}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || loading}
               rows={3}
-              className={`w-full border rounded-md px-3 py-2 text-sm ${
-                isEditing ? 'bg-white border-gray-300' : 'bg-gray-100 border-gray-200'
-              }`}
+              className={`w-full border rounded-md px-3 py-2 text-sm ${isEditing && !loading ? 'bg-white border-gray-300' : 'bg-gray-100 border-gray-200'
+                }`}
               placeholder="E.g., Penicillin, peanuts, pollen..."
             />
           </div>
@@ -159,11 +225,10 @@ export default function PatientProfileEdit() {
               name="medicalHistory"
               value={formData.medicalHistory}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || loading}
               rows={4}
-              className={`w-full border rounded-md px-3 py-2 text-sm ${
-                isEditing ? 'bg-white border-gray-300' : 'bg-gray-100 border-gray-200'
-              }`}
+              className={`w-full border rounded-md px-3 py-2 text-sm ${isEditing && !loading ? 'bg-white border-gray-300' : 'bg-gray-100 border-gray-200'
+                }`}
               placeholder="E.g., Diabetes, hypertension, surgeries..."
             />
           </div>
@@ -171,7 +236,33 @@ export default function PatientProfileEdit() {
 
         {isEditing && (
           <div className="pt-4">
-            <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700">
+            <button
+              type="submit"
+              className={`bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 flex items-center justify-center gap-2 disabled:opacity-60`}
+              disabled={loading}
+            >
+              {loading && (
+                <svg
+                  className="animate-spin h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                  ></path>
+                </svg>
+              )}
               Save Changes
             </button>
           </div>
