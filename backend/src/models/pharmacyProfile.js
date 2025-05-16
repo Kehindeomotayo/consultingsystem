@@ -24,6 +24,11 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
         allowNull: false,
         unique: true
     },
+    avatar: {
+        type: DataTypes.STRING, // Stores the file path or URL
+        allowNull: true,
+        defaultValue: null
+    },
     pharmacyName: { type: DataTypes.STRING, field: 'pharmacy_name' },
     licenseNumber: { type: DataTypes.STRING, field: 'license_number' },
     contact: DataTypes.STRING,

@@ -31,6 +31,11 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
         allowNull: false,
         unique: true
     },
+    avatar: {
+        type: DataTypes.STRING, // Stores the file path or URL
+        allowNull: true,
+        defaultValue: null
+    },
     dateOfBirth: { type: DataTypes.DATE, field: 'date_of_birth' },
     gender: DataTypes.STRING,
     address: DataTypes.STRING,

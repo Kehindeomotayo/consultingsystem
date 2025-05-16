@@ -67,3 +67,46 @@ exports.updateProfile = async (req, res) => {
     }
 };
 
+exports.uploadAvatar = async (req, res) => {
+
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
+        const { role } = req.user;
+
+        const models = {
+            patient: PatientProfile,
+            doctor: DoctorProfile,
+            lab: LabProfile,
+            pharmacy: PharmacyProfile,
+        };
+
+        const ProfileModel = models[role];
+
+        const profile = await ProfileModel.findOne({ where: { userId: req.user.id } });
+        if (!profile) {
+            return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        // Delete old avatar if exists
+        if (profile.avatar) {
+            const oldPath = path.join(__dirname, '../uploads/avatars', profile.avatar);
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+
+        // Update with new avatar path
+        const avatarPath = `/avatars/${req.file.filename}`;
+        await profile.update({ avatar: avatarPath });
+
+        res.json({ avatar: avatarPath });
+    } catch (error) {
+        console.error('Avatar upload error:', error);
+        res.status(500).json({ error: 'Failed to upload avatar' });
+    }
+
+};
+
