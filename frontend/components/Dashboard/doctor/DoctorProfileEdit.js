@@ -21,14 +21,14 @@ export default function DoctorProfileEdit() {
     email: '',
     gender: '',
     dateOfBirth: '',
-    license: '',
-    specializations: [''],
+    licenceNumber: '',
+    specialization: [''],
     certifications: [''],
-    location: '',
+    address: '',
   });
 
   const [isEditing, setIsEditing] = useState(false);
-  const [profileImage, setProfileImage] = useState('/images/doctor1.jpg');
+  const [profileImage, setProfileImage] = useState('/images/patient2.jpg');
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -46,11 +46,12 @@ export default function DoctorProfileEdit() {
         email: user.email || '',
         gender: user.gender || '',
         dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
-        license: user.license || '',
-        specializations: user.specializations || [''],
+        licenceNumber: user.licenceNumber || '',
+        specialization: user.specialization || [''],
         certifications: user.certifications || [''],
-        location: user.location || '',
+        address: user.address || '',
       });
+      if (user.profileImage) setProfileImage(user.profileImage);
     }
   }, [user]);
 
@@ -80,7 +81,7 @@ export default function DoctorProfileEdit() {
     if (file) {
       const imageURL = URL.createObjectURL(file);
       setProfileImage(imageURL);
-      // TODO: Upload to server
+      // TODO: Upload to server & update user profile picture URL
     }
   };
 
@@ -154,35 +155,35 @@ export default function DoctorProfileEdit() {
       <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Input name="firstName" label="First Name" value={formData.firstName} onChange={handleChange} disabled={!isEditing} />
-          <Input name="middleName" label="Middle Name" value={formData.middleName} onChange={handleChange} disabled={!isEditing} />
+          
           <Input name="lastName" label="Last Name" value={formData.lastName} onChange={handleChange} disabled={!isEditing} />
           <Input name="phone" label="Phone" value={formData.phone} onChange={handleChange} disabled={!isEditing} />
           <Input name="email" label="Email" value={formData.email} onChange={handleChange} disabled={!isEditing} type="email" />
-          <Select name="gender" label="Gender" value={formData.gender} onChange={handleChange} disabled={!isEditing} options={['male', 'female', 'Other']} />
+          <Select name="gender" label="Gender" value={formData.gender} onChange={handleChange} disabled={!isEditing} options={['male', 'female', 'other']} />
           <Input name="dateOfBirth" label="Date of Birth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing} type="date" />
-          <Input name="license" label="License Number" value={formData.license} onChange={handleChange} disabled={!isEditing} />
-          <Input name="location" label="Location" value={formData.location} onChange={handleChange} disabled={!isEditing} />
+          <Input name="licenceNumber" label="License Number" value={formData.licenceNumber} onChange={handleChange} disabled={!isEditing} />
+          <Input name="address" label="Location" value={formData.address} onChange={handleChange} disabled={!isEditing} />
         </div>
 
-        {/* Specializations */}
+        {/* Specialization */}
         <div>
-          <h4 className="text-lg font-semibold">Specializations</h4>
-          {formData.specializations.map((item, idx) => (
+          <h4 className="text-lg font-semibold">Specialization</h4>
+          {formData.specialization.map((item, idx) => (
             <div key={idx} className="flex gap-2 my-2">
               <input
                 type="text"
                 value={item}
-                onChange={(e) => handleArrayChange('specializations', idx, e.target.value)}
+                onChange={(e) => handleArrayChange('specialization', idx, e.target.value)}
                 disabled={!isEditing}
                 className="w-full p-2 border rounded-md"
               />
               {isEditing && (
-                <button type="button" onClick={() => handleRemoveItem('specializations', idx)} className="text-red-500">✕</button>
+                <button type="button" onClick={() => handleRemoveItem('specialization', idx)} className="text-red-500">✕</button>
               )}
             </div>
           ))}
           {isEditing && (
-            <button type="button" onClick={() => handleAddItem('specializations')} className="text-blue-600 mt-1 text-sm">+ Add Specialization</button>
+            <button type="button" onClick={() => handleAddItem('specialization')} className="text-blue-600 mt-1 text-sm">+ Add Specialization</button>
           )}
         </div>
 

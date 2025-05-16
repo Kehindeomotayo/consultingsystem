@@ -57,12 +57,12 @@ export default function DoctorProfile() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sidebar Info */}
         <div className="space-y-6">
-          {/* Specializations */}
+          {/* Specialization */}
           <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Specializations</h4>
+            <h4 className="text-lg font-semibold mb-3 text-gray-800">Specialization</h4>
             <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              {user.specializations?.length ? (
-                user.specializations.map((spec, i) => <li key={i}>{spec}</li>)
+              {user.specialization?.length ? (
+                user.specialization.map((spec, i) => <li key={i}>{spec}</li>)
               ) : (
                 <li>Not specified</li>
               )}
@@ -88,7 +88,7 @@ export default function DoctorProfile() {
               <Image
                 width={112}
                 height={112}
-                src={user.avatar || "/images/doctor-avatar.jpg"}
+                src={user.avatar || "/images/patient2.jpg"}
                 alt="Doctor Avatar"
                 className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
               />
@@ -119,7 +119,7 @@ export default function DoctorProfile() {
             </div>
             <div>
               <p className="font-medium text-gray-600">License Number</p>
-              <p>{user.licenseNumber || "Not specified"}</p>
+              <p>{user.licenceNumber || "Not specified"}</p>
             </div>
 
             <a
