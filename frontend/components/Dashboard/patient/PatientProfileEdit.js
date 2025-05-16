@@ -11,7 +11,9 @@ export default function PatientProfileEdit() {
   const { user } = useAuthContext();
 
   const [formData, setFormData] = useState({
-    id: '',
+    userId: '',
+    uuid: '',
+    role: '',
     firstName: '',
     middleName: '',
     lastName: '',
@@ -39,7 +41,9 @@ export default function PatientProfileEdit() {
     const fetchProfile = async () => {
       try {
         setFormData({
-          id: user.id || '',
+          userId: user.userId || '',
+          uuid: user.id || '',
+          role: user.role || '',
           firstName: user.firstName || '',
           middleName: user.middleName || '',
           lastName: user.lastName || '',
@@ -62,6 +66,7 @@ export default function PatientProfileEdit() {
     if (user) fetchProfile();
   }, [user]);
 
+  // console.log('User',user);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -191,18 +196,100 @@ export default function PatientProfileEdit() {
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
 
-          <Input label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Middle Name" name="middleName" value={formData.middleName} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Mobile" name="phone" value={formData.phone} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Email" name="email" value={formData.email} onChange={handleChange} disabled />
-          <Select label="Gender" name="gender" value={formData.gender} onChange={handleChange} disabled={!isEditing || loading} options={['Male', 'Female', 'Other']} />
-          <Input label="Date of Birth" type="date" name="dateOfBirth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Blood Type" name="bloodType" value={formData.bloodType} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Height (cm)" name="height" value={formData.height} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Weight (kg)" name="weight" value={formData.weight} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input label="Address" name="address" value={formData.address} onChange={handleChange} disabled={!isEditing || loading} />
-          <Input type="hidden" name="id" value={formData.id} />
+          <Input
+            label="First Name"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Middle Name"
+            name="middleName"
+            value={formData.middleName}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Last Name"
+            name="lastName"
+            value={formData.lastName}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Mobile"
+            name="phone"
+            value={formData.phone}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            disabled
+            required
+          />
+          <Select
+            label="Gender"
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            options={['male', 'female', 'Other']}
+            required
+          />
+          <Input
+            label="Date of Birth"
+            type="date"
+            name="dateOfBirth"
+            value={formData.dateOfBirth}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Blood Type"
+            name="bloodType"
+            value={formData.bloodType}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Height (cm)"
+            name="height"
+            value={formData.height}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Weight (kg)"
+            name="weight"
+            value={formData.weight}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+          <Input
+            label="Address"
+            name="address"
+            value={formData.address}
+            onChange={handleChange}
+            disabled={!isEditing || loading}
+            required
+          />
+
+          <Input type="hidden" name="userId" value={formData.userId} />
+          <Input type="hidden" name="role" value="patient" />
+          <Input type="hidden" name="uuid" value={formData.uuid} />
           {/* Allergies TextArea */}
           <div className="col-span-1 md:col-span-2 lg:col-span-3">
             <label className="block mb-1 text-sm font-medium text-gray-700">Allergies</label>

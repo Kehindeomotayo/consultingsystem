@@ -13,7 +13,7 @@ export async function PUT(req) {
         credentials: 'include',
         body: JSON.stringify(body),
       });
-      console.log("Submitting data:", body);
+    //   console.log("Submitting data:", body);
 
     //   console.log("Update profile response:", res);
       // Check if the response is ok

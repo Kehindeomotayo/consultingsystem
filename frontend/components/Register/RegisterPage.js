@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import gsap from "gsap";
-import Image from "next/image";
 export default function RegisterPage() {
   const formRef = useRef(null);
   const router = useRouter();
