@@ -7,6 +7,16 @@ const nextConfig = {
         destination: 'http://localhost:3001/api/:path*' // Proxy to backend
       }
     ]
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3001',
+        pathname: '/uploads/avatars/**',
+      },
+    ]
   }
 }
 
