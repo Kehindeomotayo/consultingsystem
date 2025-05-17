@@ -315,18 +315,7 @@ export default function DoctorProfileEdit() {
           />
         </div>
 
-        {/* Experience */}
-        <div>
-          <h4 className="text-lg font-semibold mb-1">Professional Experience</h4>
-          <textarea
-            name="experience"
-            value={formData.experience} 
-            onChange={handleChange}
-            disabled={!isEditing}
-            placeholder="Describe your professional experience"
-            className="w-full p-2 border rounded-md h-24"
-          />
-        </div>
+        
 
         {/* Status Messages */}
         {successMsg && <p className="text-green-600">{successMsg}</p>}
