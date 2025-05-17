@@ -26,6 +26,10 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
         type: DataTypes.STRING,
         field: 'last_name'
     },
+    role: {
+        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
+        allowNull: false
+    },
     email: {
         type: DataTypes.STRING,
         allowNull: false,
