@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
@@ -33,6 +34,8 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setError('');
+    setSuccess('');
+    
 
     try {
       const response = await fetch('/api/login', {
@@ -52,13 +55,20 @@ export default function LoginPage() {
       const { user } = await response.json();
 
       login(user);
-
+      setIsLoading(true);
+      setSuccess('Login successful! Redirecting...');
+      setTimeout(() => {
+        router.push(`/dashboard/${user.role}`);
+      }, 2000);
+      // console.log('User logged in:', user);
       // Redirect based on role
-      if (user.role === 'doctor') {
-        router.push('/dashboard/doctor');
-      } else {
-        router.push('/dashboard/patient');
-      }
+      // router.push(`/dashboard/${user.role}`);
+
+      // if (user.role === 'doctor') {
+      //   router.push('/dashboard/'{user.role});
+      // } else {
+      //   router.push('/dashboard/patient');
+      // }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred');
       console.error('Login error:', err);
@@ -68,7 +78,7 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6">
+    <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6 mt-6">
       <div
         ref={formRef}
         className="w-full max-w-md p-8 rounded-2xl bg-white/60 backdrop-blur-md shadow-2xl border border-blue-100"
@@ -79,6 +89,11 @@ export default function LoginPage() {
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 my-3 rounded">
             {error}
+          </div>
+        )}
+        {success && (
+          <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 my-3 rounded">
+            {success}
           </div>
         )}
         <form className="space-y-5 text-black" onSubmit={handleSubmit}>

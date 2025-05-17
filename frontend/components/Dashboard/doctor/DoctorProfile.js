@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { FileText, CalendarCheck, Stethoscope, User } from 'lucide-react';
+import { FileText, CalendarCheck, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 
 export default function DoctorProfile() {
@@ -55,18 +55,35 @@ export default function DoctorProfile() {
 
       {/* Main Content Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Sidebar Info */}
+        {/* Left Sidebar */}
         <div className="space-y-6">
-          {/* Specializations */}
+          {/* Specialization */}
           <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Specializations</h4>
+            <h4 className="text-lg font-semibold mb-3 text-gray-800">Specialization</h4>
             <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              {user.specializations?.length ? (
-                user.specializations.map((spec, i) => <li key={i}>{spec}</li>)
+              {user.specialization && user.specialization.trim() ? (
+                user.specialization
+                  .split(',')
+                  .map((spec, i) => <li key={i}>{spec.trim()}</li>)
               ) : (
                 <li>Not specified</li>
               )}
             </ul>
+          </div>
+
+          {/* Years of Experience */}
+          <div className="bg-white rounded-xl shadow-md p-5">
+            <div className="flex items-center mb-3">
+              <Briefcase className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-lg font-semibold text-gray-800">Experience</h4>
+            </div>
+            <div className="text-gray-700">
+              {user.yearsOfExperience ? (
+                <p className="text-sm">{user.yearsOfExperience} years of experience</p>
+              ) : (
+                <p className="text-sm text-gray-500">Not specified</p>
+              )}
+            </div>
           </div>
 
           {/* Recent Activities */}
@@ -81,50 +98,101 @@ export default function DoctorProfile() {
         </div>
 
         {/* Right Panel */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
-          <h4 className="text-xl font-semibold text-gray-800 mb-4">Professional Information</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
-            <div className="relative left-6">
-              <Image
-                width={112}
-                height={112}
-                src={user.avatar || "/images/doctor-avatar.jpg"}
-                alt="Doctor Avatar"
-                className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
-              />
+        <div className="lg:col-span-2 space-y-6">
+          {/* Professional Information Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <h4 className="text-xl font-semibold text-gray-800 mb-4">Professional Information</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
+              <div className="relative left-6">
+                <Image
+                  width={112}
+                  height={112}
+                  src={user.avatar || "/images/patient2.jpg"}
+                  alt="Doctor Avatar"
+                  className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
+                />
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Full Name</p>
+                <p>Dr. {user.firstName} {user.lastName}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Mobile</p>
+                <p>{user.phone || "N/A"}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Email</p>
+                <p>{user.email}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Location</p>
+                <p>{user.address || "Not specified"}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Gender</p>
+                <p>{user.gender || "Not specified"}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">Date of Birth</p>
+                <p>{user.dateOfBirth ? user.dateOfBirth.split("T")[0] : "Not specified"}</p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-600">License Number</p>
+                <p>{user.licenceNumber || "Not specified"}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium text-gray-600">Full Name</p>
-              <p>Dr. {user.firstName} {user.lastName}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">Mobile</p>
-              <p>{user.phone || "N/A"}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">Email</p>
-              <p>{user.email}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">Location</p>
-              <p>{user.address || "Not specified"}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">Gender</p>
-              <p>{user.gender || "Not specified"}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">Date of Birth</p>
-              <p>{user.dateOfBirth ? user.dateOfBirth.split("T")[0] : "Not specified"}</p>
-            </div>
-            <div>
-              <p className="font-medium text-gray-600">License Number</p>
-              <p>{user.licenseNumber || "Not specified"}</p>
-            </div>
+          </div>
 
+          {/* Education Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex items-center mb-4">
+              <GraduationCap className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-xl font-semibold text-gray-800">Education</h4>
+            </div>
+            {user.education ? (
+              <div className="text-gray-700 whitespace-pre-line">
+                {user.education}
+              </div>
+            ) : (
+              <p className="text-gray-500">No education information provided</p>
+            )}
+          </div>
+
+          {/* Hospital Affiliation Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex items-center mb-4">
+              <Hospital className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-xl font-semibold text-gray-800">Hospital Affiliations</h4>
+            </div>
+            {user.hospitalAffiliation ? (
+              <div className="text-gray-700 whitespace-pre-line">
+                {user.hospitalAffiliation}
+              </div>
+            ) : (
+              <p className="text-gray-500">No hospital affiliations provided</p>
+            )}
+          </div>
+
+          {/* Professional Experience Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex items-center mb-4">
+              <Briefcase className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-xl font-semibold text-gray-800">Professional Experience</h4>
+            </div>
+            {user.experience ? (
+              <div className="text-gray-700 whitespace-pre-line">
+                {user.experience}
+              </div>
+            ) : (
+              <p className="text-gray-500">No professional experience provided</p>
+            )}
+          </div>
+
+          {/* Edit Profile Button */}
+          <div className="text-center">
             <a
-              href="/dashboard/doctor/profile"
-              className="col-span-full mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
+              href="/dashboard/doctor/profile/edit"
+              className="inline-block bg-blue-600 text-white py-2 px-6 rounded-md hover:bg-blue-700 transition duration-200"
             >
               <User className="inline mr-2" /> Edit Profile
             </a>

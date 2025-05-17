@@ -15,20 +15,22 @@ export default function DoctorProfileEdit() {
     uuid: '',
     role: '',
     firstName: '',
-    middleName: '',
     lastName: '',
     phone: '',
     email: '',
     gender: '',
     dateOfBirth: '',
-    license: '',
-    specializations: [''],
-    certifications: [''],
-    location: '',
+    licenceNumber: '',
+    specialization: '',
+    yearsOfExperience: '',
+    education: '',
+    hospitalAffiliation: '',
+    address: '',
   });
 
+  const [formErrors, setFormErrors] = useState({});
   const [isEditing, setIsEditing] = useState(false);
-  const [profileImage, setProfileImage] = useState('/images/doctor1.jpg');
+  const [profileImage, setProfileImage] = useState('/images/patient2.jpg');
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -40,39 +42,56 @@ export default function DoctorProfileEdit() {
         uuid: user.id || '',
         role: user.role || '',
         firstName: user.firstName || '',
-        middleName: user.middleName || '',
         lastName: user.lastName || '',
         phone: user.phone || '',
         email: user.email || '',
         gender: user.gender || '',
         dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
-        license: user.license || '',
-        specializations: user.specializations || [''],
-        certifications: user.certifications || [''],
-        location: user.location || '',
+        licenceNumber: user.licenceNumber || '',
+        specialization: user.specialization || '',
+        yearsOfExperience: user.yearsOfExperience || '',
+        education: user.education || '',
+        hospitalAffiliation: user.hospitalAffiliation || '',
+        address: user.address || '',
       });
+      if (user.avatar) setProfileImage(user.avatar);
     }
   }, [user]);
+
+  const validateForm = () => {
+    const errors = {};
+    const requiredFields = [
+      'firstName', 'lastName', 'phone', 'email', 
+      'gender', 'dateOfBirth', 'licenceNumber', 'address'
+    ];
+
+    requiredFields.forEach(field => {
+      if (!formData[field]?.trim()) {
+        errors[field] = 'This field is required';
+      }
+    });
+
+    // Validate gender
+    if (formData.gender && !['male', 'female'].includes(formData.gender.toLowerCase())) {
+      errors.gender = 'Gender must be either male or female';
+    }
+
+    // Validate email format
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleArrayChange = (type, index, value) => {
-    const updated = [...formData[type]];
-    updated[index] = value;
-    setFormData((prev) => ({ ...prev, [type]: updated }));
-  };
-
-  const handleAddItem = (type) => {
-    setFormData((prev) => ({ ...prev, [type]: [...prev[type], ''] }));
-  };
-
-  const handleRemoveItem = (type, index) => {
-    const updated = [...formData[type]];
-    updated.splice(index, 1);
-    setFormData((prev) => ({ ...prev, [type]: updated }));
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleImageChange = (e) => {
@@ -80,12 +99,17 @@ export default function DoctorProfileEdit() {
     if (file) {
       const imageURL = URL.createObjectURL(file);
       setProfileImage(imageURL);
-      // TODO: Upload to server
+      // TODO: Upload to server & update user profile picture URL
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setLoading(true);
     setSuccessMsg('');
     setErrorMsg('');
@@ -153,59 +177,155 @@ export default function DoctorProfileEdit() {
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Input name="firstName" label="First Name" value={formData.firstName} onChange={handleChange} disabled={!isEditing} />
-          <Input name="middleName" label="Middle Name" value={formData.middleName} onChange={handleChange} disabled={!isEditing} />
-          <Input name="lastName" label="Last Name" value={formData.lastName} onChange={handleChange} disabled={!isEditing} />
-          <Input name="phone" label="Phone" value={formData.phone} onChange={handleChange} disabled={!isEditing} />
-          <Input name="email" label="Email" value={formData.email} onChange={handleChange} disabled={!isEditing} type="email" />
-          <Select name="gender" label="Gender" value={formData.gender} onChange={handleChange} disabled={!isEditing} options={['male', 'female', 'Other']} />
-          <Input name="dateOfBirth" label="Date of Birth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing} type="date" />
-          <Input name="license" label="License Number" value={formData.license} onChange={handleChange} disabled={!isEditing} />
-          <Input name="location" label="Location" value={formData.location} onChange={handleChange} disabled={!isEditing} />
+          <Input 
+            name="firstName" 
+            label="First Name" 
+            value={formData.firstName} 
+            onChange={handleChange} 
+            disabled={!isEditing}
+            required
+            error={formErrors.firstName}
+          />
+
+          <Input 
+            name="lastName" 
+            label="Last Name" 
+            value={formData.lastName} 
+            onChange={handleChange} 
+            disabled={!isEditing}
+            required
+            error={formErrors.lastName}
+          />
+
+          <Input 
+            name="phone" 
+            label="Phone" 
+            value={formData.phone} 
+            onChange={handleChange} 
+            disabled={!isEditing}
+            required
+            error={formErrors.phone}
+          />
+
+          <Input 
+            name="email" 
+            label="Email" 
+            value={formData.email} 
+            onChange={handleChange} 
+            disabled={!isEditing} 
+            type="email"
+            required
+            error={formErrors.email}
+          />
+
+          <Select 
+            name="gender" 
+            label="Gender" 
+            value={formData.gender} 
+            onChange={handleChange} 
+            disabled={!isEditing} 
+            options={['', 'male', 'female']}
+            required
+            error={formErrors.gender}
+          />
+
+          <Input 
+            name="dateOfBirth" 
+            label="Date of Birth" 
+            value={formData.dateOfBirth} 
+            onChange={handleChange} 
+            disabled={!isEditing} 
+            type="date"
+            required
+            error={formErrors.dateOfBirth}
+          />
+
+          <Input 
+            name="licenceNumber" 
+            label="License Number" 
+            value={formData.licenceNumber} 
+            onChange={handleChange} 
+            disabled={!isEditing}
+            required
+            error={formErrors.licenceNumber}
+          />
+
+          <Input 
+            name="address" 
+            label="Location" 
+            value={formData.address} 
+            onChange={handleChange} 
+            disabled={!isEditing}
+            required
+            error={formErrors.address}
+          />
         </div>
 
-        {/* Specializations */}
+        {/* Specialization */}
         <div>
-          <h4 className="text-lg font-semibold">Specializations</h4>
-          {formData.specializations.map((item, idx) => (
-            <div key={idx} className="flex gap-2 my-2">
-              <input
-                type="text"
-                value={item}
-                onChange={(e) => handleArrayChange('specializations', idx, e.target.value)}
-                disabled={!isEditing}
-                className="w-full p-2 border rounded-md"
-              />
-              {isEditing && (
-                <button type="button" onClick={() => handleRemoveItem('specializations', idx)} className="text-red-500">✕</button>
-              )}
-            </div>
-          ))}
-          {isEditing && (
-            <button type="button" onClick={() => handleAddItem('specializations')} className="text-blue-600 mt-1 text-sm">+ Add Specialization</button>
-          )}
+          <h4 className="text-lg font-semibold mb-1">Specialization</h4>
+          <textarea
+            name="specialization"
+            value={formData.specialization} 
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="e.g. Cardiology, Neurology, Pediatrics"
+            className="w-full p-2 border rounded-md h-24"
+          />
         </div>
 
-        {/* Certifications */}
+        {/* Years of Experience */}
         <div>
-          <h4 className="text-lg font-semibold">Certifications</h4>
-          {formData.certifications.map((item, idx) => (
-            <div key={idx} className="flex gap-2 my-2">
-              <input
-                type="text"
-                value={item}
-                onChange={(e) => handleArrayChange('certifications', idx, e.target.value)}
-                disabled={!isEditing}
-                className="w-full p-2 border rounded-md"
-              />
-              {isEditing && (
-                <button type="button" onClick={() => handleRemoveItem('certifications', idx)} className="text-red-500">✕</button>
-              )}
-            </div>
-          ))}
-          {isEditing && (
-            <button type="button" onClick={() => handleAddItem('certifications')} className="text-blue-600 mt-1 text-sm">+ Add Certification</button>
-          )}
+          <h4 className="text-lg font-semibold mb-1">Years of Experience</h4>
+          <input
+            type="number"
+            name="yearsOfExperience"
+            value={formData.yearsOfExperience} 
+            onChange={handleChange}
+            disabled={!isEditing}
+            className="w-full p-2 border rounded-md"
+            min="0"
+            max="50"
+          />
+        </div>
+
+        {/* Education */}
+        <div>
+          <h4 className="text-lg font-semibold mb-1">Education</h4>
+          <textarea
+            name="education"
+            value={formData.education} 
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="List your educational background and degrees"
+            className="w-full p-2 border rounded-md h-24"
+          />
+        </div>
+
+        {/* Hospital Affiliation */}
+        <div>
+          <h4 className="text-lg font-semibold mb-1">Hospital Affiliation</h4>
+          <textarea
+            name="hospitalAffiliation"
+            value={formData.hospitalAffiliation} 
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="List hospitals or clinics you're affiliated with"
+            className="w-full p-2 border rounded-md h-24"
+          />
+        </div>
+
+        {/* Experience */}
+        <div>
+          <h4 className="text-lg font-semibold mb-1">Professional Experience</h4>
+          <textarea
+            name="experience"
+            value={formData.experience} 
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="Describe your professional experience"
+            className="w-full p-2 border rounded-md h-24"
+          />
         </div>
 
         {/* Status Messages */}
@@ -214,7 +334,11 @@ export default function DoctorProfileEdit() {
 
         {/* Submit */}
         {isEditing && (
-          <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700">
+          <button 
+            type="submit" 
+            className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700"
+            disabled={loading}
+          >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>
         )}

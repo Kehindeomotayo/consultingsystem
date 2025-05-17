@@ -12,7 +12,7 @@ export async function POST(req) {
     });
 
     const data = await response.json();
-    console.log("Signup response:", data);
+    // console.log("Signup response:", data);
     if (!response.ok) {
       return NextResponse.json({ error: data.error || 'Signup failed' }, { status: response.status });
     }
@@ -20,6 +20,7 @@ export async function POST(req) {
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
     console.error("Signup error:", error);
+    console.log("Error details:", error.message);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
