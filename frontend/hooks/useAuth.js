@@ -1,3 +1,80 @@
 // hooks/useAuth.js
-import { useAuthContext } from "@/context/AuthContext";
-export const useAuth = useAuthContext;
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/stores/authStore'
+
+// Helper function for API calls
+const authFetch = async (url, options = {}) => {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}${url}`, {
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+        credentials: 'include', // For http-only cookies
+    })
+
+    if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || 'Authentication failed')
+    }
+
+    return response.json()
+}
+
+// Auth hooks
+export const useLogin = () => {
+    const queryClient = useQueryClient()
+    const { login } = useAuthStore()
+
+    return useMutation({
+        mutationFn: (credentials) =>
+            authFetch('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify(credentials),
+            }),
+        onSuccess: (data) => {
+            login(data.user, data.token)
+            queryClient.invalidateQueries(['user'])
+        },
+    })
+}
+
+export const useSignup = () => {
+    return useMutation({
+        mutationFn: (userData) =>
+            authFetch('/api/auth/signup', {
+                method: 'POST',
+                body: JSON.stringify(userData),
+            }),
+    })
+}
+
+export const useLogout = () => {
+    const queryClient = useQueryClient()
+    const { logout } = useAuthStore()
+
+    return useMutation({
+        mutationFn: () => authFetch('/api/auth/logout'),
+        onSuccess: () => {
+            logout()
+            queryClient.clear() // Clear all cached queries
+        },
+    })
+}
+
+export const useCurrentUser = () => {
+    const { user, token, isAuthenticated } = useAuthStore()
+
+    return useQuery({
+        queryKey: ['user'],
+        queryFn: async () => {
+            if (!token) return null
+            return authFetch('/api/auth/me', {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+        },
+        initialData: user,
+        enabled: isAuthenticated,
+        staleTime: 5 * 60 * 1000, // 5 minutes
+    })
+}
