@@ -6,15 +6,18 @@ import { Camera } from 'lucide-react';
 import { useAuthContext } from "@/context/AuthContext";
 import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
+import AvatarUpload from '@/components/avatarUpload';
 
 export default function PatientProfileEdit() {
   const { user } = useAuthContext();
+  const [profile, setProfile] = useState(null);
 
   const [formData, setFormData] = useState({
     userId: '',
     uuid: '',
     role: '',
     firstName: '',
+    avatar: '',
     middleName: '',
     lastName: '',
     phone: '',
@@ -37,6 +40,12 @@ export default function PatientProfileEdit() {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const getAvatarUrl = (avatarPath) => {
+    if (!avatarPath) return '/images/patient1.jpg';
+    if (avatarPath.startsWith('http')) return avatarPath;
+    return `${process.env.NEXT_PUBLIC_BACKEND_URL}${avatarPath}`;
+  };
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -47,6 +56,7 @@ export default function PatientProfileEdit() {
           firstName: user.firstName || '',
           middleName: user.middleName || '',
           lastName: user.lastName || '',
+          avatar: user.avatar || '',
           phone: user.phone || '',
           email: user.email || '',
           gender: user.gender || '',
@@ -66,19 +76,13 @@ export default function PatientProfileEdit() {
     if (user) fetchProfile();
   }, [user]);
 
-  // console.log('User',user);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const imageURL = URL.createObjectURL(file);
-      setProfileImage(imageURL);
-      // TODO: Upload image to server
-    }
+  const handleAvatarUpload = (newAvatar) => {
+    setFormData(prev => ({ ...prev, avatar: newAvatar }));
   };
 
   const handleSubmit = async (e) => {
@@ -167,7 +171,7 @@ export default function PatientProfileEdit() {
 
       {/* Avatar */}
       <div className="flex justify-center mb-6">
-        <div className="relative w-32 h-32">
+        {/* <div className="relative w-32 h-32">
           <Image
             src={profileImage}
             alt="Profile Avatar"
@@ -186,7 +190,11 @@ export default function PatientProfileEdit() {
               />
             </label>
           )}
-        </div>
+        </div> */}
+        <AvatarUpload
+          currentAvatar={getAvatarUrl(formData.avatar)}
+          onUpload={handleAvatarUpload}
+        />
       </div>
 
       {/* Form */}
