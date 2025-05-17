@@ -22,7 +22,7 @@ export default function DoctorProfileEdit() {
     gender: '',
     dateOfBirth: '',
     licenceNumber: '',
-    specialization: [''],
+    specialization: '',
     certifications: [''],
     address: '',
   });
@@ -47,7 +47,7 @@ export default function DoctorProfileEdit() {
         gender: user.gender || '',
         dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
         licenceNumber: user.licenceNumber || '',
-        specialization: user.specialization || [''],
+        specialization: user.specialization || '',
         certifications: user.certifications || [''],
         address: user.address || '',
       });
@@ -155,7 +155,7 @@ export default function DoctorProfileEdit() {
       <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Input name="firstName" label="First Name" value={formData.firstName} onChange={handleChange} disabled={!isEditing} />
-          
+
           <Input name="lastName" label="Last Name" value={formData.lastName} onChange={handleChange} disabled={!isEditing} />
           <Input name="phone" label="Phone" value={formData.phone} onChange={handleChange} disabled={!isEditing} />
           <Input name="email" label="Email" value={formData.email} onChange={handleChange} disabled={!isEditing} type="email" />
@@ -167,25 +167,22 @@ export default function DoctorProfileEdit() {
 
         {/* Specialization */}
         <div>
-          <h4 className="text-lg font-semibold">Specialization</h4>
-          {formData.specialization.map((item, idx) => (
-            <div key={idx} className="flex gap-2 my-2">
-              <input
-                type="text"
-                value={item}
-                onChange={(e) => handleArrayChange('specialization', idx, e.target.value)}
-                disabled={!isEditing}
-                className="w-full p-2 border rounded-md"
-              />
-              {isEditing && (
-                <button type="button" onClick={() => handleRemoveItem('specialization', idx)} className="text-red-500">✕</button>
-              )}
-            </div>
-          ))}
-          {isEditing && (
-            <button type="button" onClick={() => handleAddItem('specialization')} className="text-blue-600 mt-1 text-sm">+ Add Specialization</button>
-          )}
+          <h4 className="text-lg font-semibold mb-1">Specialization</h4>
+          <textarea
+            name="specialization"
+            value={formData.specialization} 
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                specialization: e.target.value,
+              }))
+            }
+            disabled={!isEditing}
+            placeholder="e.g. Cardiology, Neurology, Pediatrics"
+            className="w-full p-2 border rounded-md h-24"
+          />
         </div>
+
 
         {/* Certifications */}
         <div>

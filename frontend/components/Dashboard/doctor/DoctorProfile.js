@@ -61,13 +61,16 @@ export default function DoctorProfile() {
           <div className="bg-white rounded-xl shadow-md p-5">
             <h4 className="text-lg font-semibold mb-3 text-gray-800">Specialization</h4>
             <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              {user.specialization?.length ? (
-                user.specialization.map((spec, i) => <li key={i}>{spec}</li>)
+              {user.specialization && user.specialization.trim() ? (
+                user.specialization
+                  .split(',')
+                  .map((spec, i) => <li key={i}>{spec.trim()}</li>)
               ) : (
                 <li>Not specified</li>
               )}
             </ul>
           </div>
+
 
           {/* Recent Activities */}
           <div className="bg-white rounded-xl shadow-md p-5">
