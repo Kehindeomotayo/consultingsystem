@@ -11,13 +11,15 @@ export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verificationmessage, setverificationmessage] = useState();
   const [isVerifying, setIsVerifying] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     password: "",
-    license: "",
+    licenceNumber: "",
     labName: "",
     pharmacyName: "",
   });
@@ -44,6 +46,8 @@ export default function RegisterPage() {
   };
 
   const handleChange = (e) => {
+    setError("");
+    setSuccess("");
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -58,30 +62,35 @@ export default function RegisterPage() {
         role,
         ...formData,
       };
-  
+
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-  
+
       const data = await res.json(); // Parse JSON response
-  
+
       if (data.status === "success") {
+        setSuccess(data.message);
+        setError("");
         setverificationmessage(data.message);
-        setStep(4); 
+        setStep(4);
       } else {
-        
-        alert(data.message || "Something went wrong. Please try again.");
+        setError(data.message || "Something went wrong. Please try again.");
+        setSuccess("");
+        // alert(data.message || "Something went wrong. Please try again.");
       }
     } catch (err) {
       console.error("Error submitting form:", err);
-      alert("Network or server error. Please try again later.");
+      setError("Network or server error. Please try again later.");
+      setSuccess("");
+      // alert("Network or server error. Please try again later.");
     } finally {
       setIsSubmitting(false);
     }
   };
-  
+
 
   const handleVerifyCode = async () => {
     setIsVerifying(true);
@@ -93,13 +102,19 @@ export default function RegisterPage() {
       });
 
       if (response.ok) {
+        setSuccess("Verification successful!");
+        setError("");
         router.push(`/dashboard/${role}/profile`);
       } else {
-        alert("Invalid confirmation code.");
+        setError("Invalid confirmation code.");
+        setSuccess("");
+        // alert("Invalid confirmation code.");
       }
     } catch (error) {
       console.error("Verification failed:", error);
-      alert("Verification error. Try again.");
+      setError("Verification error. Try again.");
+      setSuccess("");
+      // alert("Verification error. Try again.");
     } finally {
       setIsVerifying(false);
     }
@@ -166,7 +181,7 @@ export default function RegisterPage() {
                 placeholder="Password" className="w-full px-4 py-2 rounded-lg border" required />
 
               {role === "doctor" && (
-                <input name="license" value={formData.license} onChange={handleChange}
+                <input name="licenceNumber" value={formData.licenceNumber} onChange={handleChange}
                   placeholder="Medical License Number" className="w-full px-4 py-2 rounded-lg border" />
               )}
               {role === "lab" && (
@@ -192,6 +207,16 @@ export default function RegisterPage() {
           {/* Step 3: Agreements */}
           {step === 3 && (
             <>
+              <div className="text-center mb-6">
+                <h2 className="text-3xl font-bold text-blue-900 mb-2">Almost there!</h2>
+                <p className="text-blue-800">Please review and accept the terms below:</p>
+                {{ error } && (
+                  <div className="text-red-500 text-sm">{error}</div>
+                )}
+                {{ success } && (
+                  <div className="text-green-500 text-sm">{success}</div>
+                )}
+              </div>
               {role === "doctor" && (
                 <div>
                   <input type="checkbox" required /> I agree to the{" "}
@@ -251,11 +276,23 @@ export default function RegisterPage() {
           {/* Step 4: Confirmation Code */}
           {step === 4 && (
             <div className="text-center space-y-6">
+              {error && (
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                  {error}
+                </div>
+              )}
+              {success && (
+                <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                  {success}
+                </div>
+              )}
+              <div className="text-2xl font-bold text-blue-900">Verification</div>
+              <p className="text-sm text-blue-800">Please check your inbox and enter the code below.</p>
               <div className="text-4xl font-bold text-blue-900">Let&apos;s go!</div>
               <div className="flex justify-center">
                 <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} className="w-16 h-16" />
               </div>
-              <p className="text-lg">{verificationmessage}</p>
+              
               <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{formData.email}</p>
 
               <input

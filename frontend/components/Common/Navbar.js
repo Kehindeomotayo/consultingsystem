@@ -4,10 +4,11 @@ import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false); // for mobile nav
-  const [open, setOpen] = useState(false);     // for dashboards dropdown
-  const { user, role, logout } = useAuth();   // assuming useAuth provides user, role, and logout
+  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
 
+  console.log("User in Navbar:", user);
   return (
     <nav className="w-full px-6 py-4 bg-white border-b border-blue-100 shadow-sm fixed top-0 left-0 z-50">
       <div className="flex justify-between items-center max-w-7xl mx-auto">
@@ -28,7 +29,7 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-          
+
           {/* Conditional rendering based on auth status */}
           {!user ? (
             // Show login/signup when not logged in
@@ -56,7 +57,7 @@ export default function Navbar() {
                 <div className="flex flex-col leading-tight text-left">
                   <span className="text-xs text-gray-500">Welcome, {user.name || user.email}</span>
                   <span className="flex items-center gap-1 font-semibold text-base">
-                    {role ? `${role} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
+                    {user.role ? `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
                   </span>
                 </div>
               </button>
@@ -64,19 +65,19 @@ export default function Navbar() {
               {open && (
                 <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
                   {/* Show only the relevant dashboard based on role */}
-                  {role && (
+                  {user.role && (
                     <li>
                       <a
-                        href={`/dashboard/${role.toLowerCase()}`}
+                        href={`/dashboard/${user.role.toLowerCase()}`}
                         className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                       >
-                        {`${role} Dashboard`}
+                        {`${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard`}
                       </a>
                     </li>
                   )}
                   <li>
                     <a
-                      href={`/dashboard/${role}/profile`}
+                      href={`/dashboard/${user.role}/profile`}
                       className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                     >
                       My Profile
@@ -122,7 +123,7 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-          
+
           {/* Conditional rendering for mobile */}
           {!user ? (
             <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
@@ -148,27 +149,29 @@ export default function Navbar() {
                 <div className="flex flex-col leading-tight text-left">
                   <span className="text-xs text-gray-500">Welcome, {user.name || user.email}</span>
                   <span className="flex items-center gap-1 font-semibold text-base">
-                    {role ? `${role} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
+                    {user.role ? `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard` : 'My Account'}
+                    <ChevronDown className="w-4 h-4" />
                   </span>
+
                 </div>
               </button>
 
               {open && (
                 <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
-                  {role && (
+                  {user.role && (
                     <li>
                       <a
-                        href={`/dashboard/${role.toLowerCase()}`}
+                        href={`/dashboard/${user.role.toLowerCase()}`}
                         onClick={() => setIsOpen(false)}
                         className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                       >
-                        {`${role} Dashboard`}
+                        {`${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard`}
                       </a>
                     </li>
                   )}
                   <li>
                     <a
-                      href="/profile"
+                      href={`/dashboard/${user.role}/profile`}
                       onClick={() => setIsOpen(false)}
                       className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                     >
