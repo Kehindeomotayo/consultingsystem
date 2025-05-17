@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLogin } from "@/hooks/useAuth";
 import gsap from "gsap";
 import Link from "next/link";
+import { useAuthStore } from "@/stores/authStore";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -36,6 +37,7 @@ export default function LoginPage() {
         login({ email, password }, {
             onSuccess: (data) => {
                 setSuccess('Login successful! Redirecting...');
+                useAuthStore.getState().login(data.user, data.token);
                 setTimeout(() => {
                     router.push(`/dashboard/${data.user.role}`);
                 }, 1000);

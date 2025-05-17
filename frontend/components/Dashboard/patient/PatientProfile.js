@@ -1,16 +1,11 @@
 'use client';
 import { UserCog, Thermometer, FileText, Heart, User } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
+
 export default function PatientProfile() {
-    const { user, loading } = useAuthContext();
+    const { user, isAuthenticated } = useAuthStore();
 
-
-
-    if (loading) {
-        return <div className="p-6">Loading...</div>;
-    }
-    console.log(user);
     if (!user) {
         return <div className="p-6 text-red-500">User not authenticated.</div>;
     }
