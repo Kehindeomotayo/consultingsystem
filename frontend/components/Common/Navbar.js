@@ -1,30 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Menu, X, User, ChevronRight } from "lucide-react";
+import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false); // for mobile nav
-  const { user } = useAuth(); 
-
-  console.log("User in Navbar:", user);
-
-  const getDashboardLink = (role) => {
-    switch (role) {
-      case "patient":
-        return "/dashboard/patient";
-      case "doctor":
-        return "/dashboard/doctor";
-      case "lab":
-        return "/dashboard/lab";
-      case "pharmacy":
-        return "/dashboard/pharmacy";
-      case "admin":
-        return "/dashboard/admin";
-      default:
-        return "/login";
-    }
-  };
+  const [open, setOpen] = useState(false);     // for dashboards dropdown
+  const { user, role, logout } = useAuth();   // assuming useAuth provides user, role, and logout
 
   return (
     <nav className="w-full px-6 py-4 bg-white border-b border-blue-100 shadow-sm fixed top-0 left-0 z-50">
@@ -46,9 +28,10 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-
+          
+          {/* Conditional rendering based on auth status */}
           {!user ? (
-            // Login / Signup (if not logged in)
+            // Show login/signup when not logged in
             <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
               <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
                 <User className="w-5 h-5" />
@@ -61,18 +44,58 @@ export default function Navbar() {
               </div>
             </li>
           ) : (
-            // Dashboard Button (if logged in)
-            <li>
-              <a
-                href={getDashboardLink(user.role)}
-                className="flex items-center gap-3 bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 rounded-xl px-4 py-3 shadow-sm"
+            // Show dashboard dropdown when logged in
+            <div className="relative">
+              <button
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm w-full"
               >
                 <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
-                  <User className="w-5 h-5 text-white" />
+                  <User className="w-5 h-5" />
                 </div>
-                <span className="font-semibold text-base">Dashboard</span>
-              </a>
-            </li>
+                <div className="flex flex-col leading-tight text-left">
+                  <span className="text-xs text-gray-500">Welcome, {user.name || user.email}</span>
+                  <span className="flex items-center gap-1 font-semibold text-base">
+                    {role ? `${role} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
+                  </span>
+                </div>
+              </button>
+
+              {open && (
+                <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
+                  {/* Show only the relevant dashboard based on role */}
+                  {role && (
+                    <li>
+                      <a
+                        href={`/dashboard/${role.toLowerCase()}`}
+                        className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                      >
+                        {`${role} Dashboard`}
+                      </a>
+                    </li>
+                  )}
+                  <li>
+                    <a
+                      href={`/dashboard/${role}/profile`}
+                      className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      My Profile
+                    </a>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        logout();
+                        setOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              )}
+            </div>
           )}
         </ul>
 
@@ -99,9 +122,9 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-
+          
+          {/* Conditional rendering for mobile */}
           {!user ? (
-            // Login / Signup (Mobile)
             <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
               <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
                 <User className="w-5 h-5" />
@@ -114,19 +137,59 @@ export default function Navbar() {
               </div>
             </li>
           ) : (
-            // Dashboard Button (Mobile)
-            <li>
-              <a
-                href={getDashboardLink(user.role)}
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 rounded-xl px-4 py-3 shadow-sm"
+            <div className="relative">
+              <button
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm w-full"
               >
                 <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
-                  <User className="w-5 h-5 text-white" />
+                  <User className="w-5 h-5" />
                 </div>
-                <span className="font-semibold text-base">Dashboard</span>
-              </a>
-            </li>
+                <div className="flex flex-col leading-tight text-left">
+                  <span className="text-xs text-gray-500">Welcome, {user.name || user.email}</span>
+                  <span className="flex items-center gap-1 font-semibold text-base">
+                    {role ? `${role} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
+                  </span>
+                </div>
+              </button>
+
+              {open && (
+                <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
+                  {role && (
+                    <li>
+                      <a
+                        href={`/dashboard/${role.toLowerCase()}`}
+                        onClick={() => setIsOpen(false)}
+                        className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                      >
+                        {`${role} Dashboard`}
+                      </a>
+                    </li>
+                  )}
+                  <li>
+                    <a
+                      href="/profile"
+                      onClick={() => setIsOpen(false)}
+                      className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      My Profile
+                    </a>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        logout();
+                        setOpen(false);
+                        setIsOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
+                    >
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              )}
+            </div>
           )}
         </ul>
       )}
