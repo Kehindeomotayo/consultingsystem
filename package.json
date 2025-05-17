@@ -15,10 +15,5 @@
     },
     "devDependencies": {
         "concurrently": "^9.1.2"
-    },
-    "dependencies": {
-        "express-validator": "^7.2.1",
-        "winston": "^3.17.0",
-        "lucide-react": "^0.503.0"
     }
 }

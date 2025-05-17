@@ -26,10 +26,19 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
         type: DataTypes.STRING,
         field: 'last_name'
     },
+    role: {
+        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
+        allowNull: false
+    },
     email: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true
+    },
+    avatar: {
+        type: DataTypes.STRING, // Stores the file path or URL
+        allowNull: true,
+        defaultValue: null
     },
     dateOfBirth: { type: DataTypes.DATE, field: 'date_of_birth' },
     gender: DataTypes.STRING,
