@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSocket } from "@/context/SocketContext";
-import { useAuth } from "@/hooks/useAuth";
+import { useLogin } from "@/hooks/useAuth";
 import gsap from "gsap";
 import Link from "next/link";
 
@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { login } = useAuth();
+  const { login } = useLogin();
 
   const formRef = useRef(null);
 

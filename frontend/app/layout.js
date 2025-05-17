@@ -1,6 +1,7 @@
 import "./globals.css";
 import localFont from "next/font/local";
 import { AuthProvider } from "@/context/AuthContext";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import { SocketProvider } from "@/context/SocketContext";
 
 // Use local Geist Sans
@@ -27,11 +28,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={geistSans.variable}>
       <body className="antialiased" suppressHydrationWarning>
-        <AuthProvider>
-          <SocketProvider>
-            {children}
-          </SocketProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <SocketProvider>
+              {children}
+            </SocketProvider>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

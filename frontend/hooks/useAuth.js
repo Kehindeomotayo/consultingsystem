@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/authStore'
 
 // Helper function for API calls
 const authFetch = async (url, options = {}) => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}${url}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${url}`, {
         ...options,
         headers: {
             'Content-Type': 'application/json',
@@ -46,6 +46,22 @@ export const useSignup = () => {
                 method: 'POST',
                 body: JSON.stringify(userData),
             }),
+    })
+}
+
+export const useVerifyEmail = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ email, code }) => {
+            return authFetch('/api/auth/verify-email', {
+                method: 'POST',
+                body: JSON.stringify({ email, verificationCode: code }),
+            })
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['user'])
+        }
     })
 }
 

@@ -1,13 +1,13 @@
 "use client";
 import { useState, useRef } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useCurrentUser } from '@/hooks/useAuth';
 import Image from 'next/image';
 
 export default function AvatarUpload({ currentAvatar, onUpload }) {
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState(null);
     const fileInputRef = useRef();
-    const { user } = useAuth();
+    const { user } = useCurrentUser();
 
 
     const handleUpload = async (e) => {
