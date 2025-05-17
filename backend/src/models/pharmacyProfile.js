@@ -29,6 +29,10 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
         allowNull: true,
         defaultValue: null
     },
+    role: {
+        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
+        allowNull: false
+    },
     pharmacyName: { type: DataTypes.STRING, field: 'pharmacy_name' },
     licenseNumber: { type: DataTypes.STRING, field: 'license_number' },
     contact: DataTypes.STRING,

@@ -29,6 +29,10 @@ const LabProfile = sequelize.define('LabProfile', {
         allowNull: true,
         defaultValue: null
     },
+    role: {
+        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
+        allowNull: false
+    },
     labName: { type: DataTypes.STRING, field: 'lab_name' },
     accreditation: DataTypes.STRING,
     contact: DataTypes.STRING,
