@@ -39,7 +39,7 @@ const User = sequelize.define('User', {
         field: 'last_name'
     },
     role: {
-        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
+        type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy', 'admin'),
         allowNull: false
     },
     token: {
