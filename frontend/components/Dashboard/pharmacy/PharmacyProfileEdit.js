@@ -3,10 +3,12 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function PharmacyProfileEdit() {
-  const { user, loading } = useAuth();
+  const userData = useAuthStore((state) => state.user);
+
+  const user = userData?.profile || null;
 
   const [formData, setFormData] = useState({
     pharmacyName: '',

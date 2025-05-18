@@ -2,10 +2,13 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function LabProfileEdit() {
-  const { user, loading: authLoading } = useAuth();
+  const userData = useAuthStore((state) => state.user);
+
+  const user = userData?.profile || null;
+
   const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -130,7 +133,7 @@ export default function LabProfileEdit() {
     }
   };
 
-  if (authLoading) return <p>Loading...</p>;
+  
   if (!user) return <p>User not authenticated</p>;
 
   return (

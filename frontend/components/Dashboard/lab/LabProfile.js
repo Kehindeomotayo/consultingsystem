@@ -1,15 +1,13 @@
 'use client';
 import Image from 'next/image';
 import { Microscope, TestTube, CalendarCheck, User, MapPin, Phone, Mail } from 'lucide-react';
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from '@/stores/authStore';
 
 export default function LabProfile() {
-  const { user, loading } = useAuth();
+  const userData = useAuthStore((state) => state.user);
 
-  if (loading) {
-    return <div className="p-6">Loading...</div>;
-  }
-
+  const user = userData?.profile ? userData.profile : userData;
+  
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
   }

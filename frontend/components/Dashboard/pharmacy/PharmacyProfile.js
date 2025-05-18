@@ -1,14 +1,14 @@
 'use client';
 import Image from 'next/image';
 import { PackageCheck, ClipboardList, CalendarCheck, User } from 'lucide-react';
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from '@/stores/authStore';
 
 export default function PharmacyProfile() {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <div className="p-6">Loading...</div>;
-  }
+  const userData = useAuthStore((state) => state.user);
+  // console.log(userData);
+  const user = userData?.profile ? userData.profile : userData;
+  // console.log(user);
+ 
 
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
