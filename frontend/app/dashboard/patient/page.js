@@ -9,27 +9,29 @@ import RecentConsultations from '@/components/Dashboard/patient/RecentConsultati
 import NotificationsPanel from '@/components/Dashboard/patient/NotificationsPanel';
 import QuickActions from '@/components/Dashboard/patient/QuickActions';
 import PatientProfile from '@/components/Dashboard/patient/PatientProfile';
+import RequireAuth from '@/components/RequireAuth';
 
 export default function PatientDashboard() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  return (
-    <div className="flex min-h-screen bg-gray-100 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
-        <main className="p-4 space-y-6">
-          <PatientProfile />
-          <SummaryCards />
-          <QuickActions />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <UpcomingAppointments />
-            <RecentConsultations />
-            <NotificationsPanel />
-          </div>
-        </main>
-      </div>
-    </div>
-  );
+    return (
+        <RequireAuth requiredRole="doctor">
+            <div className="flex min-h-screen bg-gray-100 text-black">
+                <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+                <div className="flex flex-col flex-1 w-full">
+                    <Navbar setSidebarOpen={setSidebarOpen} />
+                    <main className="p-4 space-y-6">
+                        <PatientProfile />
+                        <SummaryCards />
+                        <QuickActions />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <UpcomingAppointments />
+                            <RecentConsultations />
+                            <NotificationsPanel />
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </RequireAuth>
+    );
 }
