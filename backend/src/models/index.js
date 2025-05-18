@@ -5,6 +5,7 @@ const PatientProfile = require('./patientProfile');
 const DoctorProfile = require('./doctorProfile');
 const LabProfile = require('./labProfile');
 const PharmacyProfile = require('./pharmacyProfile');
+const AdminProfile = require('./adminProfile');
 
 PatientProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasOne(PatientProfile, { foreignKey: 'userId', as: 'patientProfile' });
@@ -17,6 +18,9 @@ User.hasOne(LabProfile, { foreignKey: 'userId', as: 'labProfile' });
 
 PharmacyProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasOne(PharmacyProfile, { foreignKey: 'userId', as: 'pharmacyProfile' });
+
+AdminProfile.belongsTo(User, { foreignKey: 'userId' });
+User.hasOne(AdminProfile, { foreignKey: 'userId', as: 'adminProfile' });
 
 User.hasMany(Consultation, { foreignKey: 'patient_id', as: 'PatientConsultations' });
 User.hasMany(Consultation, { foreignKey: 'doctorId', as: 'DoctorConsultations' });
