@@ -2,7 +2,15 @@
 
 import { UserCog, ShieldCheck, CalendarDays } from 'lucide-react';
 import Image from 'next/image';
+import { useAuthStore } from '@/stores/authStore';
+import Link from 'next/link';
+
 export default function AdminProfile() {
+    const userData = useAuthStore((state) => state.user);
+
+    const user = userData ? userData : userData;
+    
+    console.log(user);
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
             {/* Header */}
@@ -97,7 +105,7 @@ export default function AdminProfile() {
                             <p>2022-01-05</p>
                         </div>
                         <a
-                            href="/dashboard/admin/profile/edit"
+                            href="/dashboard/admin/profile"
                             className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
                         >
                             <UserCog className="inline mr-2" /> Edit Profile
