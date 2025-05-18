@@ -65,30 +65,8 @@ export default function PharmacyProfile() {
 
       {/* Main Content Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Sidebar Info */}
-        <div className="space-y-6">
-          <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Drug Categories</h4>
-            <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              <li>Antibiotics</li>
-              <li>Analgesics</li>
-              <li>Chronic Illness Meds</li>
-              <li>Vitamins & Supplements</li>
-            </ul>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Recent Activities</h4>
-            <ul className="text-gray-700 text-sm space-y-1">
-              <li><PackageCheck className="inline mr-2" /> Restocked 150 units of Amoxicillin - May 7</li>
-              <li><ClipboardList className="inline mr-2" /> Processed 32 orders - May 6</li>
-              <li><CalendarCheck className="inline mr-2" /> Scheduled system audit - May 12</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Right Main Panel */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
+        
+        <div className="lg:col-span-4 bg-white rounded-xl shadow-md p-6">
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Pharmacy Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
@@ -127,7 +105,7 @@ export default function PharmacyProfile() {
             </div>
 
             <a
-              href="/dashboard/pharmacy/profile/edit"
+              href="/dashboard/pharmacy/profile"
               className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 col-span-full"
             >
               <User className="inline mr-2" /> Edit Profile

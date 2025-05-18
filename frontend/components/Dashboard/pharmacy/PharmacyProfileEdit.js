@@ -1,54 +1,112 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function PharmacyProfileEdit() {
+  const { user, loading } = useAuth();
+
   const [formData, setFormData] = useState({
-    pharmacyName: 'Green Pharmacy Ltd',
-    email: 'info@greenpharmacy.com',
-    phone: '+254712345678',
-    address: 'Moi Avenue, Mombasa, Kenya',
-    drugCategories: ['Antibiotics', 'Analgesics'], // Default selected categories
+    pharmacyName: '',
+    email: '',
+    contact: '',
+    address: '',
+    drugCategories: [],
+    licenseNumber: '',
   });
 
-  const [isEditing, setIsEditing] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [avatar, setAvatar] = useState('/images/patient3.jpg');
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        pharmacyName: user.pharmacyName || '',
+        email: user.email || '',
+        contact: user.contact || '',
+        address: user.address || '',
+        drugCategories: user.drugCategories || [],
+        licenseNumber: user.licenseNumber || '',
+      });
+
+      setAvatar(user.avatar || '/images/patient3.jpg');
+    }
+  }, [user]);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-    setSuccess(false);
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setSuccessMsg('');
+    setErrorMsg('');
   };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const avatarURL = URL.createObjectURL(file);
-      setAvatar(avatarURL);
-      // TODO: Upload avatar to server
+      setAvatar(URL.createObjectURL(file));
+      setAvatarFile(file); // Store file for future upload
     }
   };
 
   const handleCategoryChange = (e) => {
     const selectedCategories = Array.from(e.target.selectedOptions, option => option.value);
-    setFormData({
-      ...formData,
-      drugCategories: selectedCategories,
-    });
-    setSuccess(false);
+    setFormData({ ...formData, drugCategories: selectedCategories });
+    setSuccessMsg('');
+    setErrorMsg('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submitted:', formData);
-    setSuccess(true);
-    setIsEditing(false);
+
+    if (!user?.userId) {
+      setErrorMsg('User not authenticated.');
+      return;
+    }
+
+    setSubmitting(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+
+    try {
+      const formPayload = {
+        ...formData,
+        userId: user.userId,
+      };
+
+      // Handle avatar upload simulation or FormData logic if backend supports file upload
+      if (avatarFile) {
+        // You can implement FormData logic or upload to a file server here
+        formPayload.avatar = avatar; // TEMPORARY: update with actual uploaded URL in real use
+      }
+
+      const res = await fetch('/api/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formPayload),
+      });
+
+      if (res.ok) {
+        setSuccessMsg('Pharmacy profile updated successfully!');
+        setIsEditing(false);
+      } else {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to update profile.');
+      }
+    } catch (err) {
+      console.error('Update error:', err);
+      setErrorMsg(err.message || 'Failed to update profile.');
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) return <div className="p-6">Loading...</div>;
+  if (!user) return <div className="p-6 text-red-500">User not authenticated.</div>;
 
   return (
     <div className="p-4">
@@ -57,7 +115,8 @@ export default function PharmacyProfileEdit() {
         <button
           onClick={() => {
             setIsEditing(!isEditing);
-            setSuccess(false);
+            setSuccessMsg('');
+            setErrorMsg('');
           }}
           className="bg-blue-600 text-white px-4 py-1 rounded-md hover:bg-blue-700"
         >
@@ -65,7 +124,7 @@ export default function PharmacyProfileEdit() {
         </button>
       </div>
 
-      {/* Avatar Section */}
+      {/* Avatar */}
       <div className="mb-6 relative left-2">
         <div className="relative w-32 h-32">
           <Image
@@ -77,18 +136,13 @@ export default function PharmacyProfileEdit() {
           {isEditing && (
             <label className="absolute bottom-0 right-0 bg-white p-1 rounded-full shadow cursor-pointer">
               <Camera className="w-5 h-5 text-gray-700" />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarChange}
-                className="hidden"
-              />
+              <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
             </label>
           )}
         </div>
       </div>
 
-      {/* Form Section */}
+      {/* Form */}
       <form
         onSubmit={handleSubmit}
         className="bg-white p-6 rounded-lg shadow-md w-full max-w-3xl space-y-4"
@@ -104,6 +158,19 @@ export default function PharmacyProfileEdit() {
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"
           />
         </div>
+
+        <div>
+          <label className="block text-sm font-medium">License Number</label>
+          <input
+            type="text"
+            name="licenseNumber"
+            value={formData.licenseNumber}
+            onChange={handleChange}
+            disabled={!isEditing}
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"
+          />
+        </div>
+
         <div>
           <label className="block text-sm font-medium">Email Address</label>
           <input
@@ -115,17 +182,19 @@ export default function PharmacyProfileEdit() {
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"
           />
         </div>
+
         <div>
           <label className="block text-sm font-medium">Phone Number</label>
           <input
             type="tel"
-            name="phone"
-            value={formData.phone}
+            name="contact"
+            value={formData.contact}
             onChange={handleChange}
             disabled={!isEditing}
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"
           />
         </div>
+
         <div>
           <label className="block text-sm font-medium">Address</label>
           <input
@@ -138,7 +207,6 @@ export default function PharmacyProfileEdit() {
           />
         </div>
 
-        {/* Drug Categories Section */}
         <div>
           <label className="block text-sm font-medium">Drug Categories</label>
           <select
@@ -159,15 +227,15 @@ export default function PharmacyProfileEdit() {
         {isEditing && (
           <button
             type="submit"
-            className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700"
+            disabled={submitting}
+            className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 disabled:opacity-50"
           >
-            Save Changes
+            {submitting ? 'Saving...' : 'Save Changes'}
           </button>
         )}
 
-        {success && (
-          <p className="text-green-600 text-sm mt-2">Profile updated successfully!</p>
-        )}
+        {successMsg && <p className="text-green-600 text-sm mt-2">{successMsg}</p>}
+        {errorMsg && <p className="text-red-600 text-sm mt-2">{errorMsg}</p>}
       </form>
     </div>
   );

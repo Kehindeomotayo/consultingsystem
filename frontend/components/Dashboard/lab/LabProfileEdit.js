@@ -111,9 +111,7 @@ export default function LabProfileEdit() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          userId: user.userId,
-          // Ensure the field names match your API expectations
-          phone: formData.phone, // or contact: formData.phone depending on your API
+          userId: user.userId,                   
         }),
       });
 
