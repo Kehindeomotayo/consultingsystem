@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from "@/hooks/useAuth";
 import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
 
 export default function DoctorProfileEdit() {
-  const { user } = useAuthContext();
+  const { user } = useAuth();
 
   const [formData, setFormData] = useState({
     userId: '',

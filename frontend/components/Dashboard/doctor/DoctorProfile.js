@@ -1,10 +1,10 @@
 'use client';
 import Image from 'next/image';
 import { FileText, CalendarCheck, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from "@/hooks/useAuth";
 
 export default function DoctorProfile() {
-  const { user, loading } = useAuthContext();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return <div className="p-6">Loading...</div>;
