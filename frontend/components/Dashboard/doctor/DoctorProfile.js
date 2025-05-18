@@ -6,12 +6,10 @@ import Link from 'next/link';
 
 export default function DoctorProfile() {
   const userData = useAuthStore((state) => state.user);
-
+  // console.log(userData);
   const user = userData?.profile ? userData.profile : userData;
-
-  // if (loading) {
-  //   return <div className="p-6">Loading...</div>;
-  // }
+  // console.log(user);
+  
 
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
@@ -62,14 +60,17 @@ export default function DoctorProfile() {
         <div className="space-y-6">
           {/* Specialization */}
           <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Specialization</h4>
+            <div className="flex items-center mb-3">
+              <Stethoscope className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-lg font-semibold text-gray-800">Specialization</h4>
+            </div>
             <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
               {user.specialization && user.specialization.trim() ? (
                 user.specialization
                   .split(',')
                   .map((spec, i) => <li key={i}>{spec.trim()}</li>)
               ) : (
-                <li>Not specified</li>
+                <li className="text-gray-500">Not specified</li>
               )}
             </ul>
           </div>
@@ -88,16 +89,21 @@ export default function DoctorProfile() {
               )}
             </div>
           </div>
-
-          {/* Recent Activities */}
-          <div className="bg-white rounded-xl shadow-md p-5">
-            <h4 className="text-lg font-semibold mb-3 text-gray-800">Recent Activities</h4>
-            <ul className="text-gray-700 text-sm space-y-1">
-              <li><CalendarCheck className="inline mr-2" /> 3 Appointments today</li>
-              <li><FileText className="inline mr-2" /> New report uploaded - May 5</li>
-              <li><Stethoscope className="inline mr-2" /> Follow-up with Patient #{user.recentPatientId || "N/A"}</li>
-            </ul>
+          {/* Education Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex items-center mb-4">
+              <GraduationCap className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-xl font-semibold text-gray-800">Education</h4>
+            </div>
+            {user.education ? (
+              <div className="text-gray-700 whitespace-pre-line">
+                {user.education}
+              </div>
+            ) : (
+              <p className="text-gray-500">No education information provided</p>
+            )}
           </div>
+
         </div>
 
         {/* Right Panel */}
@@ -146,20 +152,7 @@ export default function DoctorProfile() {
             </div>
           </div>
 
-          {/* Education Card */}
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center mb-4">
-              <GraduationCap className="mr-2 text-blue-600" size={20} />
-              <h4 className="text-xl font-semibold text-gray-800">Education</h4>
-            </div>
-            {user.education ? (
-              <div className="text-gray-700 whitespace-pre-line">
-                {user.education}
-              </div>
-            ) : (
-              <p className="text-gray-500">No education information provided</p>
-            )}
-          </div>
+
 
           {/* Hospital Affiliation Card */}
           <div className="bg-white rounded-xl shadow-md p-6">
@@ -175,21 +168,7 @@ export default function DoctorProfile() {
               <p className="text-gray-500">No hospital affiliations provided</p>
             )}
           </div>
-
-          {/* Professional Experience Card */}
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center mb-4">
-              <Briefcase className="mr-2 text-blue-600" size={20} />
-              <h4 className="text-xl font-semibold text-gray-800">Professional Experience</h4>
-            </div>
-            {user.experience ? (
-              <div className="text-gray-700 whitespace-pre-line">
-                {user.experience}
-              </div>
-            ) : (
-              <p className="text-gray-500">No professional experience provided</p>
-            )}
-          </div>
+          
 
           {/* Edit Profile Button */}
           <div className="text-center">
