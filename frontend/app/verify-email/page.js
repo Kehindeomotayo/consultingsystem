@@ -19,6 +19,7 @@ export default function VerifyEmailPage() {
     const email = searchParams.get('email') || useAuthStore.getState().user?.email
 
     const { mutate: verifyEmail, isLoading } = useVerifyEmail()
+    const login = useAuthStore.getState().login;
 
     const handleSubmit = (e) => {
         e.preventDefault()
@@ -32,6 +33,8 @@ export default function VerifyEmailPage() {
         verifyEmail({ email, code }, {
             onSuccess: (data) => {
                 console.log('Verification successful:', data)
+                login(data.user, data.token)
+                setSuccess('Email verified successfully! Redirecting...')
                 router.push(`/dashboard/${data.user.role}/profile`);
             },
             onError: (err) => {
