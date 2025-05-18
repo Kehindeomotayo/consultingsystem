@@ -4,7 +4,9 @@ import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
 
 export default function PatientProfile() {
-    const { user, isAuthenticated } = useAuthStore();
+    const userData = useAuthStore((state) => state.user);
+
+    const user = userData?.profile || null;
 
     if (!user) {
         return <div className="p-6 text-red-500">User not authenticated.</div>;

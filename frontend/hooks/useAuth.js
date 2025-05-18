@@ -24,16 +24,21 @@ const authFetch = async (url, options = {}) => {
 // Auth hooks
 export const useLogin = () => {
     const queryClient = useQueryClient()
-    const { login } = useAuthStore()
+    const login = useAuthStore.getState().login;
 
     return useMutation({
         mutationFn: (credentials) =>
             authFetch('/api/auth/login', {
                 method: 'POST',
                 body: JSON.stringify(credentials),
+                credentials: 'include', // For http-only cookies
+                headers: {
+                    'Content-Type': 'application/json',
+                }
             }),
         onSuccess: (data) => {
-            login(data.user, data.token)
+            const { user, token } = data
+            login({ user, token })
             queryClient.invalidateQueries(['user'])
         },
     })
@@ -85,7 +90,7 @@ export const useCurrentUser = () => {
         queryKey: ['user'],
         queryFn: async () => {
             if (!token) return null
-            return authFetch('/api/auth/me', {
+            return authFetch('/api/profiles/me', {
                 headers: { Authorization: `Bearer ${token}` },
             })
         },

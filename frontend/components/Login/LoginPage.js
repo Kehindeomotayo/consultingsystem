@@ -37,7 +37,6 @@ export default function LoginPage() {
         login({ email, password }, {
             onSuccess: (data) => {
                 setSuccess('Login successful! Redirecting...');
-                useAuthStore.getState().login(data.user, data.token);
                 setTimeout(() => {
                     router.push(`/dashboard/${data.user.role}`);
                 }, 1000);

@@ -10,10 +10,11 @@ export const useAuthStore = create(
             isAuthenticated: false,
 
             // Actions
-            login: (userData, token) => set({
-                user: userData,
+            login: ({ user, token }) => set({
+                user,
                 token,
-                isAuthenticated: true
+                isAuthenticated: true,
+
             }),
             logout: () => set({
                 user: null,
