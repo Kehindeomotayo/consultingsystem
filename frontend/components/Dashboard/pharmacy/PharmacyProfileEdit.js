@@ -105,7 +105,7 @@ export default function PharmacyProfileEdit() {
     }
   };
 
-  if (loading) return <div className="p-6">Loading...</div>;
+  // if (loading) return <div className="p-6">Loading...</div>;
   if (!user) return <div className="p-6 text-red-500">User not authenticated.</div>;
 
   return (

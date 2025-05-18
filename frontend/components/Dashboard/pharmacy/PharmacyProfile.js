@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { PackageCheck, ClipboardList, CalendarCheck, User } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -8,7 +9,7 @@ export default function PharmacyProfile() {
   // console.log(userData);
   const user = userData?.profile ? userData.profile : userData;
   // console.log(user);
- 
+
 
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
@@ -65,7 +66,7 @@ export default function PharmacyProfile() {
 
       {/* Main Content Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         <div className="lg:col-span-4 bg-white rounded-xl shadow-md p-6">
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Pharmacy Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
@@ -95,21 +96,19 @@ export default function PharmacyProfile() {
               <p className="font-medium text-gray-600">Location</p>
               <p>{address || "N/A"}</p>
             </div>
-            <div>
-              <p className="font-medium text-gray-600">Established</p>
-              <p>{new Date(createdAt).getFullYear()}</p>
-            </div>
+           
             <div>
               <p className="font-medium text-gray-600">License No.</p>
               <p>{licenseNumber || "N/A"}</p>
             </div>
 
-            <a
+            <Link
               href="/dashboard/pharmacy/profile"
-              className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 col-span-full"
+              className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
             >
               <User className="inline mr-2" /> Edit Profile
-            </a>
+            </Link>
+            
           </div>
         </div>
       </div>

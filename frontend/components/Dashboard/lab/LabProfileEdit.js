@@ -11,13 +11,14 @@ export default function LabProfileEdit() {
 
   const [submitting, setSubmitting] = useState(false);
 
+  
   const [formData, setFormData] = useState({
     labName: '',
     email: '',
-    phone: '',
+    contact: '',
     address: '',
     accreditation: '',
-    contact: '',
+    licenceNumber: '',
     servicesOffered: '',
   });
 
@@ -35,6 +36,7 @@ export default function LabProfileEdit() {
         address: user.address || '',
         accreditation: user.accreditation || '',
         contact: user.contact || '',
+        licenceNumber: user.licenceNumber || '',
         servicesOffered: user.servicesOffered || '',
       });
       if (user.avatar) {
@@ -208,6 +210,13 @@ export default function LabProfileEdit() {
           label="Accreditation" 
           name="accreditation" 
           value={formData.accreditation} 
+          onChange={handleChange} 
+          disabled={!isEditing || submitting} 
+        />
+        <InputField 
+          label="License Number" 
+          name="licenceNumber" 
+          value={formData.licenceNumber} 
           onChange={handleChange} 
           disabled={!isEditing || submitting} 
         />

@@ -2,12 +2,13 @@
 import Image from 'next/image';
 import { Microscope, TestTube, CalendarCheck, User, MapPin, Phone, Mail } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import Link from 'next/link';
 
 export default function LabProfile() {
   const userData = useAuthStore((state) => state.user);
 
   const user = userData?.profile ? userData.profile : userData;
-  
+
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
   }
@@ -125,19 +126,21 @@ export default function LabProfile() {
               </div>
               <div>
                 <p className="font-medium text-gray-600">License Number</p>
-                <p>{user.licenseNumber || "Not specified"}</p>
+                <p>{user.licenceNumber || "Not specified"}</p>
               </div>
             </div>
           </div>
+          
 
           {/* Edit Profile Button */}
           <div className="text-center">
-            <a
+            <Link
               href="/dashboard/lab/profile"
               className="inline-block bg-blue-600 text-white py-2 px-6 rounded-md hover:bg-blue-700 transition duration-200"
             >
               <User className="inline mr-2" /> Edit Profile
-            </a>
+            </Link>
+           
           </div>
         </div>
       </div>
