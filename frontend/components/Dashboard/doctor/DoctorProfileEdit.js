@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from '@/stores/authStore';
 import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
 
 export default function DoctorProfileEdit() {
-  const { user } = useAuth();
+  const userData = useAuthStore((state) => state.user);
+
+  const user = userData?.profile || null;
 
   const [formData, setFormData] = useState({
     userId: '',
@@ -61,7 +63,7 @@ export default function DoctorProfileEdit() {
   const validateForm = () => {
     const errors = {};
     const requiredFields = [
-      'firstName', 'lastName', 'phone', 'email', 
+      'firstName', 'lastName', 'phone', 'email',
       'gender', 'dateOfBirth', 'licenceNumber', 'address'
     ];
 
@@ -105,7 +107,7 @@ export default function DoctorProfileEdit() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -177,84 +179,84 @@ export default function DoctorProfileEdit() {
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Input 
-            name="firstName" 
-            label="First Name" 
-            value={formData.firstName} 
-            onChange={handleChange} 
+          <Input
+            name="firstName"
+            label="First Name"
+            value={formData.firstName}
+            onChange={handleChange}
             disabled={!isEditing}
             required
             error={formErrors.firstName}
           />
 
-          <Input 
-            name="lastName" 
-            label="Last Name" 
-            value={formData.lastName} 
-            onChange={handleChange} 
+          <Input
+            name="lastName"
+            label="Last Name"
+            value={formData.lastName}
+            onChange={handleChange}
             disabled={!isEditing}
             required
             error={formErrors.lastName}
           />
 
-          <Input 
-            name="phone" 
-            label="Phone" 
-            value={formData.phone} 
-            onChange={handleChange} 
+          <Input
+            name="phone"
+            label="Phone"
+            value={formData.phone}
+            onChange={handleChange}
             disabled={!isEditing}
             required
             error={formErrors.phone}
           />
 
-          <Input 
-            name="email" 
-            label="Email" 
-            value={formData.email} 
-            onChange={handleChange} 
-            disabled={!isEditing} 
+          <Input
+            name="email"
+            label="Email"
+            value={formData.email}
+            onChange={handleChange}
+            disabled={!isEditing}
             type="email"
             required
             error={formErrors.email}
           />
 
-          <Select 
-            name="gender" 
-            label="Gender" 
-            value={formData.gender} 
-            onChange={handleChange} 
-            disabled={!isEditing} 
+          <Select
+            name="gender"
+            label="Gender"
+            value={formData.gender}
+            onChange={handleChange}
+            disabled={!isEditing}
             options={['', 'male', 'female']}
             required
             error={formErrors.gender}
           />
 
-          <Input 
-            name="dateOfBirth" 
-            label="Date of Birth" 
-            value={formData.dateOfBirth} 
-            onChange={handleChange} 
-            disabled={!isEditing} 
+          <Input
+            name="dateOfBirth"
+            label="Date of Birth"
+            value={formData.dateOfBirth}
+            onChange={handleChange}
+            disabled={!isEditing}
             type="date"
             required
             error={formErrors.dateOfBirth}
           />
 
-          <Input 
-            name="licenceNumber" 
-            label="License Number" 
-            value={formData.licenceNumber} 
-            onChange={handleChange} 
+          <Input
+            name="licenceNumber"
+            label="License Number"
+            value={formData.licenceNumber}
+            onChange={handleChange}
             disabled={!isEditing}
             required
             error={formErrors.licenceNumber}
           />
 
-          <Input 
-            name="address" 
-            label="Location" 
-            value={formData.address} 
-            onChange={handleChange} 
+          <Input
+            name="address"
+            label="Location"
+            value={formData.address}
+            onChange={handleChange}
             disabled={!isEditing}
             required
             error={formErrors.address}
@@ -266,7 +268,7 @@ export default function DoctorProfileEdit() {
           <h4 className="text-lg font-semibold mb-1">Specialization</h4>
           <textarea
             name="specialization"
-            value={formData.specialization} 
+            value={formData.specialization}
             onChange={handleChange}
             disabled={!isEditing}
             placeholder="e.g. Cardiology, Neurology, Pediatrics"
@@ -280,7 +282,7 @@ export default function DoctorProfileEdit() {
           <input
             type="number"
             name="yearsOfExperience"
-            value={formData.yearsOfExperience} 
+            value={formData.yearsOfExperience}
             onChange={handleChange}
             disabled={!isEditing}
             className="w-full p-2 border rounded-md"
@@ -294,7 +296,7 @@ export default function DoctorProfileEdit() {
           <h4 className="text-lg font-semibold mb-1">Education</h4>
           <textarea
             name="education"
-            value={formData.education} 
+            value={formData.education}
             onChange={handleChange}
             disabled={!isEditing}
             placeholder="List your educational background and degrees"
@@ -307,7 +309,7 @@ export default function DoctorProfileEdit() {
           <h4 className="text-lg font-semibold mb-1">Hospital Affiliation</h4>
           <textarea
             name="hospitalAffiliation"
-            value={formData.hospitalAffiliation} 
+            value={formData.hospitalAffiliation}
             onChange={handleChange}
             disabled={!isEditing}
             placeholder="List hospitals or clinics you're affiliated with"
@@ -315,7 +317,22 @@ export default function DoctorProfileEdit() {
           />
         </div>
 
+<<<<<<< HEAD
         
+=======
+        {/* Experience */}
+        <div>
+          <h4 className="text-lg font-semibold mb-1">Professional Experience</h4>
+          <textarea
+            name="experience"
+            value={formData.experience}
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="Describe your professional experience"
+            className="w-full p-2 border rounded-md h-24"
+          />
+        </div>
+>>>>>>> main
 
         {/* Status Messages */}
         {successMsg && <p className="text-green-600">{successMsg}</p>}
@@ -323,8 +340,8 @@ export default function DoctorProfileEdit() {
 
         {/* Submit */}
         {isEditing && (
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700"
             disabled={loading}
           >

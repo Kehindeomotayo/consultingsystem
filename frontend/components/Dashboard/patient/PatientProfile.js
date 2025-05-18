@@ -2,6 +2,7 @@
 import { UserCog, Thermometer, FileText, Heart, User } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function PatientProfile() {
     const userData = useAuthStore((state) => state.user);
@@ -114,12 +115,12 @@ export default function PatientProfile() {
 
                         </div>
 
-                        <a
+                        <Link
                             href="/dashboard/patient/profile"
                             className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
                         >
                             <User className="inline mr-2" /> Edit Profile
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </div>

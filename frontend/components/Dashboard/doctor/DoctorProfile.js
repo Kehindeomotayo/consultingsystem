@@ -1,14 +1,17 @@
 'use client';
 import Image from 'next/image';
 import { FileText, CalendarCheck, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from '@/stores/authStore';
+import Link from 'next/link';
 
 export default function DoctorProfile() {
-  const { user, loading } = useAuth();
+  const userData = useAuthStore((state) => state.user);
 
-  if (loading) {
-    return <div className="p-6">Loading...</div>;
-  }
+  const user = userData?.profile ? userData.profile : userData;
+
+  // if (loading) {
+  //   return <div className="p-6">Loading...</div>;
+  // }
 
   if (!user) {
     return <div className="p-6 text-red-500">User not authenticated.</div>;
@@ -171,12 +174,16 @@ export default function DoctorProfile() {
 
           {/* Edit Profile Button */}
           <div className="text-center">
+<<<<<<< HEAD
             <a
+=======
+            <Link
+>>>>>>> main
               href="/dashboard/doctor/profile"
               className="inline-block bg-blue-600 text-white py-2 px-6 rounded-md hover:bg-blue-700 transition duration-200"
             >
               <User className="inline mr-2" /> Edit Profile
-            </a>
+            </Link>
           </div>
         </div>
       </div>
