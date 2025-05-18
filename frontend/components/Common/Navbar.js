@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { useCurrentUser } from "@/hooks/useAuth";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [open, setOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, logout } = useCurrentUser();
 
   console.log("User in Navbar:", user);
   return (
