@@ -36,13 +36,12 @@ const LabProfile = sequelize.define('LabProfile', {
     labName: { type: DataTypes.STRING, field: 'lab_name' },
     accreditation: DataTypes.STRING,
     contact: DataTypes.STRING,
+    address: DataTypes.STRING,
+    licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
     servicesOffered: { type: DataTypes.TEXT, field: 'services_offered' }
 }, {
     tableName: 'lab_profiles',
     timestamps: true
 });
-
-LabProfile.belongsTo(User, { foreignKey: 'userId' });
-User.hasOne(LabProfile, { foreignKey: 'userId' });
 
 module.exports = LabProfile;

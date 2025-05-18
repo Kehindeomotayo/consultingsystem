@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { SocketProvider } from "@/context/SocketContext";
 import AuthInitializer from "@/components/AuthInitializer";
+import HydrationGuard from "@/components/HydrationGuard";
 
 // Use local Geist Sans
 const geistSans = localFont({
@@ -28,12 +29,14 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en" className={geistSans.variable}>
             <body className="antialiased" suppressHydrationWarning>
-                <QueryProvider>
-                    <AuthInitializer />
-                    <SocketProvider>
-                        {children}
-                    </SocketProvider>
-                </QueryProvider>
+                <HydrationGuard>
+                    <QueryProvider>
+                        <AuthInitializer />
+                        <SocketProvider>
+                            {children}
+                        </SocketProvider>
+                    </QueryProvider>
+                </HydrationGuard>
             </body>
         </html>
     );

@@ -10,22 +10,34 @@ export const useAuthStore = create(
             isAuthenticated: false,
 
             // Actions
-            login: ({ user, token }) => set({
-                user,
+            login: (userData, token) => set({
+                user: {
+                    id: userData.id,
+                    email: userData.email,
+                    name: userData.name,
+                    role: userData.role,
+                    profile: userData.profile
+                },
                 token,
                 isAuthenticated: true,
-
             }),
+
             logout: () => set({
                 user: null,
                 token: null,
                 isAuthenticated: false
             }),
+
             setUser: (userData) => set({ user: userData }),
         }),
         {
             name: 'auth-storage', // LocalStorage key
             storage: createJSONStorage(() => localStorage),
+            partialize: (state) => ({
+                user: state.user,
+                token: state.token,
+                isAuthenticated: state.isAuthenticated
+            })
         }
     )
 );

@@ -38,7 +38,7 @@ export const useLogin = () => {
             }),
         onSuccess: (data) => {
             const { user, token } = data
-            login({ user, token })
+            login(user, token)
             queryClient.invalidateQueries(['user'])
         },
     })
@@ -89,13 +89,13 @@ export const useCurrentUser = () => {
     return useQuery({
         queryKey: ['user'],
         queryFn: async () => {
-            if (!token) return null
+            if (!isAuthenticated) return null
             return authFetch('/api/profiles/me', {
                 headers: { Authorization: `Bearer ${token}` },
             })
         },
         initialData: user,
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && !!token,
         staleTime: 5 * 60 * 1000, // 5 minutes
     })
 }

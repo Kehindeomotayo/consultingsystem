@@ -3,13 +3,16 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
-import { useAuthContext } from "@/context/AuthContext";
+import { useAuthStore } from '@/stores/authStore';
 import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
 import AvatarUpload from '@/components/avatarUpload';
 
 export default function PatientProfileEdit() {
-  const { user } = useAuthContext();
+  const userData = useAuthStore((state) => state.user);
+
+  const user = userData?.profile || null;
+
   const [profile, setProfile] = useState(null);
 
   const [formData, setFormData] = useState({

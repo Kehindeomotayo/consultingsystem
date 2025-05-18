@@ -42,7 +42,4 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
     timestamps: true
 });
 
-PharmacyProfile.belongsTo(User, { foreignKey: 'userId' });
-User.hasOne(PharmacyProfile, { foreignKey: 'userId' });
-
 module.exports = PharmacyProfile;
