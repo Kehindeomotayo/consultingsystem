@@ -35,11 +35,18 @@ exports.me = async (req, res) => {
         ]
     });
 
+    const profileMap = {
+        patient: user.patientProfile,
+        doctor: user.doctorProfile,
+        lab: user.labProfile,
+        pharmacy: user.pharmacyProfile
+    };
+
     const payload = {
         id: user.id,
         email: user.email,
         role: user.role,
-        profile: user.role === 'patient' ? user.patientProfile : user.doctorProfile
+        profile: profileMap[user.role]
     }
 
     res.status(200).json({
