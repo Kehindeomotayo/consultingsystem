@@ -72,13 +72,14 @@ export const useVerifyEmail = () => {
 
 export const useLogout = () => {
     const queryClient = useQueryClient()
-    const { logout } = useAuthStore()
+    const logout = useAuthStore.getState().logout;
 
     return useMutation({
-        mutationFn: () => authFetch('/api/auth/logout'),
+        mutationFn: () => authFetch('/api/auth/logout', { method: 'POST' }),
         onSuccess: () => {
             logout()
             queryClient.clear() // Clear all cached queries
+            router.push('/login')
         },
     })
 }

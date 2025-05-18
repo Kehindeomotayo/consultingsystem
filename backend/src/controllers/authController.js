@@ -456,3 +456,14 @@ exports.resetPassword = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.logout = async (req, res, next) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+    });
+
+    res.json({ message: 'Logged out successfully' })
+}
