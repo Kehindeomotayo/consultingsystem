@@ -80,7 +80,7 @@ export default function DoctorList() {
         <div className="space-y-4 p-4">
             <h1 className="text-2xl font-semibold">Doctor List</h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {doctors.map((doctor) => (
                     <div
                         key={doctor.id}
