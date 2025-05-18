@@ -78,9 +78,7 @@ export default function PharmacyProfileEdit() {
         userId: user.userId,
       };
 
-      // Handle avatar upload simulation or FormData logic if backend supports file upload
       if (avatarFile) {
-        // You can implement FormData logic or upload to a file server here
         formPayload.avatar = avatar; // TEMPORARY: update with actual uploaded URL in real use
       }
 
