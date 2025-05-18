@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
 import { useAuthStore } from '@/stores/authStore';
 import { useLogout } from "@/hooks/useAuth";
+import Link from "next/link";
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
@@ -30,13 +31,13 @@ export default function Navbar() {
                 <ul className="hidden md:flex items-center gap-8 text-blue-800 font-medium">
                     {["Home", "About", "Services", "Contact"].map((item) => (
                         <li key={item}>
-                            <a
+                            <Link
                                 href={`/${item.toLowerCase().replace(/\s/g, "")}`}
                                 className="relative hover:text-blue-600 transition duration-200"
                             >
                                 {item}
                                 <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-blue-600 transition-all duration-300 hover:w-full"></span>
-                            </a>
+                            </Link>
                         </li>
                     ))}
 
@@ -49,9 +50,9 @@ export default function Navbar() {
                             </div>
                             <div className="flex flex-col leading-tight">
                                 <span className="text-xs text-gray-500">Login / Sign up</span>
-                                <a href="/login" className="flex items-center gap-1 font-semibold text-base">
+                                <Link href="/login" className="flex items-center gap-1 font-semibold text-base">
                                     My health <ChevronRight className="w-4 h-4" />
-                                </a>
+                                </Link>
                             </div>
                         </li>
                     ) : (
@@ -77,21 +78,21 @@ export default function Navbar() {
                                     {/* Show only the relevant dashboard based on role */}
                                     {user.role && (
                                         <li>
-                                            <a
+                                            <Link
                                                 href={`/dashboard/${user.role.toLowerCase()}`}
                                                 className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                                             >
                                                 {`${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard`}
-                                            </a>
+                                            </Link>
                                         </li>
                                     )}
                                     <li>
-                                        <a
+                                        <Link
                                             href={`/dashboard/${user.role}/profile`}
                                             className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                                         >
                                             My Profile
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li>
                                         <button
@@ -121,13 +122,13 @@ export default function Navbar() {
                 <ul className="md:hidden mt-4 flex flex-col gap-4 text-blue-800 font-medium bg-blue-50 p-4 rounded-md shadow-md">
                     {["Home", "About", "Services", "Contact"].map((item) => (
                         <li key={item}>
-                            <a
+                            <Link
                                 href={`/${item.toLowerCase().replace(/\s/g, "")}`}
                                 onClick={() => setIsOpen(false)}
                                 className="block hover:text-blue-600 transition-colors"
                             >
                                 {item}
-                            </a>
+                            </Link>
                         </li>
                     ))}
 
@@ -139,9 +140,9 @@ export default function Navbar() {
                             </div>
                             <div className="flex flex-col leading-tight">
                                 <span className="text-xs text-gray-500">Login / Sign up</span>
-                                <a href="/login" className="flex items-center gap-1 font-semibold text-base">
+                                <Link href="/login" className="flex items-center gap-1 font-semibold text-base">
                                     My health <ChevronRight className="w-4 h-4" />
-                                </a>
+                                </Link>
                             </div>
                         </li>
                     ) : (
@@ -167,23 +168,23 @@ export default function Navbar() {
                                 <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
                                     {user.role && (
                                         <li>
-                                            <a
+                                            <Link
                                                 href={`/dashboard/${user.role.toLowerCase()}`}
                                                 onClick={() => setIsOpen(false)}
                                                 className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                                             >
                                                 {`${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard`}
-                                            </a>
+                                            </Link>
                                         </li>
                                     )}
                                     <li>
-                                        <a
+                                        <Link
                                             href={`/dashboard/${user.role}/profile`}
                                             onClick={() => setIsOpen(false)}
                                             className="block px-4 py-2 hover:bg-blue-50 text-sm text-blue-800 transition-all"
                                         >
                                             My Profile
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li>
                                         <button
