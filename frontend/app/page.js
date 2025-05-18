@@ -1,3 +1,4 @@
+"use client"
 import Navbar from '../components/Common/Navbar';
 import HeroSection from '../components/Landing/HeroSection';
 import MissionSection from '../components/Landing/MissionSection';
@@ -7,8 +8,16 @@ import PackagesSection from '../components/Landing/PackagesSection';
 import Footer from '../components/Common/Footer';
 import PatientWorkflowSection from '../components/Landing/PatientWorkflowSection';
 import DoctorWorkflowSection from '../components/Landing/DoctorWorkflowSection';
+import { useEffect } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function Home() {
+  useEffect(() => {
+    const unsubscribe = useAuthStore.subscribe(
+      (state) => console.log('Store changed:', state)
+    )
+    return unsubscribe
+  }, [])
   return (
     <>
       <Navbar />
@@ -17,8 +26,8 @@ export default function Home() {
       <DoctorRegistration />
       <PatientAccess />
       <PackagesSection />
-      <PatientWorkflowSection/>
-      <DoctorWorkflowSection/>      
+      <PatientWorkflowSection />
+      <DoctorWorkflowSection />
       <Footer />
     </>
   );

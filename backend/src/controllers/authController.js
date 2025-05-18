@@ -238,17 +238,17 @@ exports.login = async (req, res, next) => {
                     association: 'doctorProfile',
                     attributes: { exclude: ['createdAt', 'updatedAt'] },
                     required: false
+                },
+                {
+                    association: 'labProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
+                },
+                {
+                    association: 'pharmacyProfile',
+                    attributes: { exclude: ['createdAt', 'updatedAt'] },
+                    required: false
                 }
-                // {
-                //     association: 'labProfile',
-                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
-                //     required: false
-                // },
-                // {
-                //     association: 'pharmacyProfile',
-                //     attributes: { exclude: ['createdAt', 'updatedAt'] },
-                //     required: false
-                // }
             ]
         });
 
@@ -262,11 +262,21 @@ exports.login = async (req, res, next) => {
 
         const token = signToken(user);
 
+        user.token = token;
+        await user.save();
+
+        const profileMap = {
+            patient: user.patientProfile,
+            doctor: user.doctorProfile,
+            lab: user.labProfile,
+            pharmacy: user.pharmacyProfile
+        };
+
         const payload = {
             id: user.id,
             email: user.email,
             role: user.role,
-            profile: user.role === 'patient' ? user.patientProfile : user.doctorProfile
+            profile: profileMap[user.role]
         }
 
         res.cookie('token', token, {

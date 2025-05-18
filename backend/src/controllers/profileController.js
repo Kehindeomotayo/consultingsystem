@@ -44,8 +44,8 @@ exports.me = async (req, res) => {
 
     res.status(200).json({
         status: 'success',
-        user: payload
-
+        user: payload,
+        token: user.token
     });
 }
 

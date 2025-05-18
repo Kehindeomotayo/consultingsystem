@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const bcrypt = require('bcryptjs');
+const { TokenExpiredError } = require('jsonwebtoken');
 const sequelize = require('../config/database').sequelize;
 
 const User = sequelize.define('User', {
@@ -40,6 +41,10 @@ const User = sequelize.define('User', {
     role: {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
         allowNull: false
+    },
+    token: {
+        type: DataTypes.STRING,
+        allowNull: true
     },
     verificationCode: {
         type: DataTypes.STRING,
