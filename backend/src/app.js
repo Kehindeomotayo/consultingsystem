@@ -8,21 +8,39 @@ const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
 const notificationRoutes = require('./routes/notifications');
 const path = require('path');
+const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
 
 require('./models/index');
 
 const app = express();
 
-app.use(cors({
-    origin: 'http://localhost:3000',
-    credentials: true
-}));
+const corsOptions = {
+    origin: [
+        process.env.FRONTEND_URL,
+        'http://localhost:3000' // For local development
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true, // If using cookies/sessions
+    optionsSuccessStatus: 200 // Legacy browsers
+};
+
+app.use(cors(corsOptions));
+
 app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
 // app.use(cleanupMiddleware);
-app.use('/avatars', express.static(path.join(__dirname, 'uploads/avatars')))
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    setHeaders: (res) => {
+        res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_URL);
+        res.setHeader('Access-Control-Allow-Methods', 'GET');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+}));
+
+console.log('Static files served from:', path.join(__dirname, 'uploads'));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);

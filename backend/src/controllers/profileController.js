@@ -2,6 +2,8 @@ const PatientProfile = require('../models/patientProfile');
 const DoctorProfile = require('../models/doctorProfile');
 const LabProfile = require('../models/labProfile');
 const PharmacyProfile = require('../models/pharmacyProfile');
+const path = require('path');
+const fs = require('fs');
 
 exports.me = async (req, res) => {
     const { role, id: userId } = req.user;
@@ -99,7 +101,7 @@ exports.uploadAvatar = async (req, res) => {
         }
 
         // Update with new avatar path
-        const avatarPath = `/avatars/${req.file.filename}`;
+        const avatarPath = `/uploads/avatars/${req.file.filename}`;
         await profile.update({ avatar: avatarPath });
 
         res.json({ avatar: avatarPath });

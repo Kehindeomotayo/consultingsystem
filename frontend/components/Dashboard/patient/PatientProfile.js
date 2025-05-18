@@ -1,17 +1,20 @@
 'use client';
 import { UserCog, Thermometer, FileText, Heart, User } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
-export default function PatientProfile() {
-    const { user, loading } = useAuthContext();
 
-    if (loading) {
-        return <div className="p-6">Loading...</div>;
-    }
-    console.log(user);
+export default function PatientProfile() {
+    const userData = useAuthStore((state) => state.user);
+
+    const user = userData?.profile || null;
+
     if (!user) {
         return <div className="p-6 text-red-500">User not authenticated.</div>;
     }
+
+    const avatarUrl = user.avatar
+        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${user.avatar}`
+        : '/images/patient1.jpg';
 
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
@@ -69,7 +72,7 @@ export default function PatientProfile() {
                             <p className="text-sm text-gray-700">{user.medicalHistory || 'No medical history available.'}</p>
                         </div>
                     </div>
-                </div>                
+                </div>
 
                 {/* Right Main Panel */}
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
@@ -77,7 +80,7 @@ export default function PatientProfile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
                             <Image
-                                src="/images/patient1.jpg"
+                                src={avatarUrl}
                                 alt="Patient Avatar"
                                 width={120}
                                 height={120}
