@@ -273,7 +273,7 @@ exports.login = async (req, res, next) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 60 * 60 * 24 // 1 day
+            maxAge: 7 * 24 * 60 * 60 * 24 // 7 days
         });
 
         res.status(200).json({
