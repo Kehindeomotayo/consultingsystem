@@ -15,7 +15,7 @@ export default function PatientDashboard() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <RequireAuth requiredRole="doctor">
+        <RequireAuth requiredRole="patient">
             <div className="flex min-h-screen bg-gray-100 text-black">
                 <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
                 <div className="flex flex-col flex-1 w-full">
