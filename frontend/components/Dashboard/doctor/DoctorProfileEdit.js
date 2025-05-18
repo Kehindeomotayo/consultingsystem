@@ -317,9 +317,6 @@ export default function DoctorProfileEdit() {
           />
         </div>
 
-<<<<<<< HEAD
-        
-=======
         {/* Experience */}
         <div>
           <h4 className="text-lg font-semibold mb-1">Professional Experience</h4>
@@ -332,7 +329,6 @@ export default function DoctorProfileEdit() {
             className="w-full p-2 border rounded-md h-24"
           />
         </div>
->>>>>>> main
 
         {/* Status Messages */}
         {successMsg && <p className="text-green-600">{successMsg}</p>}
