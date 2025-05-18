@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { X, User, MessageCircle, FileText, Heart, Thermometer } from 'lucide-react';
 import DoctorProfileModal from './DoctorModal';
+import AppointmentModal from './AppointmentModal';
 
 const doctors = [
     {
@@ -74,12 +74,12 @@ const doctors = [
 
 export default function DoctorList() {
     const [selectedDoctor, setSelectedDoctor] = useState(null);
+    const [bookingDoctor, setBookingDoctor] = useState(null);
 
     return (
         <div className="space-y-4 p-4">
             <h1 className="text-2xl font-semibold">Doctor List</h1>
 
-            {/* Doctor Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 {doctors.map((doctor) => (
                     <div
@@ -102,7 +102,6 @@ export default function DoctorList() {
                         <p className="text-center text-sm text-gray-500">{doctor.specialization}</p>
                         <p className="text-sm mt-2 text-gray-600">{doctor.description}</p>
 
-                        {/* Buttons */}
                         <div className="flex gap-2 mt-4">
                             <button
                                 onClick={() => setSelectedDoctor(doctor)}
@@ -111,21 +110,25 @@ export default function DoctorList() {
                                 View Profile
                             </button>
                             <button
-                                onClick={() => alert(`Message ${doctor.name}`)}
-                                className="flex-1 bg-green-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-600 transition"
+                                onClick={() => setBookingDoctor(doctor)}
+                                className="flex-1 bg-purple-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-purple-700 transition"
                             >
-                                Message
+                                Book Appointment
                             </button>
                         </div>
                     </div>
                 ))}
             </div>
 
-            {/* Modal */}
+            {/* Profile Modal */}
             {selectedDoctor && (
                 <DoctorProfileModal doctor={selectedDoctor} onClose={() => setSelectedDoctor(null)} />
             )}
 
+            {/* Appointment Modal */}
+            {bookingDoctor && (
+                <AppointmentModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />
+            )}
         </div>
     );
 }
