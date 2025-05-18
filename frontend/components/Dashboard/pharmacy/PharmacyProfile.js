@@ -1,9 +1,29 @@
 'use client';
 import Image from 'next/image';
 import { PackageCheck, ClipboardList, CalendarCheck, User } from 'lucide-react';
-
+import { useAuth } from "@/hooks/useAuth";
 
 export default function PharmacyProfile() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
+
+  if (!user) {
+    return <div className="p-6 text-red-500">User not authenticated.</div>;
+  }
+
+  const {
+    email,
+    pharmacyName,
+    licenseNumber,
+    contact,
+    address,
+    id,
+    createdAt
+  } = user;
+
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       {/* Page Header */}
@@ -23,8 +43,8 @@ export default function PharmacyProfile() {
             className="object-cover w-full h-full"
           />
           <div className="absolute bottom-4 left-6 text-white">
-            <h3 className="text-2xl font-bold">MediConnect Pharmacy</h3>
-            <p className="text-sm opacity-90">Pharmacy ID: #PHARM9843</p>
+            <h3 className="text-2xl font-bold">{pharmacyName || "Pharmacy Name"}</h3>
+            <p className="text-sm opacity-90">Pharmacy ID: #{id}</p>
           </div>
         </div>
         <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
@@ -83,30 +103,33 @@ export default function PharmacyProfile() {
 
             <div>
               <p className="font-medium text-gray-600">Pharmacy Name</p>
-              <p>MediConnect Pharmacy</p>
+              <p>{pharmacyName || "N/A"}</p>
             </div>
             <div>
               <p className="font-medium text-gray-600">Contact</p>
-              <p>+254-711456789</p>
+              <p>{contact || "N/A"}</p>
             </div>
             <div>
               <p className="font-medium text-gray-600">Email</p>
-              <p>pharmacy@mediconnect.com</p>
+              <p>{email}</p>
             </div>
             <div>
               <p className="font-medium text-gray-600">Location</p>
-              <p>Nairobi, Kenya</p>
+              <p>{address || "N/A"}</p>
             </div>
             <div>
               <p className="font-medium text-gray-600">Established</p>
-              <p>2012</p>
+              <p>{new Date(createdAt).getFullYear()}</p>
             </div>
             <div>
               <p className="font-medium text-gray-600">License No.</p>
-              <p>PPB/094823</p>
+              <p>{licenseNumber || "N/A"}</p>
             </div>
 
-            <a href="/dashboard/pharmacy/profile/" className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 col-span-full">
+            <a
+              href="/dashboard/pharmacy/profile/edit"
+              className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 col-span-full"
+            >
               <User className="inline mr-2" /> Edit Profile
             </a>
           </div>
