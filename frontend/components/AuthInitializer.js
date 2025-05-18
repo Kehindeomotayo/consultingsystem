@@ -12,8 +12,8 @@ export default function AuthInitializer() {
                 const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/me`, { credentials: 'include' })
                 if (res.ok) {
                     const userData = await res.json()
-                    console.log(userData)
-                    login(userData, userData.token);
+
+                    login(userData.user, userData.token);
                 }
             } catch (error) {
                 console.error('Auth check failed:', error)
