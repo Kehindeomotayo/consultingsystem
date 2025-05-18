@@ -20,8 +20,8 @@ export const useLogin = () => {
             }),
         onSuccess: (data) => {
             const { user, token } = data
-            login(user, token)
             queryClient.invalidateQueries(['user'])
+            login(user, token)
         },
     })
 }

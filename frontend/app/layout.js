@@ -2,6 +2,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { SocketProvider } from "@/context/SocketContext";
+import { HeroProviders } from "@/components/providers/HeroProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import HydrationGuard from "@/components/HydrationGuard";
 
@@ -33,7 +34,9 @@ export default function RootLayout({ children }) {
                     <QueryProvider>
                         <AuthInitializer />
                         <SocketProvider>
-                            {children}
+                            <HeroProviders>
+                                {children}
+                            </HeroProviders>
                         </SocketProvider>
                     </QueryProvider>
                 </HydrationGuard>
