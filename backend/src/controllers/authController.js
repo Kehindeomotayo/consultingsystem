@@ -82,6 +82,84 @@ exports.signup = async (req, res, next) => {
     }
 };
 
+// controllers/authController.js
+exports.registerAdmin = async (req, res) => {
+    // Verify current user is admin
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const { email, password, name, privileges } = req.body;
+
+        // Check if admin exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {// controllers/authController.js
+            exports.registerAdmin = async (req, res) => {
+              // Verify current user is admin
+              if (!req.user.isAdmin) {
+                return res.status(403).json({ error: 'Unauthorized' });
+              }
+            
+              try {
+                const { email, password, name, privileges } = req.body;
+                
+                // Check if admin exists
+                const existingUser = await User.findOne({ email });
+                if (existingUser) {
+                  return res.status(400).json({ error: 'Email already in use' });
+                }
+            
+                // Create admin user
+                const admin = await User.create({
+                  email,
+                  password: await bcrypt.hash(password, 12),
+                  name,
+                  role: 'admin',
+                  isAdmin: true,
+                  adminPrivileges: privileges || []
+                });
+            
+                res.status(201).json({
+                  message: 'Admin created successfully',
+                  user: {
+                    id: admin._id,
+                    email: admin.email,
+                    name: admin.name,
+                    role: admin.role
+                  }
+                });
+              } catch (error) {
+                res.status(500).json({ error: 'Admin creation failed' });
+              }
+            };
+            return res.status(400).json({ error: 'Email already in use' });
+        }
+
+        // Create admin user
+        const admin = await User.create({
+            email,
+            password: await bcrypt.hash(password, 12),
+            name,
+            role: 'admin',
+            isAdmin: true,
+            adminPrivileges: privileges || []
+        });
+
+        res.status(201).json({
+            message: 'Admin created successfully',
+            user: {
+                id: admin._id,
+                email: admin.email,
+                name: admin.name,
+                role: admin.role
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ error: 'Admin creation failed' });
+    }
+};
+
 exports.verifyEmail = async (req, res, next) => {
     const transaction = await sequelize.transaction();
     const { email, verificationCode } = req.body;
