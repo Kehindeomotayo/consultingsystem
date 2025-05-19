@@ -44,10 +44,13 @@ const User = sequelize.define('User', {
     },
     isAdmin: {
         type: DataTypes.BOOLEAN,
-        defaultValue: false
+        defaultValue: false,
+        field: 'is_admin'
     },
     adminPrivileges: {
-        type: DataTypes.ENUM('manage_users', 'manage_content', 'view_analytics', 'system_config')
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        defaultValue: [],
+        field: 'admin_privileges'
     },
     token: {
         type: DataTypes.STRING,
