@@ -42,6 +42,16 @@ const User = sequelize.define('User', {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy', 'admin'),
         allowNull: false
     },
+    isAdmin: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_admin'
+    },
+    adminPrivileges: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        defaultValue: [],
+        field: 'admin_privileges'
+    },
     token: {
         type: DataTypes.STRING,
         allowNull: true

@@ -28,7 +28,10 @@ export const useAuthStore = create(
                 isAuthenticated: false
             }),
 
-            setUser: (userData) => set({ user: userData }),
+            setUser: (userData) => set({
+                user: { ...userData },
+                isAuthenticated: !!userData
+            }),
         }),
         {
             name: 'auth-storage', // LocalStorage key
