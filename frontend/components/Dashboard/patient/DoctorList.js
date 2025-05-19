@@ -86,8 +86,8 @@ export default function DoctorList() {
                         key={doctor.id}
                         className="bg-white shadow-md rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300"
                     >
-                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4">
-                            <Image src={doctor.image} alt={doctor.name} fill className="object-cover" />
+                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4 bg-indigo-200">
+                            {/* <Image src={doctor.image} alt={doctor.name} fill className="object-cover" /> */}
                         </div>
                         <div className="flex items-center -mt-12 justify-center">
                             <Image
