@@ -8,67 +8,67 @@ import AppointmentModal from './AppointmentModal';
 const doctors = [
     {
         id: 1,
-        name: 'Dr. Mercy K.',
-        specialization: 'Cardiologist',
-        image: '/images/patient1.jpg',
+        name: "Dr. Mercy K.",
+        specialization: "Cardiologist",
+        image: "/images/doctor1.jpg",
         description:
-            'Experienced in treating complex cardiovascular issues. Dedicated to improving heart health.',
+            "Experienced in treating complex cardiovascular issues. Dedicated to improving heart health.",
     },
     {
         id: 2,
-        name: 'Dr. Brian M.',
-        specialization: 'Dermatologist',
-        image: '/images/patient2.jpg',
+        name: "Dr. Brian M.",
+        specialization: "Dermatologist",
+        image: "/images/doctor2.jpg",
         description:
-            'Specialist in skin care and treatment with over 10 years of experience in cosmetic dermatology.',
+            "Specialist in skin care and treatment with over 10 years of experience in cosmetic dermatology.",
     },
     {
         id: 3,
-        name: 'Dr. Susan A.',
-        specialization: 'Pediatrician',
-        image: '/images/patient3.jpg',
+        name: "Dr. Susan A.",
+        specialization: "Pediatrician",
+        image: "/images/doctor3.jpg",
         description:
-            'Focused on children’s health and development with a gentle, family-centered approach.',
+            "Focused on children's health and development with a gentle, family-centered approach.",
     },
     {
         id: 4,
-        name: 'Dr. Daniel O.',
-        specialization: 'Orthopedic Surgeon',
-        image: '/images/patient4.jpg',
+        name: "Dr. Daniel O.",
+        specialization: "Orthopedic Surgeon",
+        image: "/images/doctor4.jpg",
         description:
-            'Highly skilled in bone and joint surgery with a passion for mobility restoration.',
+            "Highly skilled in bone and joint surgery with a passion for mobility restoration.",
     },
     {
         id: 5,
-        name: 'Dr. Mercy K.',
-        specialization: 'Cardiologist',
-        image: '/images/patient1.jpg',
+        name: "Dr. Lisa R.",
+        specialization: "Neurologist",
+        image: "/images/doctor5.jpg",
         description:
-            'Experienced in treating complex cardiovascular issues. Dedicated to improving heart health.',
+            "Experienced in treating complex neurological disorders with a focus on patient education.",
     },
     {
         id: 6,
-        name: 'Dr. Brian M.',
-        specialization: 'Dermatologist',
-        image: '/images/patient2.jpg',
+        name: "Dr. Michael T.",
+        specialization: "Psychiatrist",
+        image: "/images/doctor6.jpg",
         description:
-            'Specialist in skin care and treatment with over 10 years of experience in cosmetic dermatology.',
+            "Specialist in mental health with a compassionate approach to therapy and medication management.",
     },
     {
         id: 7,
-        name: 'Dr. Susan A.',
-        specialization: 'Pediatrician',
-        image: '/images/patient3.jpg',
+        name: "Dr. Emily W.",
+        specialization: "Endocrinologist",
+        image: "/images/doctor7.jpg",
         description:
-            'Focused on children’s health and development with a gentle, family-centered approach.',
+            "Focused on hormonal disorders with expertise in diabetes and thyroid conditions.",
     },
     {
         id: 8,
-        name: 'Dr. Daniel O.',
-        specialization: 'Orthopedic Surgeon',
-        image: '/images/patient4.jpg',
+        name: "Dr. James H.",
+        specialization: "Ophthalmologist",
+        image: "/images/doctor8.jpg",
         description:
-            'Highly skilled in bone and joint surgery with a passion for mobility restoration.',
+            "Highly skilled in eye care and surgical procedures with a dedication to preserving vision.",
     },
 ];
 
@@ -95,7 +95,7 @@ export default function DoctorList() {
                                 alt={doctor.name}
                                 width={80}
                                 height={80}
-                                className="rounded-full border-4 border-white shadow-md"
+                                className="rounded-full border-4 border-white shadow-md z-50"
                             />
                         </div>
                         <h3 className="text-lg font-bold text-center mt-2">{doctor.name}</h3>
