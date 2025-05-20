@@ -1,44 +1,49 @@
 "use client";
 import { useState, useRef } from 'react';
-import { useCurrentUser } from '@/hooks/useAuth';
+import { useUpdateAvatar } from '@/hooks/useUpdateProfile';
 import Image from 'next/image';
 
 export default function AvatarUpload({ currentAvatar, onUpload }) {
-    const [isUploading, setIsUploading] = useState(false);
-    const [error, setError] = useState(null);
+    // const [isUploading, setIsUploading] = useState(false);
+    // const [error, setError] = useState(null);
     const fileInputRef = useRef();
-    const { user } = useCurrentUser();
+
+    const { mutate: updateAvatar, isLoading, isError, error } = useUpdateAvatar()
 
 
     const handleUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        setIsUploading(true);
-        setError(null);
-
-        try {
-            const formData = new FormData();
-            formData.append('avatar', file);
-
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/avatar`, {
-                method: 'PATCH',
-                credentials: 'include',
-                body: formData
-            });
-
-            if (!response.ok) {
-                throw new Error(await response.text());
+        // setIsUploading(true);
+        // setError(null);
+        updateAvatar(file, {
+            onSuccess: (avatar) => {
+                onUpload(avatar.avatar);
             }
+        });
+        // try {
+        //     const formData = new FormData();
+        //     formData.append('avatar', file);
 
-            const { avatar } = await response.json();
-            onUpload(avatar);
-        } catch (err) {
-            console.error('Upload failed:', err);
-            setError(err.message || 'Failed to upload avatar');
-        } finally {
-            setIsUploading(false);
-        }
+        //     const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/avatar`, {
+        //         method: 'PATCH',
+        //         credentials: 'include',
+        //         body: formData
+        //     });
+
+        //     if (!response.ok) {
+        //         throw new Error(await response.text());
+        //     }
+
+        //     const { avatar } = await response.json();
+        //     onUpload(avatar);
+        // } catch (err) {
+        //     console.error('Upload failed:', err);
+        //     setError(err.message || 'Failed to upload avatar');
+        // } finally {
+        //     setIsUploading(false);
+        // }
     };
 
     return (
@@ -70,10 +75,10 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
 
             <button
                 onClick={() => fileInputRef.current.click()}
-                disabled={isUploading}
+                disabled={isLoading}
                 className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400"
             >
-                {isUploading ? 'Uploading...' : 'Change Avatar'}
+                {isLoading ? 'Uploading...' : 'Change Avatar'}
             </button>
 
             {error && <p className="mt-2 text-red-500 text-sm">{error}</p>}

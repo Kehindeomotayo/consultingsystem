@@ -5,11 +5,14 @@ import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useLogout } from '@/hooks/useAuth';
 
 export default function Navbar({ setSidebarOpen }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const router = useRouter();
+
+   const { mutate: logoutUser } = useLogout();
 
   const notifications = [
     { id: 1, message: 'Your appointment with Dr. Kofi is confirmed.' },
@@ -18,7 +21,7 @@ export default function Navbar({ setSidebarOpen }) {
   ];
 
   const handleLogout = () => {
-    // optionally call logout API here
+    logoutUser()
     router.push('/');
   };
 

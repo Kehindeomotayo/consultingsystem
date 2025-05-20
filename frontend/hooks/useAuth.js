@@ -1,25 +1,7 @@
 // hooks/useAuth.js
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
-
-// Helper function for API calls
-const authFetch = async (url, options = {}) => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${url}`, {
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-        credentials: 'include', // For http-only cookies
-    })
-
-    if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.message || 'Authentication failed')
-    }
-
-    return response.json()
-}
+import { authFetch } from '@/lib/api'
 
 // Auth hooks
 export const useLogin = () => {
@@ -38,8 +20,8 @@ export const useLogin = () => {
             }),
         onSuccess: (data) => {
             const { user, token } = data
-            login(user, token)
             queryClient.invalidateQueries(['user'])
+            login(user, token)
         },
     })
 }
@@ -72,13 +54,14 @@ export const useVerifyEmail = () => {
 
 export const useLogout = () => {
     const queryClient = useQueryClient()
-    const { logout } = useAuthStore()
+    const logout = useAuthStore.getState().logout;
 
     return useMutation({
-        mutationFn: () => authFetch('/api/auth/logout'),
+        mutationFn: () => authFetch('/api/auth/logout', { method: 'POST' }),
         onSuccess: () => {
             logout()
             queryClient.clear() // Clear all cached queries
+            router.push('/login')
         },
     })
 }
