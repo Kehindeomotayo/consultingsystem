@@ -1,11 +1,12 @@
-// app/verify-email/page.js
 'use client'
+
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useVerifyEmail } from '@/hooks/useAuth'
+import { useResendVerification } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/authStore'
-import Image from "next/image";
-
+import Image from 'next/image'
+import Link from 'next/link'
 
 export default function VerifyEmailPage() {
     const [code, setCode] = useState('')
@@ -15,18 +16,23 @@ export default function VerifyEmailPage() {
     const router = useRouter()
     const searchParams = useSearchParams()
 
-    // Get email from URL params or from auth store if available
+    // Get email from URL or auth store
     const email = searchParams.get('email') || useAuthStore.getState().user?.email
 
     const { mutate: verifyEmail, isLoading } = useVerifyEmail()
-    const login = useAuthStore.getState().login;
+    const { mutate: resendVerification, isLoading: isResending } = useResendVerification();
+
+    const login = useAuthStore.getState().login
 
     const handleSubmit = (e) => {
         e.preventDefault()
         setError('')
+        setSuccess('')
+        // setIsVerifying(true)
 
         if (!email) {
             setError('Email address is required')
+            // setIsVerifying(false)
             return
         }
 
@@ -35,10 +41,13 @@ export default function VerifyEmailPage() {
                 console.log('Verification successful:', data)
                 login(data.user, data.token)
                 setSuccess('Email verified successfully! Redirecting...')
-                router.push(`/dashboard/${data.user.role}/profile`);
+                setTimeout(() => {
+                    router.push(`/dashboard/${data.user.role}/profile`)
+                }, 1500)
             },
             onError: (err) => {
-                setError(err.message)
+                setError(err.message || 'Verification failed')
+                // setIsVerifying(false)
             }
         })
     }
@@ -61,10 +70,14 @@ export default function VerifyEmailPage() {
                     <p className="text-sm text-blue-800">Please check your inbox and enter the code below.</p>
                     <div className="text-4xl font-bold text-blue-900">Let&apos;s go!</div>
                     <div className="flex justify-center">
-                        <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} className="w-16 h-16" />
+                        <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} />
                     </div>
 
-                    <p className="text-sm text-blue-900">Please enter the code we emailed you:<br />{email}</p>
+                    <p className="text-sm text-blue-900">
+                        Please enter the code we emailed you:
+                        <br />
+                        <span className="font-semibold">{email}</span>
+                    </p>
 
                     <input
                         type="text"
@@ -77,11 +90,10 @@ export default function VerifyEmailPage() {
 
                     <button
                         type="submit"
-                        // onClick={handleVerifyCode}
                         className="w-full py-3 bg-blue-800 text-white font-bold rounded-lg flex items-center justify-center"
-                        disabled={isVerifying}
+                        disabled={isVerifying || isLoading}
                     >
-                        {isVerifying ? (
+                        {isVerifying || isLoading ? (
                             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
@@ -91,10 +103,32 @@ export default function VerifyEmailPage() {
                         )}
                     </button>
 
-
                     <div className="text-sm text-blue-700">
-                        <a href="#" className="underline mr-4">Resend code</a>
-                        <a href="/logout" className="underline">Logout</a>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!email) {
+                                    setError('Email address is required to resend code');
+                                    return;
+                                }
+
+                                resendVerification({email}, {
+                                    onSuccess: (res) => {
+                                        setSuccess('Verification code resent successfully');
+                                        setError('');
+                                    },
+                                    onError: (err) => {
+                                        setError(err.message || 'Failed to resend verification code');
+                                    }
+                                });
+                            }}
+                            disabled={isResending}
+                            className="underline mr-4 text-blue-700"
+                        >
+                            {isResending ? 'Resending...' : 'Resend code'}
+                        </button>
+
+                        <Link href="/logout" className="underline">Logout</Link>
                     </div>
                 </div>
             </form>

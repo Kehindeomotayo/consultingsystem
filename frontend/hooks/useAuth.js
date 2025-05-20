@@ -52,6 +52,22 @@ export const useVerifyEmail = () => {
     })
 }
 
+export const useResendVerification = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ email }) => {
+            return authFetch('/api/auth/resend-verification', {
+                method: 'POST',
+                body: JSON.stringify({ email }),
+            })
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['user'])
+        }
+    })
+};
+
 export const useLogout = () => {
     const queryClient = useQueryClient()
     const logout = useAuthStore.getState().logout;
