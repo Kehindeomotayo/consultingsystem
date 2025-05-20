@@ -40,6 +40,9 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
         allowNull: true,
         defaultValue: null
     },
+    bio: {
+        type: DataTypes.TEXT
+    },
     dateOfBirth: { type: DataTypes.DATE, field: 'date_of_birth' },
     gender: DataTypes.STRING,
     address: DataTypes.STRING,
