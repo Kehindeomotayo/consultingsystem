@@ -4,6 +4,13 @@ import { X } from 'lucide-react';
 import Image from 'next/image';
 
 export default function UserModal({ user, onClose }) {
+
+  const getAvatarUrl = (avatarPath) => {
+    if (!avatarPath) return '/images/patient1.jpg';
+    if (avatarPath.startsWith('http')) return avatarPath;
+    return `${process.env.NEXT_PUBLIC_BACKEND_URL}${avatarPath}`;
+  };
+
   return (
     <div
       className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50"
@@ -19,21 +26,20 @@ export default function UserModal({ user, onClose }) {
 
         <div className="text-center">
           <Image
-            src={user.image || '/images/user-placeholder.jpg'}
-            alt={user.name}
+            src={getAvatarUrl(user.avatar)}
+            alt={user.firstName}
             width={100}
             height={100}
             className="rounded-full mx-auto shadow mb-4"
           />
-          <h2 className="text-xl font-semibold">{user.name}</h2>
+          <h2 className="text-xl font-semibold">{user.firstName} {user.lastName}</h2>
           <p className="text-sm text-gray-600">{user.email}</p>
           <p className="text-sm text-gray-500">{user.phone}</p>
           <span className="inline-block mt-2 px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700">
             {user.role}
           </span>
-          <span className={`ml-2 px-3 py-1 text-xs rounded-full ${
-            user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-          }`}>
+          <span className={`ml-2 px-3 py-1 text-xs rounded-full ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+            }`}>
             {user.status}
           </span>
         </div>
@@ -46,7 +52,7 @@ export default function UserModal({ user, onClose }) {
               className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm"
             >
               Deactivate
-            </button>            
+            </button>
             <button
               onClick={() => alert(`Verifying ${user.name}`)}
               className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm"

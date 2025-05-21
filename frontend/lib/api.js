@@ -7,12 +7,20 @@ export const authFetch = async (url, options = {}) => {
             ...options.headers,
         },
         credentials: 'include', // For http-only cookies
-    })
+    });
+
+    if (response.status === 401) {
+        // Handle unauthorized (redirect to login)
+        window.location.href = '/login';
+        throw new Error('Please login again');
+    }
 
     if (!response.ok) {
         const error = await response.json()
         throw new Error(error.message || 'Authentication failed')
     }
 
-    return response.json()
+    const data = await response.json();
+
+    return data;
 }
