@@ -274,14 +274,15 @@ export default function PatientProfileEdit() {
                         disabled={!isEditing || loading}
                         required
                     />
-                    <Input
-                        label="Blood Type"
+                    <Select
+                        label="Bllod Type"
                         name="bloodType"
                         value={formData.bloodType}
                         onChange={handleChange}
                         disabled={!isEditing || loading}
+                        options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']}
                         required
-                    />
+                    />                    
                     <Input
                         label="Height (cm)"
                         name="height"

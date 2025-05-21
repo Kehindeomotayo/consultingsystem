@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { FileText, CalendarCheck, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
+import { FileText, Book, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 
@@ -58,6 +58,22 @@ export default function DoctorProfile() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Sidebar */}
         <div className="space-y-6">
+          {/* Bio */}
+          <div className="bg-white rounded-xl shadow-md p-5">
+            <div className="flex items-center mb-3">
+              <Book className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-lg font-semibold text-gray-800">Bio</h4>
+            </div>
+            {user.bio ? (
+              <div className="text-gray-700 whitespace-pre-line">
+                {user.bio}
+              </div>
+            ) : (
+              <p className="text-gray-500">No bio information provided</p>
+            )}
+          </div>
+
+
           {/* Specialization */}
           <div className="bg-white rounded-xl shadow-md p-5">
             <div className="flex items-center mb-3">

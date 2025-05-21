@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useSignup } from "@/hooks/useAuth";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 
 export default function RegisterPage() {
     const formRef = useRef(null);
@@ -12,6 +13,7 @@ export default function RegisterPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
     const [formData, setFormData] = useState({
         firstName: "",
@@ -24,7 +26,6 @@ export default function RegisterPage() {
     });
 
     const { mutate: signup, isLoading } = useSignup();
-
 
     useEffect(() => {
         gsap.fromTo(
@@ -136,8 +137,31 @@ export default function RegisterPage() {
                             </div>
                             <input name="email" type="email" value={formData.email} onChange={handleChange}
                                 placeholder="Email Address" className="w-full px-4 py-2 rounded-lg border" required />
-                            <input name="password" type="password" value={formData.password} onChange={handleChange}
-                                placeholder="Password" className="w-full px-4 py-2 rounded-lg border" required />
+
+                           
+                            <div className="relative">
+                                <input
+                                    name="password"
+                                    type={showPassword ? "text" : "password"}
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="Password"
+                                    className="w-full px-4 py-2 rounded-lg border pr-12"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 hover:text-blue-700"
+                                    tabIndex={-1}
+                                >
+                                    {showPassword ? (
+                                        <EyeSlashIcon className="h-5 w-5" />
+                                    ) : (
+                                        <EyeIcon className="h-5 w-5" />
+                                    )}
+                                </button>
+                            </div>
 
                             {role === "doctor" && (
                                 <input name="licenceNumber" value={formData.licenceNumber} onChange={handleChange}
@@ -169,12 +193,8 @@ export default function RegisterPage() {
                             <div className="text-center mb-6">
                                 <h2 className="text-3xl font-bold text-blue-900 mb-2">Almost there!</h2>
                                 <p className="text-blue-800">Please review and accept the terms below:</p>
-                                {{ error } && (
-                                    <div className="text-red-500 text-sm">{error}</div>
-                                )}
-                                {{ success } && (
-                                    <div className="text-green-500 text-sm">{success}</div>
-                                )}
+                                {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
+                                {success && <div className="text-green-500 text-sm mt-2">{success}</div>}
                             </div>
                             {role === "doctor" && (
                                 <div>
@@ -207,20 +227,8 @@ export default function RegisterPage() {
                                     {isSubmitting ? (
                                         <>
                                             <svg className="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-                                                <circle
-                                                    className="opacity-25"
-                                                    cx="12"
-                                                    cy="12"
-                                                    r="10"
-                                                    stroke="currentColor"
-                                                    strokeWidth="4"
-                                                    fill="none"
-                                                />
-                                                <path
-                                                    className="opacity-75"
-                                                    fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                                                />
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                                             </svg>
                                             Creating Profile ...
                                         </>

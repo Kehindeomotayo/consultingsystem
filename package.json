@@ -17,6 +17,7 @@
         "concurrently": "^9.1.2"
     },
     "dependencies": {
-        "@heroicons/react": "^2.2.0"
+        "@heroicons/react": "^2.2.0",
+        "@heroui/react": "^2.7.8"
     }
 }

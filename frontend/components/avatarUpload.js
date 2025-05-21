@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react';
 import { useUpdateAvatar } from '@/hooks/useUpdateProfile';
 import Image from 'next/image';
+import { Camera } from 'lucide-react';
 
 export default function AvatarUpload({ currentAvatar, onUpload }) {
     // const [isUploading, setIsUploading] = useState(false);
@@ -48,7 +49,7 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
 
     return (
         <div className="flex flex-col items-center">
-            <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-gray-200">
+            <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-gray-200 group">
                 {currentAvatar ? (
                     <Image
                         src={currentAvatar}
@@ -63,8 +64,16 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
                         <span className="text-gray-500 text-2xl">No Avatar</span>
                     </div>
                 )}
+    
+                {/* Camera Icon Overlay */}
+                <div
+                    onClick={() => fileInputRef.current.click()}
+                    className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                >
+                    <Camera className="text-white w-6 h-6" />
+                </div>
             </div>
-
+    
             <input
                 type="file"
                 ref={fileInputRef}
@@ -72,16 +81,14 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
                 accept="image/jpeg, image/png, image/gif"
                 className="hidden"
             />
-
-            <button
-                onClick={() => fileInputRef.current.click()}
-                disabled={isLoading}
-                className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400"
-            >
-                {isLoading ? 'Uploading...' : 'Change Avatar'}
-            </button>
-
-            {error && <p className="mt-2 text-red-500 text-sm">{error}</p>}
+    
+            {isLoading && (
+                <p className="mt-2 text-sm text-blue-500">Uploading...</p>
+            )}
+    
+            {error && (
+                <p className="mt-2 text-red-500 text-sm">{error}</p>
+            )}
         </div>
     );
 }

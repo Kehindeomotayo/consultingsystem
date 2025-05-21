@@ -6,11 +6,16 @@ import { Camera } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
+import AvatarUpload from '@/components/avatarUpload';
+import { useUpdateProfile } from '@/hooks/useUpdateProfile';
 
 export default function DoctorProfileEdit() {
   const userData = useAuthStore((state) => state.user);
 
   const user = userData?.profile || null;
+
+  const { mutate: updateProfile, isLoading, isError, error } = useUpdateProfile()
+
 
   const [formData, setFormData] = useState({
     userId: '',
@@ -28,6 +33,7 @@ export default function DoctorProfileEdit() {
     education: '',
     hospitalAffiliation: '',
     address: '',
+    bio: '',
   });
 
   const [formErrors, setFormErrors] = useState({});
@@ -37,27 +43,40 @@ export default function DoctorProfileEdit() {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const getAvatarUrl = (avatarPath) => {
+    if (!avatarPath) return '/images/patient1.jpg';
+    if (avatarPath.startsWith('http')) return avatarPath;
+    return `${process.env.NEXT_PUBLIC_BACKEND_URL}${avatarPath}`;
+  };
+
+
   useEffect(() => {
-    if (user) {
-      setFormData({
-        userId: user.userId || '',
-        uuid: user.id || '',
-        role: user.role || '',
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        phone: user.phone || '',
-        email: user.email || '',
-        gender: user.gender || '',
-        dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
-        licenceNumber: user.licenceNumber || '',
-        specialization: user.specialization || '',
-        yearsOfExperience: user.yearsOfExperience || '',
-        education: user.education || '',
-        hospitalAffiliation: user.hospitalAffiliation || '',
-        address: user.address || '',
-      });
-      if (user.avatar) setProfileImage(user.avatar);
-    }
+    const fetchProfile = async () => {
+      try {
+        setFormData({
+          userId: user.userId || '',
+          uuid: user.id || '',
+          role: user.role || '',
+          firstName: user.firstName || '',
+          lastName: user.lastName || '',
+          phone: user.phone || '',
+          email: user.email || '',
+          gender: user.gender || '',
+          dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
+          licenceNumber: user.licenceNumber || '',
+          specialization: user.specialization || '',
+          yearsOfExperience: user.yearsOfExperience || '',
+          education: user.education || '',
+          hospitalAffiliation: user.hospitalAffiliation || '',
+          address: user.address || '',
+          bio: user.bio || '',
+        });
+      } catch (err) {
+        console.error('Failed to fetch profile:', err);
+      }
+    };
+
+    if (user) fetchProfile();
   }, [user]);
 
   const validateForm = () => {
@@ -96,14 +115,18 @@ export default function DoctorProfileEdit() {
     }
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const imageURL = URL.createObjectURL(file);
-      setProfileImage(imageURL);
-      // TODO: Upload to server & update user profile picture URL
-    }
+  const handleAvatarUpload = (newAvatar) => {
+    setFormData(prev => ({ ...prev, avatar: newAvatar }));
   };
+
+  // const handleImageChange = (e) => {
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     const imageURL = URL.createObjectURL(file);
+  //     setProfileImage(imageURL);
+  //     // TODO: Upload to server & update user profile picture URL
+  //   }
+  // };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -116,30 +139,38 @@ export default function DoctorProfileEdit() {
     setSuccessMsg('');
     setErrorMsg('');
 
-    try {
-      const res = await fetch('/api/update', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        setSuccessMsg('Doctor profile updated successfully.');
+    updateProfile(formData, {
+      onSuccess: () => {
+        setLoading(false);
         setIsEditing(false);
-      } else {
-        const data = await res.json();
-        throw new Error(data.message || 'Update failed.');
+        setSuccessMsg('Profile updated successfully.');
       }
-    } catch (err) {
-      console.error(err);
-      setErrorMsg(err.message || 'Something went wrong.');
-    } finally {
-      setLoading(false);
-      setTimeout(() => {
-        setSuccessMsg('');
-        setErrorMsg('');
-      }, 4000);
-    }
+    })
+
+    // try {
+    //   const res = await fetch('/api/update', {
+    //     method: 'PUT',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify(formData),
+    //   });
+
+    //   if (res.ok) {
+    //     setSuccessMsg('Doctor profile updated successfully.');
+    //     setIsEditing(false);
+    //   } else {
+    //     const data = await res.json();
+    //     throw new Error(data.message || 'Update failed.');
+    //   }
+    // } catch (err) {
+    //   console.error(err);
+    //   setErrorMsg(err.message || 'Something went wrong.');
+    // } finally {
+    //   setLoading(false);
+    //   setTimeout(() => {
+    //     setSuccessMsg('');
+    //     setErrorMsg('');
+    //   }, 4000);
+    // }
   };
 
   return (
@@ -156,25 +187,10 @@ export default function DoctorProfileEdit() {
 
       {/* Avatar */}
       <div className="flex justify-center mb-6">
-        <div className="relative w-32 h-32">
-          <Image
-            src={profileImage}
-            alt="Doctor Avatar"
-            fill
-            className="rounded-full object-cover border-4 border-white shadow"
-          />
-          {isEditing && (
-            <label className="absolute bottom-0 right-0 bg-white p-1 rounded-full shadow cursor-pointer">
-              <Camera className="w-5 h-5 text-gray-700" />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="hidden"
-              />
-            </label>
-          )}
-        </div>
+        <AvatarUpload
+          currentAvatar={getAvatarUrl(formData.avatar)}
+          onUpload={handleAvatarUpload}
+        />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
@@ -261,6 +277,20 @@ export default function DoctorProfileEdit() {
             required
             error={formErrors.address}
           />
+
+          {/* Years of Experience */}
+          <Input
+            type="number"
+            name="yearsOfExperience"
+            label="Years of Experience"
+            placeholder="e.g. 5"
+            value={formData.yearsOfExperience}
+            onChange={handleChange}
+            disabled={!isEditing}
+            className="w-full p-2 border rounded-md"
+            min="0"
+            max="50"
+          />
         </div>
 
         {/* Specialization */}
@@ -275,21 +305,20 @@ export default function DoctorProfileEdit() {
             className="w-full p-2 border rounded-md h-24"
           />
         </div>
-
-        {/* Years of Experience */}
+        {/* Bio */}
         <div>
-          <h4 className="text-lg font-semibold mb-1">Years of Experience</h4>
-          <input
-            type="number"
-            name="yearsOfExperience"
-            value={formData.yearsOfExperience}
+          <h4 className="text-lg font-semibold mb-1">Bio</h4>
+          <textarea
+            name="bio"
+            value={formData.bio}
             onChange={handleChange}
             disabled={!isEditing}
-            className="w-full p-2 border rounded-md"
-            min="0"
-            max="50"
+            placeholder="e.g. Short Bio to introduce yourself to be displayed on your profile"
+            className="w-full p-2 border rounded-md h-24"
           />
         </div>
+
+        
 
         {/* Education */}
         <div>

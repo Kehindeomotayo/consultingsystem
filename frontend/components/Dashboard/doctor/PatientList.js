@@ -78,17 +78,17 @@ export default function PatientList() {
       <h1 className="text-2xl font-semibold">Patient List</h1>
 
       {/* Patient Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {patients.map((patient) => (
           <div
             key={patient.id}
             className="bg-white shadow-md rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300"
           >
-            <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4">
-              <Image src={patient.image} alt={patient.name} fill className="object-cover" />
+            <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4 bg-indigo-200">
+              {/* <Image src={doctor.image} alt={doctor.name} fill className="object-cover" /> */}
             </div>
             <div className="flex items-center -mt-12 justify-center">
-              <Image src={patient.image} alt={patient.name} width={80} height={80} className="rounded-full border-4 border-white shadow-md" />
+              <Image src={patient.image} alt={patient.name} width={80} height={80} className="rounded-full border-4 border-white shadow-md z-50" />
             </div>
             <h3 className="text-lg font-bold text-center mt-2">{patient.name}</h3>
             <p className="text-center text-sm text-gray-500">{patient.condition}</p>

@@ -284,7 +284,17 @@ exports.resendVerificationCode = async (req, res, next) => {
             
         `
 
-        await sendEmail(email, 'Verify Your Email Address', emailHtml);
+        // await sendEmail(email, 'Verify Your Email Address', emailHtml);
+
+        await sendEmail({
+            email: email,
+            subject: 'Email Verification Code',
+            template: 'confirmEmail',
+            variables: {
+                firstName: user.firstName,
+                verificationCode: verificationCode
+            }
+        });
 
         res.status(200).json({
             status: 'success',
