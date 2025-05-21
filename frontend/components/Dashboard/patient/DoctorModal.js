@@ -6,6 +6,8 @@ import Image from 'next/image';
 export default function DoctorProfileModal({ doctor, onClose }) {
   if (!doctor) return null;
 
+  const fullName = `Dr. ${doctor.firstName} ${doctor.lastName}`;
+
   return (
     <div
       className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4"
@@ -41,7 +43,7 @@ export default function DoctorProfileModal({ doctor, onClose }) {
                 className="object-cover w-full h-full"
               />
               <div className="absolute bottom-4 left-6 text-white drop-shadow">
-                <h3 className="text-xl font-bold">{doctor.name}</h3>
+                <h3 className="text-xl font-bold">{fullName}</h3>
                 <p className="text-sm">{doctor.specialization}</p>
               </div>
             </div>
@@ -56,8 +58,8 @@ export default function DoctorProfileModal({ doctor, onClose }) {
                 <p className="text-sm text-gray-700">{doctor.specialization}</p>
               </div>
               <div className="bg-white rounded-xl shadow p-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-2">Description</h4>
-                <p className="text-sm text-gray-700">{doctor.description}</p>
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">About</h4>
+                <p className="text-sm text-gray-700">{doctor.bio}</p>
               </div>
             </div>
 
@@ -67,7 +69,7 @@ export default function DoctorProfileModal({ doctor, onClose }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
                   <Image
-                    src={doctor.image}
+                    src={doctor.avatar || '/images/default-avatar.png'}
                     alt="Avatar"
                     width={112}
                     height={112}
@@ -76,7 +78,7 @@ export default function DoctorProfileModal({ doctor, onClose }) {
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Full Name</p>
-                  <p>{doctor.name}</p>
+                  <p>{fullName}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Specialization</p>
@@ -84,15 +86,15 @@ export default function DoctorProfileModal({ doctor, onClose }) {
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Phone</p>
-                  <p>{doctor.phone || '+254-712345678'}</p>
+                  <p>{doctor.phone}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Email</p>
-                  <p>{doctor.email || 'dr.example@example.com'}</p>
+                  <p>{doctor.email}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">License Number</p>
-                  <p>{doctor.license || 'KEN-MED-84728'}</p>
+                  <p>{doctor.licenceNumber}</p>
                 </div>
               </div>
             </div>
