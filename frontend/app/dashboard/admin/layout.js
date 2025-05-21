@@ -1,6 +1,6 @@
 // app/admin/layout.js
 'use client'
-import { RequireAuth } from '@/components/RequireAuth'
+import RequireAuth from "@/components/RequireAuth"
 
 export default function AdminLayout({ children }) {
     return (
