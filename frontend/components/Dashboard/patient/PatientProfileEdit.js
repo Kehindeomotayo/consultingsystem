@@ -16,8 +16,6 @@ export default function PatientProfileEdit() {
 
     const { mutate: updateProfile, isLoading, isError, error } = useUpdateProfile()
 
-    const [profile, setProfile] = useState(null);
-
     const [formData, setFormData] = useState({
         userId: '',
         uuid: '',
@@ -39,7 +37,6 @@ export default function PatientProfileEdit() {
     });
 
     const [isEditing, setIsEditing] = useState(false);
-    const [profileImage, setProfileImage] = useState('/images/patient2.jpg');
 
     // Loader and message states
     const [loading, setLoading] = useState(false);
@@ -104,29 +101,6 @@ export default function PatientProfileEdit() {
                 setSuccessMsg('Profile updated successfully.');
             }
         })
-        // try {
-        //   const res = await fetch('/api/update', {
-        //     method: 'PUT',
-        //     headers: { 'Content-Type': 'application/json' },
-        //     body: JSON.stringify(formData),
-        //   });
-
-        //   if (res.ok) {
-        //     
-        //   } else {
-        //     const data = await res.json();
-        //     throw new Error(data.message || 'Update failed.');
-        //   }
-        // } catch (err) {
-        //   console.error('Update failed:', err);
-        //   setErrorMsg(err.message || 'Something went wrong.');
-        // } finally {
-        //   setLoading(false);
-        //   setTimeout(() => {
-        //     setSuccessMsg('');
-        //     setErrorMsg('');
-        //   }, 4000);
-        // }
     };
 
     return (
@@ -183,26 +157,8 @@ export default function PatientProfileEdit() {
 
             {/* Avatar */}
             <div className="flex justify-center mb-6">
-                {/* <div className="relative w-32 h-32">
-          <Image
-            src={profileImage}
-            alt="Profile Avatar"
-            fill
-            className="rounded-full object-cover border-4 border-white shadow-lg"
-          />
-          {isEditing && (
-            <label className="absolute bottom-0 right-0 bg-white p-1 rounded-full shadow cursor-pointer">
-              <Camera className="w-5 h-5 text-gray-700" />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="hidden"
-                disabled={loading}
-              />
-            </label>
-          )}
-        </div> */}
+
+
                 <AvatarUpload
                     currentAvatar={getAvatarUrl(formData.avatar)}
                     onUpload={handleAvatarUpload}
@@ -282,7 +238,7 @@ export default function PatientProfileEdit() {
                         disabled={!isEditing || loading}
                         options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']}
                         required
-                    />                    
+                    />
                     <Input
                         label="Height (cm)"
                         name="height"

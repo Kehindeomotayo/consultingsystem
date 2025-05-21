@@ -5,8 +5,6 @@ import Image from 'next/image';
 import { Camera } from 'lucide-react';
 
 export default function AvatarUpload({ currentAvatar, onUpload }) {
-    // const [isUploading, setIsUploading] = useState(false);
-    // const [error, setError] = useState(null);
     const fileInputRef = useRef();
 
     const { mutate: updateAvatar, isLoading, isError, error } = useUpdateAvatar()
@@ -16,35 +14,11 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
         const file = e.target.files[0];
         if (!file) return;
 
-        // setIsUploading(true);
-        // setError(null);
         updateAvatar(file, {
             onSuccess: (avatar) => {
                 onUpload(avatar.avatar);
             }
         });
-        // try {
-        //     const formData = new FormData();
-        //     formData.append('avatar', file);
-
-        //     const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/avatar`, {
-        //         method: 'PATCH',
-        //         credentials: 'include',
-        //         body: formData
-        //     });
-
-        //     if (!response.ok) {
-        //         throw new Error(await response.text());
-        //     }
-
-        //     const { avatar } = await response.json();
-        //     onUpload(avatar);
-        // } catch (err) {
-        //     console.error('Upload failed:', err);
-        //     setError(err.message || 'Failed to upload avatar');
-        // } finally {
-        //     setIsUploading(false);
-        // }
     };
 
     return (
@@ -64,7 +38,7 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
                         <span className="text-gray-500 text-2xl">No Avatar</span>
                     </div>
                 )}
-    
+
                 {/* Camera Icon Overlay */}
                 <div
                     onClick={() => fileInputRef.current.click()}
@@ -73,7 +47,7 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
                     <Camera className="text-white w-6 h-6" />
                 </div>
             </div>
-    
+
             <input
                 type="file"
                 ref={fileInputRef}
@@ -81,11 +55,11 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
                 accept="image/jpeg, image/png, image/gif"
                 className="hidden"
             />
-    
+
             {isLoading && (
                 <p className="mt-2 text-sm text-blue-500">Uploading...</p>
             )}
-    
+
             {error && (
                 <p className="mt-2 text-red-500 text-sm">{error}</p>
             )}
