@@ -52,6 +52,10 @@ const User = sequelize.define('User', {
         defaultValue: [],
         field: 'admin_privileges'
     },
+    status: {
+        type: DataTypes.ENUM('active', 'inactive', 'pending'),
+        defaultValue: 'active'
+    },
     token: {
         type: DataTypes.STRING,
         allowNull: true
