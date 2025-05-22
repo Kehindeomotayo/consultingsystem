@@ -18,6 +18,7 @@ export default function DoctorList() {
                 if (!res.ok) throw new Error('Failed to fetch doctors');
                 const data = await res.json();
                 setDoctors(data);
+                console.log('Fetched doctors:', data);
             } catch (error) {
                 console.error('Error fetching doctors:', error.message);
             } finally {
@@ -47,12 +48,18 @@ export default function DoctorList() {
                         </div>
                         <div className="flex items-center -mt-12 justify-center">
                             <Image
-                                src={doctor.avatar || '/images/default-avatar.png'}
-                                alt={`${doctor.firstName} ${doctor.lastName}`}
+                                src={
+                                    doctor?.avatar
+                                        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${doctor.avatar}`
+                                        : '/images/patient2.jpg'
+                                }
+                                alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
                                 width={80}
                                 height={80}
                                 className="rounded-full border-4 border-white shadow-md z-50 object-cover"
                             />
+
+
                         </div>
                         <h3 className="text-lg font-bold text-center mt-2">
                             Dr. {doctor.firstName} {doctor.lastName}
