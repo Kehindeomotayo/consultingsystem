@@ -4,12 +4,16 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import DoctorProfileModal from './DoctorModal';
 import AppointmentModal from './AppointmentModal';
+import MessagesModal from '../chat/MessagesModal';
+
 
 export default function DoctorList() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedDoctor, setSelectedDoctor] = useState(null);
     const [bookingDoctor, setBookingDoctor] = useState(null);
+    const [showMessages, setShowMessages] = useState(false);
+
 
     useEffect(() => {
         const fetchDoctors = async () => {
@@ -18,6 +22,7 @@ export default function DoctorList() {
                 if (!res.ok) throw new Error('Failed to fetch doctors');
                 const data = await res.json();
                 setDoctors(data);
+                console.log('Fetched doctors:', data);
             } catch (error) {
                 console.error('Error fetching doctors:', error.message);
             } finally {
@@ -47,12 +52,18 @@ export default function DoctorList() {
                         </div>
                         <div className="flex items-center -mt-12 justify-center">
                             <Image
-                                src={doctor.avatar || '/images/default-avatar.png'}
-                                alt={`${doctor.firstName} ${doctor.lastName}`}
+                                src={
+                                    doctor?.avatar
+                                        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${doctor.avatar}`
+                                        : '/images/patient2.jpg'
+                                }
+                                alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
                                 width={80}
                                 height={80}
                                 className="rounded-full border-4 border-white shadow-md z-50 object-cover"
                             />
+
+
                         </div>
                         <h3 className="text-lg font-bold text-center mt-2">
                             Dr. {doctor.firstName} {doctor.lastName}
@@ -74,12 +85,12 @@ export default function DoctorList() {
                                 Book Appointment
                             </button>
                             <button
-                                onClick={() => alert('Message feature coming soon!')}
-                                // Replace with actual messaging functionality
+                                onClick={() => setShowMessages(true)}
                                 className="flex-1 bg-green-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-700 transition"
                             >
                                 Message
                             </button>
+
                         </div>
                     </div>
                 ))}
@@ -94,6 +105,9 @@ export default function DoctorList() {
             {bookingDoctor && (
                 <AppointmentModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />
             )}
+            {/* Messages Modal */}
+            {showMessages && <MessagesModal onClose={() => setShowMessages(false)} />}
+
         </div>
     );
 }
