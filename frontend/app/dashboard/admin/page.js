@@ -3,6 +3,7 @@
 import { LayoutDashboard, User, Users, Calendar } from "lucide-react";
 import { useState } from 'react';
 import { StatsCard } from '@/components/Dashboard/StatsCard';
+import { ConsultationChart } from "@/components/Dashboard/admin/ConsultationChart";
 
 export default function AdminDashboard() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,6 +41,9 @@ export default function AdminDashboard() {
                     icon={<Users />}
                     trend={{ value: "2%", positive: false }}
                 />
+            </div>
+            <div className="grid gap-4 grid-cols-1 lg:grid-cols-4">
+                <ConsultationChart />
             </div>
         </div>
     );
