@@ -1,26 +1,46 @@
 'use client';
 
-import Navbar from '@/components/Dashboard/admin/Navbar';
-import Sidebar from '@/components/Dashboard/admin/Sidebar';
-import SummaryCards from '@/components/Dashboard/admin/SummaryCards';
-import AdminProfile from '@/components/Dashboard/admin/AdminProfile';
-import UsersTable from '@/components/Dashboard/admin/UsersTable';
+import { LayoutDashboard, User, Users, Calendar } from "lucide-react";
 import { useState } from 'react';
+import { StatsCard } from '@/components/Dashboard/StatsCard';
 
 export default function AdminDashboard() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  return (
-    <div className="flex min-h-screen bg-gray-100 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
-        <main className="p-4 space-y-6">
-          <AdminProfile />
-          <SummaryCards />
-          <UsersTable />
-        </main>
-      </div>
-    </div>
-  );
+    return (
+        <div className="space-y-6">
+            <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                <StatsCard
+                    title="Total Patients"
+                    value="1,234"
+                    description="Active patients in system"
+                    icon={<Users />}
+                    trend={{ value: "12%", positive: true }}
+                />
+                <StatsCard
+                    title="Total Doctors"
+                    value="256"
+                    description="Licensed practitioners"
+                    icon={<User />}
+                    trend={{ value: "5%", positive: true }}
+                />
+                <StatsCard
+                    title="Total Consultations"
+                    value="3,456"
+                    description="All time consultations"
+                    icon={<Calendar />}
+                    trend={{ value: "8%", positive: true }}
+                />
+                <StatsCard
+                    title="New Users"
+                    value="187"
+                    description="Signups this month"
+                    icon={<Users />}
+                    trend={{ value: "2%", positive: false }}
+                />
+            </div>
+        </div>
+    );
 }
