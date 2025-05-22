@@ -1,112 +1,120 @@
-'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
-import PharmacyProfileModal from './PharmacyModal';
+import React from 'react';
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Search, Plus } from "lucide-react";
 
-const pharmacies = [
+const pharmaciesList = [
   {
-    id: 1,
-    name: 'GreenLife Pharmacy',
-    location: 'Nairobi, Kenya',
-    image: '/images/patient1.jpg',
-    description: 'A trusted community pharmacy offering prescription and over-the-counter medications.',
+    id: "1",
+    name: "HealthPlus Pharmacy",
+    location: "New York",
+    inventory: 1250,
+    orders: 56,
+    status: "Active"
   },
   {
-    id: 2,
-    name: 'HealthPlus Chemist',
-    location: 'Mombasa, Kenya',
-    image: '/images/patient2.jpg',
-    description: 'Reliable pharmaceutical services and affordable medications for all ages.',
+    id: "2",
+    name: "MediCare Drugs",
+    location: "Los Angeles",
+    inventory: 980,
+    orders: 42,
+    status: "Active"
   },
   {
-    id: 3,
-    name: 'MediCare Pharmacy',
-    location: 'Kisumu, Kenya',
-    image: '/images/patient3.jpg',
-    description: '24/7 pharmacy with licensed pharmacists, wellness products, and delivery services.',
+    id: "3",
+    name: "City Pharmacy",
+    location: "Chicago",
+    inventory: 1430,
+    orders: 61,
+    status: "Active"
   },
   {
-    id: 4,
-    name: 'QuickMeds Pharmacy',
-    location: 'Eldoret, Kenya',
-    image: '/images/patient4.jpg',
-    description: 'Fast, efficient prescription services with online ordering options.',
+    id: "4",
+    name: "QuickMeds",
+    location: "Houston",
+    inventory: 870,
+    orders: 35,
+    status: "Inventory Check"
   },
   {
-    id: 5,
-    name: 'GreenLife Pharmacy',
-    location: 'Nairobi, Kenya',
-    image: '/images/patient1.jpg',
-    description: 'A trusted community pharmacy offering prescription and over-the-counter medications.',
-  },
-  {
-    id: 6,
-    name: 'HealthPlus Chemist',
-    location: 'Mombasa, Kenya',
-    image: '/images/patient2.jpg',
-    description: 'Reliable pharmaceutical services and affordable medications for all ages.',
-  },
-  {
-    id: 7,
-    name: 'MediCare Pharmacy',
-    location: 'Kisumu, Kenya',
-    image: '/images/patient3.jpg',
-    description: '24/7 pharmacy with licensed pharmacists, wellness products, and delivery services.',
-  },
-  {
-    id: 8,
-    name: 'QuickMeds Pharmacy',
-    location: 'Eldoret, Kenya',
-    image: '/images/patient4.jpg',
-    description: 'Fast, efficient prescription services with online ordering options.',
+    id: "5",
+    name: "PharmaFirst",
+    location: "Phoenix",
+    inventory: 1180,
+    orders: 48,
+    status: "Active"
   },
 ];
 
-export default function PharmaciesList() {
-  const [selectedPharmacy, setSelectedPharmacy] = useState(null);
-
+const Pharmacies = () => {
   return (
-    <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-semibold">Pharmacy List</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {pharmacies.map((pharmacy) => (
-          <div
-            key={pharmacy.id}
-            className="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition-shadow duration-300"
-          >
-            <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4">
-              <Image src={pharmacy.image} alt={pharmacy.name} fill className="object-cover" />
-            </div>
-            <h3 className="text-lg font-bold text-center">{pharmacy.name}</h3>
-            <p className="text-center text-sm text-gray-500">{pharmacy.location}</p>
-            <p className="text-sm mt-2 text-gray-600">{pharmacy.description}</p>
-
-            <div className="flex gap-2 mt-4">
-              <button
-                onClick={() => setSelectedPharmacy(pharmacy)}
-                className="flex-1 bg-indigo-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-indigo-600 transition"
-              >
-                View Profile
-              </button>
-              <button
-                onClick={() => alert(`Contact ${pharmacy.name}`)}
-                className="flex-1 bg-green-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-600 transition"
-              >
-                Contact
-              </button>
-            </div>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center space-y-2 sm:space-y-0">
+        <h1 className="text-2xl font-bold tracking-tight">Pharmacies</h1>
+        <div className="flex gap-2">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[#64758a]" />
+            <Input
+              type="search"
+              placeholder="Search pharmacies..."
+              className="w-full sm:w-[250px] pl-8 border-gray-200"
+            />
           </div>
-        ))}
+          <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
+            <Plus className="mr-2 h-4 w-4" /> Add Pharmacy
+          </Button>
+        </div>
       </div>
 
-      {selectedPharmacy && (
-        <PharmacyProfileModal
-          pharmacy={selectedPharmacy}
-          onClose={() => setSelectedPharmacy(null)}
-        />
-      )}
+      <div className="rounded-md border border-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-gray-200">
+              <TableHead>Name</TableHead>
+              <TableHead className="hidden md:table-cell">Location</TableHead>
+              <TableHead className="hidden md:table-cell">Inventory Items</TableHead>
+              <TableHead className="hidden md:table-cell">Orders (Today)</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pharmaciesList.map((pharmacy) => (
+              <TableRow key={pharmacy.id} className="border-gray-200">
+                <TableCell>
+                  <div className="flex items-center">
+                    <span className="font-medium">{pharmacy.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{pharmacy.location}</TableCell>
+                <TableCell className="hidden md:table-cell">{pharmacy.inventory}</TableCell>
+                <TableCell className="hidden md:table-cell">{pharmacy.orders}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant="outline"
+                    className={
+                      pharmacy.status === "Active"
+                        ? "border-green-400 text-green-400"
+                        : "border-orange-400 text-orange-400"
+                    }
+                  >
+                    {pharmacy.status}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button variant="ghost" size="sm">View</Button>
+                  <Button variant="ghost" size="sm">Edit</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
-}
+};
+
+export default Pharmacies;
