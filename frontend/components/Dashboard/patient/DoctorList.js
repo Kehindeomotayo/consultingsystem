@@ -73,6 +73,13 @@ export default function DoctorList() {
                             >
                                 Book Appointment
                             </button>
+                            <button
+                                onClick={() => alert('Message feature coming soon!')}
+                                // Replace with actual messaging functionality
+                                className="flex-1 bg-green-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-700 transition"
+                            >
+                                Message
+                            </button>
                         </div>
                     </div>
                 ))}

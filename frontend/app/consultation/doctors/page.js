@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useSocket } from '@/context/SocketContext';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import { useAuth } from '@/hooks/useAuth';
+// import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function DoctorsList() {
     const [doctors, setDoctors] = useState([]);
