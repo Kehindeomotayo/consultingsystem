@@ -65,27 +65,27 @@ export const Sidebar = () => {
             title: "Dashboard",
         },
         {
-            href: "/dashboard/doctors",
+            href: "/dashboard/admin/doctors",
             icon: <User size={20} />,
             title: "Doctors",
         },
         {
-            href: "/dashboard/patients",
+            href: "/dashboard/admin/patients",
             icon: <Users size={20} />,
             title: "Patients",
         },
         {
-            href: "/dashboard/labs",
+            href: "/dashboard/admin/labs",
             icon: <FlaskConical size={20} />,
             title: "Labs",
         },
         {
-            href: "/dashboard/pharmacies",
+            href: "/dashboard/admin/pharmacies",
             icon: <Pharmacy />,
             title: "Pharmacies",
         },
         {
-            href: "/dashboard/consultations",
+            href: "/dashboard/admin/consultations",
             icon: <Calendar size={20} />,
             title: "Consultations",
         },

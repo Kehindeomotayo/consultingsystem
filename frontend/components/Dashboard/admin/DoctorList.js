@@ -1,131 +1,123 @@
-'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
-import { X, User, MessageCircle, FileText, Heart, Thermometer } from 'lucide-react';
-import DoctorProfileModal from './DoctorModal';
+import React from 'react';
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Search, Plus } from "lucide-react";
 
-const doctors = [
+const doctorsList = [
     {
-        id: 1,
-        name: 'Dr. Mercy K.',
-        specialization: 'Cardiologist',
-        image: '/images/patient1.jpg',
-        description:
-            'Experienced in treating complex cardiovascular issues. Dedicated to improving heart health.',
+        id: "1",
+        name: "Dr. Robert Fox",
+        speciality: "Cardiology",
+        patients: 85,
+        status: "Active",
+        imageUrl: "/placeholder.svg"
     },
     {
-        id: 2,
-        name: 'Dr. Brian M.',
-        specialization: 'Dermatologist',
-        image: '/images/patient2.jpg',
-        description:
-            'Specialist in skin care and treatment with over 10 years of experience in cosmetic dermatology.',
+        id: "2",
+        name: "Dr. Jenny Wilson",
+        speciality: "Neurology",
+        patients: 76,
+        status: "Active",
+        imageUrl: "/placeholder.svg"
     },
     {
-        id: 3,
-        name: 'Dr. Susan A.',
-        specialization: 'Pediatrician',
-        image: '/images/patient3.jpg',
-        description:
-            'Focused on children’s health and development with a gentle, family-centered approach.',
+        id: "3",
+        name: "Dr. Esther Howard",
+        speciality: "Pediatrics",
+        patients: 92,
+        status: "Active",
+        imageUrl: "/placeholder.svg"
     },
     {
-        id: 4,
-        name: 'Dr. Daniel O.',
-        specialization: 'Orthopedic Surgeon',
-        image: '/images/patient4.jpg',
-        description:
-            'Highly skilled in bone and joint surgery with a passion for mobility restoration.',
+        id: "4",
+        name: "Dr. Leslie Alexander",
+        speciality: "Dermatology",
+        patients: 65,
+        status: "On leave",
+        imageUrl: "/placeholder.svg"
     },
     {
-        id: 5,
-        name: 'Dr. Mercy K.',
-        specialization: 'Cardiologist',
-        image: '/images/patient1.jpg',
-        description:
-            'Experienced in treating complex cardiovascular issues. Dedicated to improving heart health.',
-    },
-    {
-        id: 6,
-        name: 'Dr. Brian M.',
-        specialization: 'Dermatologist',
-        image: '/images/patient2.jpg',
-        description:
-            'Specialist in skin care and treatment with over 10 years of experience in cosmetic dermatology.',
-    },
-    {
-        id: 7,
-        name: 'Dr. Susan A.',
-        specialization: 'Pediatrician',
-        image: '/images/patient3.jpg',
-        description:
-            'Focused on children’s health and development with a gentle, family-centered approach.',
-    },
-    {
-        id: 8,
-        name: 'Dr. Daniel O.',
-        specialization: 'Orthopedic Surgeon',
-        image: '/images/patient4.jpg',
-        description:
-            'Highly skilled in bone and joint surgery with a passion for mobility restoration.',
+        id: "5",
+        name: "Dr. Jacob Jones",
+        speciality: "Orthopedics",
+        patients: 71,
+        status: "Active",
+        imageUrl: "/placeholder.svg"
     },
 ];
 
-export default function DoctorList() {
-    const [selectedDoctor, setSelectedDoctor] = useState(null);
-
+const Doctors = () => {
     return (
-        <div className="space-y-4 p-4">
-            <h1 className="text-2xl font-semibold">Doctor List</h1>
-
-            {/* Doctor Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                {doctors.map((doctor) => (
-                    <div
-                        key={doctor.id}
-                        className="bg-white shadow-md rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300"
-                    >
-                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4">
-                            <Image src={doctor.image} alt={doctor.name} fill className="object-cover" />
-                        </div>
-                        <div className="flex items-center -mt-12 justify-center">
-                            <Image
-                                src={doctor.image}
-                                alt={doctor.name}
-                                width={80}
-                                height={80}
-                                className="rounded-full border-4 border-white shadow-md"
-                            />
-                        </div>
-                        <h3 className="text-lg font-bold text-center mt-2">{doctor.name}</h3>
-                        <p className="text-center text-sm text-gray-500">{doctor.specialization}</p>
-                        <p className="text-sm mt-2 text-gray-600">{doctor.description}</p>
-
-                        {/* Buttons */}
-                        <div className="flex gap-2 mt-4">
-                            <button
-                                onClick={() => setSelectedDoctor(doctor)}
-                                className="flex-1 bg-indigo-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-indigo-600 transition"
-                            >
-                                View Profile
-                            </button>
-                            <button
-                                onClick={() => alert(`Message ${doctor.name}`)}
-                                className="flex-1 bg-green-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-600 transition"
-                            >
-                                Message
-                            </button>
-                        </div>
+        <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center space-y-2 sm:space-y-0">
+                <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
+                <div className="flex gap-2">
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[#64758a]" />
+                        <Input
+                            type="search"
+                            placeholder="Search doctors..."
+                            className="w-full sm:w-[250px] pl-8 border-gray-200"
+                        />
                     </div>
-                ))}
+                    <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
+                        <Plus className="mr-2 h-4 w-4" /> Add Doctor
+                    </Button>
+                </div>
             </div>
 
-            {/* Modal */}
-            {selectedDoctor && (
-                <DoctorProfileModal doctor={selectedDoctor} onClose={() => setSelectedDoctor(null)} />
-            )}
-
+            <div className="rounded-md border border-gray-200">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="border-gray-200">
+                            <TableHead>Name</TableHead>
+                            <TableHead>Speciality</TableHead>
+                            <TableHead className="hidden md:table-cell">Patients</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {doctorsList.map((doctor) => (
+                            <TableRow key={doctor.id} className="border-gray-200">
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Avatar>
+                                            <AvatarImage src={doctor.imageUrl} alt={doctor.name} />
+                                            <AvatarFallback>{doctor.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="font-medium">{doctor.name}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>{doctor.speciality}</TableCell>
+                                <TableCell className="hidden md:table-cell">{doctor.patients}</TableCell>
+                                <TableCell>
+                                    <Badge
+                                        variant="outline"
+                                        className={
+                                            doctor.status === "Active"
+                                                ? "border-green-400 text-green-400"
+                                                : "border-orange-400 text-orange-400"
+                                        }
+                                    >
+                                        {doctor.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <Button variant="ghost" size="sm">View</Button>
+                                    <Button variant="ghost" size="sm">Edit</Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
         </div>
     );
-}
+};
+
+export default Doctors;
