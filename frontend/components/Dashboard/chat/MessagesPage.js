@@ -18,6 +18,27 @@ const mockContacts = [
         lastMessage: 'Send a photo',
         time: '1:30 PM',
     },
+    {
+        id: 3,
+        name: 'John Doe',
+        avatar: '/images/patient2.jpg',
+        lastMessage: 'Some information about your appointment',
+        time: '11:30 AM',
+    },
+    {
+        id: 4,
+        name: 'Jane Smith',
+        avatar: '/images/patient2.jpg',
+        lastMessage: 'Your prescription is ready for pickup',
+        time: '10:45 AM',
+    },
+    {
+        id: 5,
+        name: 'Michael Johnson',
+        avatar: '/images/patient2.jpg',
+        lastMessage: 'Reminder: Your appointment is tomorrow at 3 PM',
+        time: '9:00 AM',
+    },
     // Add more mock contacts
 ];
 
