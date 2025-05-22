@@ -80,7 +80,7 @@ export const Sidebar = () => {
             title: "Labs",
         },
         {
-            href: "/dashboard/admin/pharmacies",
+            href: "/dashboard/admin/pharmacy",
             icon: <Pharmacy />,
             title: "Pharmacies",
         },
