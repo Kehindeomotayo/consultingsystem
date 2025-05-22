@@ -4,12 +4,16 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import DoctorProfileModal from './DoctorModal';
 import AppointmentModal from './AppointmentModal';
+import MessagesModal from '../chat/MessagesModal';
+
 
 export default function DoctorList() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedDoctor, setSelectedDoctor] = useState(null);
     const [bookingDoctor, setBookingDoctor] = useState(null);
+    const [showMessages, setShowMessages] = useState(false);
+
 
     useEffect(() => {
         const fetchDoctors = async () => {
@@ -81,12 +85,12 @@ export default function DoctorList() {
                                 Book Appointment
                             </button>
                             <button
-                                onClick={() => alert('Message feature coming soon!')}
-                                // Replace with actual messaging functionality
+                                onClick={() => setShowMessages(true)}
                                 className="flex-1 bg-green-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-700 transition"
                             >
                                 Message
                             </button>
+
                         </div>
                     </div>
                 ))}
@@ -101,6 +105,9 @@ export default function DoctorList() {
             {bookingDoctor && (
                 <AppointmentModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />
             )}
+            {/* Messages Modal */}
+            {showMessages && <MessagesModal onClose={() => setShowMessages(false)} />}
+
         </div>
     );
 }
