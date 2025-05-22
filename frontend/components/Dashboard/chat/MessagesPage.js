@@ -49,7 +49,7 @@ export default function MessagesModal({ onClose }) {
         <div className="bg-white shadow rounded-xl p-4">
             <div className="bg-white rounded-xl w-full max-w-5xl h-[90vh] flex overflow-hidden shadow-lg relative">
                 {!selectedChat ? (
-                    <div className="w-1/3 border-r p-4 overflow-y-auto">
+                    <div className="p-2 overflow-y-auto">
                         <h2 className="text-xl font-semibold mb-4">Messages</h2>
                         {mockContacts.map((contact) => (
                             <div
