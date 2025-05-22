@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Navbar from '@/components/Dashboard/patient/Navbar';
 import Sidebar from '@/components/Dashboard/patient/Sidebar';
-import QuickActions from '@/components/Dashboard/patient/QuickActions';
-import Messages from '@/components/Dashboard/patient/Messages';
+// import QuickActions from '@/components/Dashboard/patient/QuickActions';
+import Messages from '@/components/Dashboard/chat/MessagesPage';
 
 export default function BookAppointmentsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -15,7 +15,7 @@ export default function BookAppointmentsPage() {
       <div className="flex flex-col flex-1 w-full">
         <Navbar setSidebarOpen={setSidebarOpen} />
         <main className="p-4 space-y-6">
-          <QuickActions />
+          {/* <QuickActions /> */}
           <Messages />
         </main>
       </div>
