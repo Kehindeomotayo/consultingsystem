@@ -36,8 +36,8 @@ export default function ChatWindow({ contact, goBack }) {
             <div
               className={`p-3 rounded-lg max-w-xs ${
                 msg.from === 'me'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-gray-200 text-black'
+                  ? 'bg-indigo-500 text-white'
+                  : 'bg-blue-200 text-black'
               }`}
             >
               {msg.text}

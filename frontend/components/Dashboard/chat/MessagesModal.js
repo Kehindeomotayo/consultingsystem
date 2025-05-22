@@ -34,7 +34,7 @@ export default function MessagesModal({ onClose }) {
                         {mockContacts.map((contact) => (
                             <div
                                 key={contact.id}
-                                className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+                                className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-indigo-100 m-1 cursor-pointer"
                                 onClick={() => setSelectedChat(contact)}
                             >
                                 <img src={contact.avatar} alt={contact.name} className="w-12 h-12 rounded-full" />
