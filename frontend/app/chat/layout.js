@@ -1,9 +1,19 @@
-import { Inter } from 'next/font/google';
+import localFont from "next/font/local";
 import ConsultationList from '@/components/consultation/ConsultationList';
 import NotificationBell from '@/components/notificationBell';
 import '../globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const geistSans = localFont({
+    src: [
+        {
+            path: "../../public/fonts/geist/Geist-Regular.ttf",
+            weight: "400",
+            style: "normal",
+        },
+    ],
+    variable: "--font-geist-sans",
+    display: "swap",
+});
 
 export const metadata = {
     title: 'Health App Chat',
@@ -15,7 +25,7 @@ export default function ChatLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={inter.className} suppressHydrationWarning>
+            <body className={geistSans.variable} suppressHydrationWarning>
                 <div className="flex h-screen">
 
                     <div className="hidden md:block md:w-80 lg:w-96 border-r">

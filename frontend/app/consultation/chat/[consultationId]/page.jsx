@@ -3,9 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useSocket } from '@/context/SocketContext';
 import { useParams } from 'next/navigation';
-// import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/authStore';
-import axios from 'axios';
 
 export default function ChatPage() {
     const { consultationId } = useParams();
@@ -15,8 +13,8 @@ export default function ChatPage() {
     const bottomRef = useRef(null);
 
     const userData = useAuthStore((state) => state.user);
+
     const user = userData?.profile || null;
-    // const { user } = useAuth();
 
     const fetchMessages = async () => {
         const url = `/api/consultations/${consultationId}/messages`;

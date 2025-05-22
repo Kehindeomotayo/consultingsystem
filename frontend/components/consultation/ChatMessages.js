@@ -2,10 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useSocket } from '@/context/SocketContext';
-// import { useAuth } from '@/hooks/useAuth';
-import { useParams } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
-
 
 export default function ChatMessages({ consultationId }) {
     const { socket, isConnected } = useSocket();
@@ -15,8 +12,8 @@ export default function ChatMessages({ consultationId }) {
     const messagesEndRef = useRef(null);
 
     const userData = useAuthStore((state) => state.user);
+
     const user = userData?.profile || null;
-    // const { user } = useAuth();
 
     useEffect(() => {
         const fetchMessages = async () => {

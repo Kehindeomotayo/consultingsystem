@@ -20,7 +20,7 @@ export default function Page() {
                 </CardHeader>
                 <CardBody className="py-6 text-center">
                     <p className="text-foreground-600 mb-4">
-                        You don't have permission to access this page. Please contact your administrator if you believe this is an error.
+                        You don&apos;t have permission to access this page. Please contact your administrator if you believe this is an error.
                     </p>
                     <div className="bg-content2 rounded-medium p-4 text-left">
                         <div className="flex items-center gap-2 mb-2">

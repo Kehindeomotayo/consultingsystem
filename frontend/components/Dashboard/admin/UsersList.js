@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import UserModal from './UserModal';
 import { authFetch } from '@/lib/api';
+import Image from 'next/image';
 
 async function fetchUsers() {
   return authFetch('/api/admin/users');
@@ -76,9 +77,9 @@ export default function UsersList() {
                 <td className="px-4 py-3">{index + 1}</td>
                 <td className="px-4 py-3 font-medium">
                   <div className="flex items-center">
-                    {user.image && (
-                      <img
-                        src={user.image}
+                    {user.avatar && (
+                      <Image
+                        src={user.avatar}
                         alt={user.firstName}
                         className="w-8 h-8 rounded-full mr-3 object-cover"
                       />
