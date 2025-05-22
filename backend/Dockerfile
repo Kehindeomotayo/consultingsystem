@@ -2,19 +2,21 @@
 FROM node:18-alpine
 
 # Set working directory
-WORKDIR /app
+WORKDIR /src
 
 # Copy package files
 COPY package.json package-lock.json* ./
 
 # Install dependencies
 RUN npm install
+RUN npm install express-validator
+RUN npm install winston
 
 # Copy all project files
 COPY . .
 
 # Expose API port
-EXPOSE 8080
+EXPOSE 3001
 
 # Start the server
-CMD ["node", "server.js"]
+CMD ["node", "src/server.js"]
