@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSocket } from '@/context/SocketContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -12,7 +12,10 @@ export default function ConsultationList() {
     const [conversations, setConversations] = useState([]);
     const [loading, setLoading] = useState(true);
     const pathname = usePathname();
-    const { user } = useAuth();
+
+    const userData = useAuthStore((state) => state.user);
+
+    const user = userData?.profile || null;
 
     useEffect(() => {
         const fetchConversations = async () => {
