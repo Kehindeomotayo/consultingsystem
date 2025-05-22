@@ -1,6 +1,8 @@
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const Consultation = require('../models/consultation');
+const { Op } = require('sequelize');
 
 exports.registerAdmin = async (req, res) => {
     // Verify current user is admin
@@ -149,5 +151,108 @@ exports.deleteUser = async (req, res) => {
         res.status(200).json({ message: 'User deleted successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete user' });
+    }
+};
+
+exports.getUserStats = async (req, res) => {
+    // Verify current user is admin
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        // Get the first day of current month
+        const firstDayOfMonth = new Date();
+        firstDayOfMonth.setDate(1);
+        firstDayOfMonth.setHours(0, 0, 0, 0);
+
+        // Get the first day of previous month
+        const firstDayOfLastMonth = new Date();
+        firstDayOfLastMonth.setMonth(firstDayOfLastMonth.getMonth() - 1);
+        firstDayOfLastMonth.setDate(1);
+        firstDayOfLastMonth.setHours(0, 0, 0, 0);
+
+        // Execute all queries in parallel
+        const [
+            totalPatients,
+            totalDoctors,
+            totalConsultations,
+            newUsers,
+            lastMonthPatients,
+            lastMonthDoctors,
+            lastMonthConsultations,
+            lastMonthNewUsers
+        ] = await Promise.all([
+            // Current counts
+            User.count({ where: { role: 'patient' } }),
+            User.count({ where: { role: 'doctor' } }),
+            Consultation.count(),
+            User.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfMonth
+                    }
+                }
+            }),
+
+            // Previous month counts
+            User.count({
+                where: {
+                    role: 'patient',
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            User.count({
+                where: {
+                    role: 'doctor',
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            Consultation.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            User.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            })
+        ]);
+
+        // Calculate percentage trends
+        const calculateTrend = (current, previous) => {
+            if (previous === 0) return current > 0 ? 100 : 0;
+            return Math.round(((current - previous) / previous) * 100);
+        };
+
+        return res.status(200).json({
+            totalPatients,
+            totalDoctors,
+            totalConsultations,
+            newUsers,
+            patientsTrend: calculateTrend(totalPatients, lastMonthPatients),
+            doctorsTrend: calculateTrend(totalDoctors, lastMonthDoctors),
+            consultationsTrend: calculateTrend(totalConsultations, lastMonthConsultations),
+            newUsersTrend: calculateTrend(newUsers, lastMonthNewUsers)
+        });
+
+    } catch (error) {
+        console.error('Dashboard stats error:', error);
+        return res.status(500).json(
+            { error: 'Failed to fetch dashboard stats' },
+        );
     }
 };

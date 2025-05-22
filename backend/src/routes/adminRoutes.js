@@ -9,5 +9,6 @@ router.get('/users', protect, restrictTo('admin'), adminController.getAllUsers);
 router.get('/users/:id', protect, requireAdmin(requiredPrivilege = ['manage_users']), adminController.getUserById);
 router.put('/users/:id', protect, requireAdmin(requiredPrivilege = ['manage_users']), adminController.updateUser);
 router.delete('/users/:id', protect, requireAdmin(requiredPrivilege = ['manage_users']), adminController.deleteUser);
+router.get('/stats', protect, restrictTo('admin'), adminController.getUserStats);
 
 module.exports = router;
