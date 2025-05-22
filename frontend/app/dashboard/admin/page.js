@@ -4,6 +4,8 @@ import { LayoutDashboard, User, Users, Calendar } from "lucide-react";
 import { useState } from 'react';
 import { StatsCard } from '@/components/Dashboard/StatsCard';
 import { ConsultationChart } from "@/components/Dashboard/admin/ConsultationChart";
+import { RecentConsultations } from "@/components/Dashboard/admin/RecentConsultations";
+import { UserDistributionChart } from "@/components/Dashboard/admin/UserDistributionChart";
 
 export default function AdminDashboard() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -44,6 +46,11 @@ export default function AdminDashboard() {
             </div>
             <div className="grid gap-4 grid-cols-1 lg:grid-cols-4">
                 <ConsultationChart />
+            </div>
+
+            <div className="grid gap-4 grid-cols-1 lg:grid-cols-4">
+                <UserDistributionChart />
+                <RecentConsultations />
             </div>
         </div>
     );
