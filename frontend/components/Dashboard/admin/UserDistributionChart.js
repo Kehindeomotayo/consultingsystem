@@ -1,15 +1,52 @@
 
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
+import { authFetch } from "@/lib/api";
 
-const data = [
-    { name: "Doctors", value: 250, color: "#0EA5E9" },
-    { name: "Patients", value: 1200, color: "#4ADE80" },
-    { name: "Labs", value: 75, color: "#A78BFA" },
-    { name: "Pharmacies", value: 120, color: "#FB923C" },
-];
+
+async function fetchUserDistribution() {
+    return authFetch('/api/admin/users-distribution');
+}
+
 
 export const UserDistributionChart = () => {
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ['user-distribution'],
+        queryFn: fetchUserDistribution,// Refresh every 5 minutes
+    });
+
+    if (isLoading) {
+        return (
+            <Card className="col-span-4 lg:col-span-2 border-gray-200">
+                <CardHeader>
+                    <CardTitle>User Distribution</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="h-[300px]">
+                        <Skeleton className="h-full w-full" />
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Card className="col-span-4 lg:col-span-2 border-gray-200">
+                <CardHeader>
+                    <CardTitle>User Distribution</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="h-[300px] flex items-center justify-center text-red-500">
+                        Failed to load user distribution
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
+
     return (
         <Card className="col-span-4 lg:col-span-2 border-gray-200">
             <CardHeader>

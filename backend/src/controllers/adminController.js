@@ -242,10 +242,6 @@ exports.getConsultationStats = async (req, res) => {
     }
 
     try {
-
-
-        console.log('Sequelize instance:', sequelize);
-        console.log('Available methods:', Object.keys(sequelize));
         // Define day name mapping and ordering for consistent results
         const dayNameExpr = sequelize.literal(`
             CASE 
@@ -311,3 +307,53 @@ exports.getConsultationStats = async (req, res) => {
         });
     }
 }
+
+exports.getUserDistribution = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const distribution = await User.findAll({
+            attributes: [
+                'role',
+                [sequelize.fn('count', sequelize.col('*')), 'count']
+            ],
+            group: ['role'],
+            raw: true
+        });
+
+        // Map to consistent role names
+        const roleMap = {
+            doctor: 'Doctors',
+            patient: 'Patients',
+            lab: 'Labs',
+            pharmacy: 'Pharmacies',
+            admin: 'Admins'
+        };
+
+        const colorMap = {
+            'Doctors': '#0EA5E9',
+            'Patients': '#4ADE80',
+            'Labs': '#A78BFA',
+            'Pharmacies': '#FB923C',
+            'Admins': '#F43F5E'
+        };
+
+        const result = distribution
+            .filter(item => roleMap[item.role]) // Filter only roles we want to display
+            .map(item => ({
+                name: roleMap[item.role],
+                value: parseInt(item.count),
+                color: colorMap[roleMap[item.role]]
+            }));
+
+        return res.status(200).json(result);
+    } catch (error) {
+        console.error('Error fetching user distribution:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch user distribution',
+            message: error.message
+        });
+    }
+};
