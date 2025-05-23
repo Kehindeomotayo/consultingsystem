@@ -1,8 +1,10 @@
+const { Sequelize } = require('sequelize');
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Consultation = require('../models/consultation');
 const { Op } = require('sequelize');
+const { sequelize } = require('../config/database');
 
 exports.registerAdmin = async (req, res) => {
     // Verify current user is admin
@@ -14,46 +16,10 @@ exports.registerAdmin = async (req, res) => {
         const { email, password, name, privileges } = req.body;
 
         // Check if admin exists
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {// controllers/authController.js
-            exports.registerAdmin = async (req, res) => {
-                // Verify current user is admin
-                if (!req.user.isAdmin) {
-                    return res.status(403).json({ error: 'Unauthorized' });
-                }
-
-                try {
-                    const { email, password, name, privileges } = req.body;
-
-                    // Check if admin exists
-                    const existingUser = await User.findOne({ email });
-                    if (existingUser) {
-                        return res.status(400).json({ error: 'Email already in use' });
-                    }
-
-                    // Create admin user
-                    const admin = await User.create({
-                        email,
-                        password: await bcrypt.hash(password, 12),
-                        name,
-                        role: 'admin',
-                        isAdmin: true,
-                        adminPrivileges: privileges || []
-                    });
-
-                    res.status(201).json({
-                        message: 'Admin created successfully',
-                        user: {
-                            id: admin._id,
-                            email: admin.email,
-                            name: admin.name,
-                            role: admin.role
-                        }
-                    });
-                } catch (error) {
-                    res.status(500).json({ error: 'Admin creation failed' });
-                }
-            };
+        const existingUser = await User.findOne({
+            where: { email }
+        });
+        if (existingUser) {
             return res.status(400).json({ error: 'Email already in use' });
         }
 
@@ -70,7 +36,7 @@ exports.registerAdmin = async (req, res) => {
         res.status(201).json({
             message: 'Admin created successfully',
             user: {
-                id: admin._id,
+                id: admin.id,
                 email: admin.email,
                 name: admin.name,
                 role: admin.role
@@ -102,7 +68,9 @@ exports.getUserById = async (req, res) => {
     }
 
     try {
-        const user = await User.findById(req.params.id).select('-password');
+        const user = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password'] }
+        });
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
@@ -121,17 +89,25 @@ exports.updateUser = async (req, res) => {
     try {
         const { email, name, privileges } = req.body;
 
-        const user = await User.findByIdAndUpdate(req.params.id, {
-            email,
-            name,
-            adminPrivileges: privileges || []
-        }, { new: true }).select('-password');
-
-        if (!user) {
+        // First check if user exists
+        const existingUser = await User.findByPk(req.params.id);
+        if (!existingUser) {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        res.status(200).json(user);
+        // Update the user
+        await existingUser.update({
+            email,
+            name,
+            adminPrivileges: privileges || []
+        });
+
+        // Return updated user without password
+        const updatedUser = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password'] }
+        });
+
+        res.status(200).json(updatedUser);
     } catch (error) {
         res.status(500).json({ error: 'Failed to update user' });
     }
@@ -144,10 +120,12 @@ exports.deleteUser = async (req, res) => {
     }
 
     try {
-        const user = await User.findByIdAndDelete(req.params.id);
+        const user = await User.findByPk(req.params.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
+
+        await user.destroy();
         res.status(200).json({ message: 'User deleted successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete user' });
@@ -256,3 +234,80 @@ exports.getUserStats = async (req, res) => {
         );
     }
 };
+
+exports.getConsultationStats = async (req, res) => {
+    // Verify current user is admin
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+
+
+        console.log('Sequelize instance:', sequelize);
+        console.log('Available methods:', Object.keys(sequelize));
+        // Define day name mapping and ordering for consistent results
+        const dayNameExpr = sequelize.literal(`
+            CASE 
+                WHEN EXTRACT(DOW FROM "createdAt") = 1 THEN 'Mon' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 2 THEN 'Tue' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 3 THEN 'Wed' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 4 THEN 'Thu' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 5 THEN 'Fri' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 6 THEN 'Sat' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 0 THEN 'Sun' 
+            END
+        `);
+
+        const dayNumberExpr = sequelize.literal(`
+            CASE 
+                WHEN EXTRACT(DOW FROM "createdAt") = 0 THEN 7 
+                ELSE EXTRACT(DOW FROM "createdAt") 
+            END
+        `);
+
+        // Current week filter
+        const currentWeekFilter = sequelize.literal(
+            'date_trunc(\'week\', "createdAt") = date_trunc(\'week\', CURRENT_DATE)'
+        );
+
+        // Get consultations grouped by day of week for the current week
+        const consultationsData = await Consultation.findAll({
+            attributes: [
+                [dayNameExpr, 'day'],
+                [sequelize.fn('count', '*'), 'consultations'],
+                [dayNumberExpr, 'day_number']
+            ],
+            where: currentWeekFilter,
+            group: ['day', 'day_number'],
+            order: [[sequelize.literal('day_number'), 'ASC']],
+            raw: true
+        });
+
+        // Create a complete week structure with all days
+        const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+        // Process the data - it should already be in the correct order
+        const orderedData = {};
+        consultationsData.forEach(item => {
+            if (item.day) {  // Make sure day is not null
+                orderedData[item.day] = parseInt(item.consultations);
+            }
+        });
+
+        const completeData = daysOfWeek.map(day => {
+            return {
+                name: day,
+                consultations: orderedData[day] || 0
+            };
+        });
+
+        return res.status(200).json(completeData);
+    } catch (error) {
+        console.error('Error fetching consultation data:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch consultation data',
+            message: error.message
+        });
+    }
+}
