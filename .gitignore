@@ -136,3 +136,7 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Terraform dependency package lock
+iac-setup\.terraform.lock.hcl
+iac-setup\.terraform
