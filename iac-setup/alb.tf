@@ -1,5 +1,4 @@
-# Application Load Balancer
-resource "aws_lb" "main" {
+resource "aws_lb" "etherstaff-alb" {
   name               = "${var.project_name}-${var.environment}-alb"
   internal           = false
   load_balancer_type = "application"
@@ -9,17 +8,15 @@ resource "aws_lb" "main" {
   enable_deletion_protection = false
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-alb"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-alb"
   }
 }
 
-# Target Group for Frontend
 resource "aws_lb_target_group" "frontend" {
   name        = "${var.project_name}-${var.environment}-frontend-tg"
   port        = var.frontend_port
   protocol    = "HTTP"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = aws_vpc.etherstaff.id
   target_type = "ip"
 
   health_check {
@@ -35,42 +32,12 @@ resource "aws_lb_target_group" "frontend" {
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-frontend-tg"
-    Environment = var.environment
-    Service     = "frontend"
+    Name = "${var.project_name}-${var.environment}-frontend-tg"
   }
 }
 
-# Target Group for Backend
-resource "aws_lb_target_group" "backend" {
-  name        = "${var.project_name}-${var.environment}-backend-tg"
-  port        = var.backend_port
-  protocol    = "HTTP"
-  vpc_id      = aws_vpc.main.id
-  target_type = "ip"
-
-  health_check {
-    enabled             = true
-    healthy_threshold   = 2
-    interval            = 30
-    matcher             = "200"
-    path                = "/health"
-    port                = "traffic-port"
-    protocol            = "HTTP"
-    timeout             = 5
-    unhealthy_threshold = 2
-  }
-
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-backend-tg"
-    Environment = var.environment
-    Service     = "backend"
-  }
-}
-
-# ALB Listener for HTTP
 resource "aws_lb_listener" "frontend" {
-  load_balancer_arn = aws_lb.main.arn
+  load_balancer_arn = aws_lb.etherstaff-alb.arn
   port              = "80"
   protocol          = "HTTP"
 
@@ -80,29 +47,60 @@ resource "aws_lb_listener" "frontend" {
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-frontend-listener"
+    Name        = "${var.project_name}-${var.environment}-listener"
     Environment = var.environment
   }
 }
 
-# ALB Listener Rule for Backend API
-resource "aws_lb_listener_rule" "backend" {
-  listener_arn = aws_lb_listener.frontend.arn
-  priority     = 100
 
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
-  }
 
-  condition {
-    path_pattern {
-      values = ["/api/*"]
-    }
-  }
+# # Target Group for Backend
+# resource "aws_lb_target_group" "backend" {
+#   name        = "${var.project_name}-${var.environment}-backend-tg"
+#   port        = var.backend_port
+#   protocol    = "HTTP"
+#   vpc_id      = aws_vpc.main.id
+#   target_type = "ip"
 
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-backend-rule"
-    Environment = var.environment
-  }
-}
+#   health_check {
+#     enabled             = true
+#     healthy_threshold   = 2
+#     interval            = 30
+#     matcher             = "200"
+#     path                = "/health"
+#     port                = "traffic-port"
+#     protocol            = "HTTP"
+#     timeout             = 5
+#     unhealthy_threshold = 2
+#   }
+
+#   tags = {
+#     Name        = "${var.project_name}-${var.environment}-backend-tg"
+#     Environment = var.environment
+#     Service     = "backend"
+#   }
+# }
+
+
+
+# # ALB Listener Rule for Backend API
+# resource "aws_lb_listener_rule" "backend" {
+#   listener_arn = aws_lb_listener.frontend.arn
+#   priority     = 100
+
+#   action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.backend.arn
+#   }
+
+#   condition {
+#     path_pattern {
+#       values = ["/api/*"]
+#     }
+#   }
+
+#   tags = {
+#     Name        = "${var.project_name}-${var.environment}-backend-rule"
+#     Environment = var.environment
+#   }
+# }

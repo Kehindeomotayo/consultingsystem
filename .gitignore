@@ -138,5 +138,5 @@ dist
 .pnp.*
 
 # Terraform dependency package lock
-iac-setup\.terraform.lock.hcl
-iac-setup\.terraform
+.terraform.lock.hcl
+.terraform

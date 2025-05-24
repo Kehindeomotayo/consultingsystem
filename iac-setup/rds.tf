@@ -1,86 +1,82 @@
-# RDS Subnet Group
-resource "aws_db_subnet_group" "main" {
+resource "aws_db_subnet_group" "etherstaff-rds" {
   name       = "${var.project_name}-${var.environment}-db-subnet-group"
   subnet_ids = aws_subnet.private[*].id
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-db-subnet-group"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-db-subnet-group"
   }
 }
 
-# RDS Parameter Group
-resource "aws_db_parameter_group" "main" {
-  family = "postgres15"
+resource "aws_db_parameter_group" "etherstaff-rds" {
+  family = "postgres17"
   name   = "${var.project_name}-${var.environment}-db-params"
 
   parameter {
-    name  = "log_connections"
-    value = "1"
+    name  = "rds.force_ssl"
+    value = "0"
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-db-params"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-db-params"
   }
 }
 
-# RDS Instance
-resource "aws_db_instance" "main" {
+resource "aws_db_instance" "etherstaff-rds" {
   identifier = "${var.project_name}-${var.environment}-postgres"
 
-  # Engine configuration
   engine         = "postgres"
-  engine_version = "15.4"
-  instance_class = "db.t3.micro"
+  engine_version = "17.2"
+  instance_class = "db.t4g.micro"
 
-  # Storage configuration
   allocated_storage     = 20
   max_allocated_storage = 100
   storage_type          = "gp2"
   storage_encrypted     = true
 
-  # Database configuration
   db_name  = "${var.project_name}${var.environment}"
   username = var.db_username
-  password = var.db_password
 
-  # Network configuration
-  db_subnet_group_name   = aws_db_subnet_group.main.name
+  manage_master_user_password   = true
+  master_user_secret_kms_key_id = aws_kms_key.db_secret_key.arn
+
+  db_subnet_group_name   = aws_db_subnet_group.etherstaff-rds.name
   vpc_security_group_ids = [aws_security_group.rds.id]
   publicly_accessible    = false
   port                   = 5432
 
-  # Backup configuration
   backup_retention_period = 7
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "sun:04:00-sun:05:00"
+  backup_window           = "03:00-04:00"
+  maintenance_window      = "sun:04:00-sun:05:00"
 
-  # Monitoring and logging
   monitoring_interval                   = 60
-  monitoring_role_arn                  = aws_iam_role.rds_enhanced_monitoring.arn
-  performance_insights_enabled         = true
+  monitoring_role_arn                   = aws_iam_role.rds_enhanced_monitoring.arn
+  performance_insights_enabled          = true
   performance_insights_retention_period = 7
 
-  # Parameter and option groups
-  parameter_group_name = aws_db_parameter_group.main.name
+  parameter_group_name = aws_db_parameter_group.etherstaff-rds.name
 
-  # Deletion protection
-  deletion_protection = false
   skip_final_snapshot = true
-
-  # Free tier eligible settings
-  apply_immediately = true
+  deletion_protection = false
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-postgres"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-postgres"
   }
-
-  depends_on = [aws_iam_role.rds_enhanced_monitoring]
 }
 
-# IAM Role for RDS Enhanced Monitoring
+resource "aws_kms_key" "db_secret_key" {
+  description             = "KMS key for ${var.project_name} ${var.environment} database secrets"
+  deletion_window_in_days = 7
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-db-secret-key"
+  }
+}
+
+resource "aws_kms_alias" "db_secret_key_alias" {
+  name          = "alias/${var.project_name}-${var.environment}-db-secret"
+  target_key_id = aws_kms_key.db_secret_key.key_id
+}
+
 resource "aws_iam_role" "rds_enhanced_monitoring" {
   name = "${var.project_name}-${var.environment}-rds-monitoring-role"
 
@@ -98,12 +94,10 @@ resource "aws_iam_role" "rds_enhanced_monitoring" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-rds-monitoring-role"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-rds-monitoring-role"
   }
 }
 
-# Attach AWS managed policy for RDS Enhanced Monitoring
 resource "aws_iam_role_policy_attachment" "rds_enhanced_monitoring" {
   role       = aws_iam_role.rds_enhanced_monitoring.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"

@@ -1,4 +1,3 @@
-# ECS Task Execution Role
 resource "aws_iam_role" "ecs_task_execution_role" {
   name = "${var.project_name}-${var.environment}-ecs-task-execution-role"
 
@@ -16,12 +15,10 @@ resource "aws_iam_role" "ecs_task_execution_role" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-ecs-task-execution-role"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-ecs-task-execution-role"
   }
 }
 
-# ECS Task Role
 resource "aws_iam_role" "ecs_task_role" {
   name = "${var.project_name}-${var.environment}-ecs-task-role"
 
@@ -39,18 +36,15 @@ resource "aws_iam_role" "ecs_task_role" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-ecs-task-role"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-ecs-task-role"
   }
 }
 
-# Attach AWS managed policy for ECS task execution
 resource "aws_iam_role_policy_attachment" "ecs_task_execution_role_policy" {
   role       = aws_iam_role.ecs_task_execution_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# Custom policy for ECS task execution (ECR access)
 resource "aws_iam_policy" "ecs_task_execution_policy" {
   name        = "${var.project_name}-${var.environment}-ecs-task-execution-policy"
   description = "Policy for ECS task execution"
@@ -82,18 +76,15 @@ resource "aws_iam_policy" "ecs_task_execution_policy" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-ecs-task-execution-policy"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-ecs-task-execution-policy"
   }
 }
 
-# Attach custom policy to ECS task execution role
 resource "aws_iam_role_policy_attachment" "ecs_task_execution_policy_attachment" {
   role       = aws_iam_role.ecs_task_execution_role.name
   policy_arn = aws_iam_policy.ecs_task_execution_policy.arn
 }
 
-# Custom policy for ECS tasks (application permissions)
 resource "aws_iam_policy" "ecs_task_policy" {
   name        = "${var.project_name}-${var.environment}-ecs-task-policy"
   description = "Policy for ECS tasks"
@@ -132,18 +123,15 @@ resource "aws_iam_policy" "ecs_task_policy" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-ecs-task-policy"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-ecs-task-policy"
   }
 }
 
-# Attach custom policy to ECS task role
 resource "aws_iam_role_policy_attachment" "ecs_task_policy_attachment" {
   role       = aws_iam_role.ecs_task_role.name
   policy_arn = aws_iam_policy.ecs_task_policy.arn
 }
 
-# ECS Service Auto Scaling Role
 resource "aws_iam_role" "ecs_service_role" {
   name = "${var.project_name}-${var.environment}-ecs-service-role"
 
@@ -161,12 +149,10 @@ resource "aws_iam_role" "ecs_service_role" {
   })
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-ecs-service-role"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-ecs-service-role"
   }
 }
 
-# Attach AWS managed policy for ECS service auto scaling
 resource "aws_iam_role_policy_attachment" "ecs_service_role_policy" {
   role       = aws_iam_role.ecs_service_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSServiceRolePolicy"

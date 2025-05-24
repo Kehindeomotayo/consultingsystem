@@ -1,4 +1,3 @@
-# CloudWatch Log Group for Frontend ECS Tasks
 resource "aws_cloudwatch_log_group" "frontend" {
   name              = "/ecs/${var.project_name}-${var.environment}-frontend"
   retention_in_days = 7
@@ -10,7 +9,6 @@ resource "aws_cloudwatch_log_group" "frontend" {
   }
 }
 
-# CloudWatch Log Group for Backend ECS Tasks
 resource "aws_cloudwatch_log_group" "backend" {
   name              = "/ecs/${var.project_name}-${var.environment}-backend"
   retention_in_days = 7
@@ -22,7 +20,6 @@ resource "aws_cloudwatch_log_group" "backend" {
   }
 }
 
-# CloudWatch Log Group for ECS Cluster
 resource "aws_cloudwatch_log_group" "ecs_cluster" {
   name              = "/aws/ecs/${var.project_name}-${var.environment}-cluster"
   retention_in_days = 14
