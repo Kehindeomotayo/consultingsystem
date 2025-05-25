@@ -1,7 +1,7 @@
 terraform {
   backend "s3" {
     bucket = "dev-etherstaff"
-    key    = "terraform/backend"
+    key    = "dev/terraform.tfstate"
     region = "eu-west-1"
   }
 }
