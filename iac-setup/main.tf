@@ -20,3 +20,7 @@ provider "aws" {
     }
   }
 }
+
+module "infrastructure" {
+  source = "../"
+}
