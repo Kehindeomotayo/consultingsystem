@@ -85,10 +85,10 @@ export default function DoctorProfileModal({ doctor, onClose }) {
                   <p className="font-medium text-gray-600">Full Name</p>
                   <p>{fullName}</p>
                 </div>
-                <div>
+                {/* <div>
                   <p className="font-medium text-gray-600">Specialization</p>
                   <p>{doctor.specialization}</p>
-                </div>
+                </div> */}
                 <div>
                   <p className="font-medium text-gray-600">Phone</p>
                   <p>{doctor.phone}</p>
