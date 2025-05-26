@@ -25,14 +25,6 @@ resource "aws_security_group" "frontend" {
   }
 
   egress {
-    from_port = 3001
-    to_port   = 3001
-    protocol  = "tcp"
-    #security_groups = [aws_security_group.backend.id, aws_security_group.alb.id]
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -48,21 +40,6 @@ resource "aws_security_group" "backend" {
   name        = "${var.project_name}-${var.environment}-backend-sg"
   description = "Security group for backend application"
   vpc_id      = aws_vpc.etherstaff.id
-
-  ingress {
-    from_port = var.backend_port
-    to_port   = var.backend_port
-    protocol  = "tcp"
-    #security_groups = [aws_security_group.frontend.id]
-  }
-
-  egress {
-    from_port = 5432
-    to_port   = 5432
-    protocol  = "tcp"
-    #security_groups = [aws_security_group.rds.id]
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 
   egress {
     from_port   = 0
@@ -80,13 +57,6 @@ resource "aws_security_group" "rds" {
   name        = "${var.project_name}-${var.environment}-rds-sg"
   description = "Security group for RDS database"
   vpc_id      = aws_vpc.etherstaff.id
-
-  ingress {
-    from_port = 5432
-    to_port   = 5432
-    protocol  = "tcp"
-    #security_groups = [aws_security_group.backend.id, aws_security_group.ec2.id]
-  }
 
   egress {
     from_port   = 0
@@ -113,14 +83,6 @@ resource "aws_security_group" "ec2" {
   }
 
   egress {
-    from_port = 5432
-    to_port   = 5432
-    protocol  = "tcp"
-    #security_groups = [aws_security_group.rds.id]
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -130,6 +92,69 @@ resource "aws_security_group" "ec2" {
   tags = {
     Name = "${var.project_name}-${var.environment}-ec2-sg"
   }
+}
+
+resource "aws_security_group_rule" "frontend_to_backend" {
+  type                     = "egress"
+  from_port                = 3001
+  to_port                  = 3001
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.backend.id
+  security_group_id        = aws_security_group.frontend.id
+}
+
+resource "aws_security_group_rule" "frontend_to_alb" {
+  type                     = "egress"
+  from_port                = 3001
+  to_port                  = 3001
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.alb.id
+  security_group_id        = aws_security_group.frontend.id
+}
+
+resource "aws_security_group_rule" "backend_from_frontend" {
+  type                     = "ingress"
+  from_port                = var.backend_port
+  to_port                  = var.backend_port
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.frontend.id
+  security_group_id        = aws_security_group.backend.id
+}
+
+resource "aws_security_group_rule" "backend_to_rds" {
+  type                     = "egress"
+  from_port                = 5432
+  to_port                  = 5432
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.rds.id
+  security_group_id        = aws_security_group.backend.id
+}
+
+resource "aws_security_group_rule" "rds_from_backend" {
+  type                     = "ingress"
+  from_port                = 5432
+  to_port                  = 5432
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.backend.id
+  security_group_id        = aws_security_group.rds.id
+}
+
+resource "aws_security_group_rule" "rds_from_ec2" {
+  type                     = "ingress"
+  from_port                = 5432
+  to_port                  = 5432
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.ec2.id
+  security_group_id        = aws_security_group.rds.id
+}
+
+resource "aws_security_group_rule" "ec2_to_rds" {
+  type                     = "egress"
+  from_port                = 5432
+  to_port                  = 5432
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.rds.id
+  security_group_id        = aws_security_group.ec2.id
 }
 
 resource "aws_security_group" "alb" {
