@@ -112,6 +112,15 @@ resource "aws_security_group_rule" "frontend_to_alb" {
   security_group_id        = aws_security_group.frontend.id
 }
 
+resource "aws_security_group_rule" "backend_to_alb" {
+  type                     = "ingress"
+  from_port                = 3001
+  to_port                  = 3001
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.alb.id
+  security_group_id        = aws_security_group.backend.id
+}
+
 resource "aws_security_group_rule" "backend_from_frontend" {
   type                     = "ingress"
   from_port                = var.backend_port

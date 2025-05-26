@@ -48,11 +48,6 @@ output "backend_service_name" {
   value       = aws_ecs_service.backend.name
 }
 
-output "service_discovery_namespace_id" {
-  description = "Service discovery namespace ID"
-  value       = aws_service_discovery_private_dns_namespace.etherstaff.id
-}
-
 output "frontend_log_group_name" {
   description = "Frontend CloudWatch log group name"
   value       = aws_cloudwatch_log_group.frontend.name

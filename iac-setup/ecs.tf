@@ -16,37 +16,6 @@ resource "aws_ecs_cluster" "etherstaff" {
   }
 }
 
-resource "aws_service_discovery_private_dns_namespace" "etherstaff" {
-  name        = "${var.project_name}-${var.environment}.local"
-  description = "Service discovery namespace for ${var.project_name} ${var.environment}"
-  vpc         = aws_vpc.etherstaff.id
-
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-namespace"
-    Environment = var.environment
-  }
-}
-
-resource "aws_service_discovery_service" "backend" {
-  name = "backend"
-
-  dns_config {
-    namespace_id = aws_service_discovery_private_dns_namespace.etherstaff.id
-
-    dns_records {
-      ttl  = 10
-      type = "A"
-    }
-
-    routing_policy = "MULTIVALUE"
-  }
-
-  tags = {
-    Name    = "${var.project_name}-${var.environment}-backend-discovery"
-    Service = "backend"
-  }
-}
-
 resource "aws_ecs_task_definition" "frontend" {
   family                   = "${var.project_name}-${var.environment}-frontend"
   network_mode             = "awsvpc"
@@ -71,7 +40,7 @@ resource "aws_ecs_task_definition" "frontend" {
       environment = [
         {
           name  = "REACT_APP_API_URL"
-          value = "http://backend.${var.project_name}-${var.environment}.local:${var.backend_port}"
+          value = "http://${aws_lb.etherstaff-alb.dns_name}/api"
         }
       ]
 
@@ -227,8 +196,10 @@ resource "aws_ecs_service" "backend" {
     assign_public_ip = false
   }
 
-  service_registries {
-    registry_arn = aws_service_discovery_service.backend.arn
+  load_balancer {
+    target_group_arn = aws_lb_target_group.backend.arn
+    container_name   = "backend"
+    container_port   = var.backend_port
   }
 
   tags = {
