@@ -26,7 +26,7 @@ resource "aws_eip" "nat_gateway" {
 
 resource "aws_nat_gateway" "etherstaff" {
   allocation_id = aws_eip.nat_gateway.id
-  subnet_id     = aws_subnet.public.id 
+  subnet_id     = aws_subnet.public[0].id
   
   tags = {
     Name = "${var.project_name}-${var.environment}-nat-gateway"
