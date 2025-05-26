@@ -16,6 +16,23 @@ resource "aws_internet_gateway" "etherstaff" {
   }
 }
 
+resource "aws_eip" "nat_gateway" {
+  domain = "vpc"
+  
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-eip"
+  }
+}
+
+resource "aws_nat_gateway" "etherstaff" {
+  allocation_id = aws_eip.nat_gateway.id
+  subnet_id     = aws_subnet.public.id 
+  
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-gateway"
+  }
+}
+
 resource "aws_subnet" "public" {
   count = 3
 
@@ -58,6 +75,11 @@ resource "aws_route_table" "public" {
 
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.etherstaff.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.etherstaff.id
+  }
 
   tags = {
     Name = "${var.project_name}-${var.environment}-private-rt"

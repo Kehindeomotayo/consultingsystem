@@ -137,7 +137,7 @@ resource "aws_ecs_task_definition" "backend" {
         },
         {
           name  = "DB_PASSWORD"
-          value = "aws_secretsmanager_secret.etherstaff_db_secret.arn"
+          value = jsondecode(data.aws_secretsmanager_secret_version.etherstaff_db_password.secret_string)["password"]
         },
         {
           name  = "JWT_SECRET"
@@ -191,7 +191,7 @@ resource "aws_ecs_service" "frontend" {
   name            = "${var.project_name}-${var.environment}-frontend"
   cluster         = aws_ecs_cluster.etherstaff.id
   task_definition = aws_ecs_task_definition.frontend.arn
-  desired_count   = 1
+  desired_count   = 0
   launch_type     = "FARGATE"
 
   network_configuration {
@@ -218,7 +218,7 @@ resource "aws_ecs_service" "backend" {
   name            = "${var.project_name}-${var.environment}-backend"
   cluster         = aws_ecs_cluster.etherstaff.id
   task_definition = aws_ecs_task_definition.backend.arn
-  desired_count   = 1
+  desired_count   = 0
   launch_type     = "FARGATE"
 
   network_configuration {
@@ -236,6 +236,33 @@ resource "aws_ecs_service" "backend" {
   }
 }
 
+resource "aws_appautoscaling_target" "frontend" {
+  max_capacity       = 10
+  min_capacity       = 1
+  resource_id        = "service/${aws_ecs_cluster.etherstaff.name}/${aws_ecs_service.frontend.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  service_namespace  = "ecs"
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-frontend-scaling-target"
+  }
+}
+
+resource "aws_appautoscaling_policy" "frontend_cpu" {
+  name               = "${var.project_name}-${var.environment}-frontend-cpu-scaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.frontend.resource_id
+  scalable_dimension = aws_appautoscaling_target.frontend.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.frontend.service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value = 50.0
+  }
+}
+
 resource "aws_appautoscaling_target" "backend" {
   max_capacity       = 10
   min_capacity       = 1
@@ -248,7 +275,6 @@ resource "aws_appautoscaling_target" "backend" {
   }
 }
 
-# Auto Scaling Policy for Backend (CPU)
 resource "aws_appautoscaling_policy" "backend_cpu" {
   name               = "${var.project_name}-${var.environment}-backend-cpu-scaling"
   policy_type        = "TargetTrackingScaling"
