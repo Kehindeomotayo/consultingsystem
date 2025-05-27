@@ -8,7 +8,7 @@ import PatientSelection from '@/components/Dashboard/doctor/PatientSelection';
 import DoctorConsultationWindow from '@/components/Dashboard/doctor/ConsultationWindow';
 import ConsultationHistoryList from '@/components/Dashboard/doctor/ConsultationHistoryList';
 import ConsultationNotes from '@/components/Dashboard/doctor/ConsultationNotes';
-
+import GeneralConsultationList from '@/components/Dashboard/doctor/GeneralConsultationList';
 export default function DoctorConsultationsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState('');
@@ -23,18 +23,18 @@ export default function DoctorConsultationsPage() {
           <DoctorQuickActions />
           <PatientSelection selectedPatient={selectedPatient} setSelectedPatient={setSelectedPatient} />
 
+          <GeneralConsultationList onSelect={setSelectedConsultation} />
+
           {/* Consultation History List */}
           <ConsultationHistoryList
             selectedPatient={selectedPatient}
             onSelectConsultation={setSelectedConsultation}
           />
 
-          {/* Notes for selected consultation */}
           {selectedConsultation && (
             <ConsultationNotes consultation={selectedConsultation} />
           )}
 
-          {/* Chat/Live Consultation Window */}
           <DoctorConsultationWindow selectedPatient={selectedPatient} />
         </main>
       </div>

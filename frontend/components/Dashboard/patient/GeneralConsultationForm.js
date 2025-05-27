@@ -2,8 +2,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function GeneralConsultationForm() {
+
+  const userData = useAuthStore((state) => state.user);
+
+  const user = userData?.profile || null;
+  console.log('User Data:', user);
   const [issue, setIssue] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -13,11 +19,20 @@ export default function GeneralConsultationForm() {
 
     setLoading(true);
     try {
-      const res = await fetch('/api/general-consultations', {
+      const res = await fetch('/api/consultations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ issue }),
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          patientId: user.userId,
+          doctorId: null,
+          issue,
+          type: 'text'
+        })
       });
+
+
       if (!res.ok) throw new Error('Submission failed');
       setSubmitted(true);
       setIssue('');

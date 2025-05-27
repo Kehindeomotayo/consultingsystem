@@ -47,15 +47,27 @@ exports.getConsultation = async (req, res) => {
             },
             include: [
                 {
-                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    association: 'doctor',
                     attributes: ['id', 'email', 'role'],
-                    include: [{
-                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
-                        as: 'profile',
-                        attributes: { exclude: ['createdAt', 'updatedAt'] }
-                    }]
+                    include: [
+                        {
+                            association: 'doctorProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
+                },
+                {
+                    association: 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [
+                        {
+                            association: 'patientProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
                 }
             ]
+
         });
         if (!consultation) {
             return res.status(404).json({ error: 'Conversation not found' });
@@ -80,14 +92,24 @@ exports.getConsultations = async (req, res) => {
             },
             include: [
                 {
-                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    association: 'doctor',
                     attributes: ['id', 'email', 'role'],
-                    include: [{
-                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
-                        as: 'profile',
-                        attributes: { exclude: ['createdAt', 'updatedAt'] }
-
-                    }]
+                    include: [
+                        {
+                            association: 'doctorProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
+                },
+                {
+                    association: 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [
+                        {
+                            association: 'patientProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
                 },
                 {
                     association: 'messages',
@@ -95,6 +117,7 @@ exports.getConsultations = async (req, res) => {
                     order: [['createdAt', 'DESC']]
                 }
             ]
+
         });
 
         res.json(consultations);

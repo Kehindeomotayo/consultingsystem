@@ -9,7 +9,8 @@ export const GET = async (req, res) => {
     }
 
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/patients`, {
+        // change to patients
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/doctors`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -18,7 +19,7 @@ export const GET = async (req, res) => {
         });
 
         if (!response.ok) {
-            throw new Error('Failed to fetch consultations');
+            throw new Error('Failed to fetch patients');
         }
 
         const data = await response.json();
