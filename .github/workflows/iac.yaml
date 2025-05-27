@@ -14,13 +14,13 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'Select action to perform'
+        description: 'Action to perform'
         required: true
         default: 'apply'
         type: choice
         options:
-          - 'apply'
-          - 'destroy'
+          - apply
+          - destroy
 
 env:
   TF_VERSION: 1.6.6
@@ -64,20 +64,20 @@ jobs:
         run: terraform validate
 
       - name: Terraform Plan
+        id: plan
         working-directory: ./iac-setup/dev
         run: |
           terraform plan -var-file="dev.tfvars" -out=tfplan -no-color | tee plan_output.txt
+          echo "## Terraform Plan Output" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          cat plan_output.txt >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
   terraform-apply:
     name: Terraform Apply
     runs-on: ubuntu-latest
-    if: |
-      (github.ref == 'refs/heads/main') && 
-      (
-        (github.event_name == 'push') || 
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply')
-      )
-    environment: dev
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply'))
+    environment: dev 
 
     steps:
       - name: Checkout repository
@@ -117,18 +117,12 @@ jobs:
   terraform-destroy:
     name: Terraform Destroy
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'destroy') ||
-      (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[destroy]'))
+    #if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'destroy'
+    environment: 
+      name: destroy
+      url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
     steps:
-      - name: Debug Info
-        run: |
-          echo "Event: ${{ github.event_name }}"
-          echo "Action: ${{ github.event.inputs.action }}"
-          echo "All inputs: ${{ toJson(github.event.inputs) }}"
-          echo "Branch: ${{ github.ref }}"
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -150,7 +144,11 @@ jobs:
       - name: Terraform Destroy Plan
         working-directory: ./iac-setup/dev
         run: |
-          terraform plan -var-file="dev.tfvars" -destroy -out=destroy-plan -no-color
+          terraform plan -var-file="dev.tfvars" -destroy -out=destroy-plan -no-color | tee destroy_plan_output.txt
+          echo "## Terraform Destroy Plan Output" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          cat destroy_plan_output.txt >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Terraform Destroy
         working-directory: ./iac-setup/dev
