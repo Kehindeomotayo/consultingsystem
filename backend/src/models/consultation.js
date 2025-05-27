@@ -19,7 +19,7 @@ const Consultation = sequelize.define('Consultation', {
     },
     doctorId: {
         type: DataTypes.UUID,
-        allowNull: false,
+        allowNull: true,    // Doctor can be null for general consultations
         references: {
             model: 'users',
             key: 'id'
