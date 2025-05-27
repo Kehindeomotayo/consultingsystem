@@ -1,5 +1,7 @@
 const { Sequelize } = require('sequelize');
 const User = require('../models/user');
+const DoctorProfile = require('../models/doctorProfile');
+const LabProfile = require('../models/labProfile');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Consultation = require('../models/consultation');
@@ -353,6 +355,169 @@ exports.getUserDistribution = async (req, res) => {
         console.error('Error fetching user distribution:', error);
         return res.status(500).json({
             error: 'Failed to fetch user distribution',
+            message: error.message
+        });
+    }
+};
+
+exports.getRecentConsultations = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const consultations = await Consultation.findAll({
+            // include: [
+            //     {
+            //         model: User,
+            //         as: 'patientProfile',
+            //         attributes: ['id', 'firstName', 'lastName', 'avatar']
+            //     },
+            //     {
+            //         model: User,
+            //         as: 'doctorProfile',
+            //         attributes: ['id', 'nfirstName', 'lastName']
+            //     }
+            // ],
+            order: [['createdAt', 'DESC']],
+            limit: 3,
+            raw: true,
+            nest: true
+        });
+
+        const formattedData = consultations.map(consultation => {
+            const status = consultation.status.toLowerCase().replace(' ', '-');
+            const date = new Date(consultation.createdAt).toLocaleString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return {
+                id: consultation.id,
+                patientName: consultation.patient.name,
+                doctorName: `Dr. ${consultation.doctor.name}`,
+                date: date,
+                status: status,
+                imageUrl: consultation.patient.imageUrl || '/placeholder.svg'
+            };
+        });
+
+        return res.status(200).json(formattedData);
+    } catch (error) {
+        console.error('Error fetching recent consultations:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch consultations',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllDoctors = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const { search } = req.query;
+
+        const whereClause = {
+            role: 'doctor'
+        };
+
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { name: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { speciality: { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        }
+
+        const doctors = await DoctorProfile.findAll({
+            include: {
+                model: User,
+                attributes: ['id', 'email', 'role'],
+                where: { role: 'doctor' }
+            }
+        });
+
+        const formattedDoctors = doctors.map(doctor => ({
+            id: doctor.id,
+            name: `Dr. ${doctor.firstName} ${doctor.lastName}`,
+            speciality: doctor.speciality || 'General',
+            patients: doctor.patientCount || 0,
+            status: doctor.status || 'Active',
+            avatar: doctor.avatar || '/placeholder.svg'
+        }));
+
+        return res.status(200).json(formattedDoctors);
+    } catch (error) {
+        console.error('Error fetching doctors:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch doctors',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllLabs = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const { search } = req.query;
+
+        const whereClause = {
+            role: 'lab'
+        };
+
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { name: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { labType: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { location: { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        }
+
+        const labs = await LabProfile.findAll({
+            where: whereClause,
+            attributes: [
+                'id',
+                'labName',
+                // [sequelize.literal('lab_type'), 'type'],
+                // [sequelize.literal('test_count'), 'tests'],
+                'address',
+                'status',
+                'avatar',
+            ],
+            // include: [{
+            //     model: LabTest,
+            //     as: 'tests',
+            //     attributes: [],
+            //     required: false
+            // }],
+            // group: ['User.id'],
+            order: [['labName', 'ASC']],
+            raw: true
+        });
+
+        const formattedLabs = labs.map(lab => ({
+            id: lab.id,
+            name: lab.labName || 'Unknown Lab',
+            type: lab.type || 'Diagnostic Center',
+            tests: lab.tests || 0,
+            location: lab.address || 'Unknown',
+            status: lab.status || 'Active',
+            imageUrl: lab.avatar || '/placeholder-lab.svg'
+        }));
+
+        return res.status(200).json(formattedLabs);
+    } catch (error) {
+        console.error('Error fetching labs:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch labs',
             message: error.message
         });
     }

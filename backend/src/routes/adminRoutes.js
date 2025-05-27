@@ -12,5 +12,8 @@ router.delete('/users/:id', protect, requireAdmin(requiredPrivilege = ['manage_u
 router.get('/stats', protect, restrictTo('admin'), adminController.getUserStats);
 router.get('/consultations', protect, restrictTo('admin'), adminController.getConsultationStats);
 router.get('/users-distribution', protect, restrictTo('admin'), adminController.getUserDistribution);
+router.get('/recent-consultations', protect, restrictTo('admin'), adminController.getRecentConsultations);
+router.get('/doctors', protect, restrictTo('admin'), adminController.getAllDoctors);
+router.get('/labs', protect, restrictTo('admin'), adminController.getAllLabs);
 
 module.exports = router;

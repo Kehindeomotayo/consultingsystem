@@ -33,6 +33,13 @@ const LabProfile = sequelize.define('LabProfile', {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
         allowNull: false
     },
+    status: {
+        type: DataTypes.ENUM('active', 'inactive'),
+        defaultValue: 'active'
+    },
+    type: {
+        type: DataTypes.STRING
+    },
     labName: { type: DataTypes.STRING, field: 'lab_name' },
     accreditation: DataTypes.STRING,
     contact: DataTypes.STRING,

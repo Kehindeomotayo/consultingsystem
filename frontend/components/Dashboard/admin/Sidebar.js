@@ -54,8 +54,6 @@ export const Sidebar = () => {
 
     const currentPath = usePathname();
 
-    console.log(currentPath)
-
     const toggleSidebar = () => setCollapsed(!collapsed);
 
     const navItems = [
@@ -63,6 +61,11 @@ export const Sidebar = () => {
             href: "/dashboard/admin",
             icon: <LayoutDashboard size={20} />,
             title: "Dashboard",
+        },
+        {
+            href: "/dashboard/admin/users",
+            icon: <Users size={20} />,
+            title: "Users",
         },
         {
             href: "/dashboard/admin/doctors",

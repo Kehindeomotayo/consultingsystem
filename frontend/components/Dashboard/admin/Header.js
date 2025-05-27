@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Bell } from "lucide-react";
+import Link from "next/link";
 
 export const Header = () => {
     return (
@@ -46,7 +47,7 @@ export const Header = () => {
                             <DropdownMenuItem>Settings</DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>Log out</DropdownMenuItem>
+                        <DropdownMenuItem><Link href={'/api/logout'}>Log out</Link></DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

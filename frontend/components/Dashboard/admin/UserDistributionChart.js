@@ -47,6 +47,14 @@ export const UserDistributionChart = () => {
         );
     }
 
+    if (!data?.length) {
+        return (
+            <div className="h-[300px] flex flex-col items-center justify-center">
+                <p className="text-gray-500">No user data available</p>
+            </div>
+        );
+    }
+
     return (
         <Card className="col-span-4 lg:col-span-2 border-gray-200">
             <CardHeader>
