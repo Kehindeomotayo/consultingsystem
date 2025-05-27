@@ -40,7 +40,7 @@ resource "aws_ecs_task_definition" "frontend" {
       environment = [
         {
           name  = "REACT_APP_API_URL"
-          value = "http://${aws_lb.etherstaff-alb.dns_name}/api"
+          value = "http://${aws_lb.etherstaff-alb.dns_name}"
         }
       ]
 
