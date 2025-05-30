@@ -36,19 +36,28 @@ export default function MessagesPage({ onClose }) {
     }, [socket]);
 
     const getOtherUser = (conversation) => {
-        const other = conversation.patientId === user.userId
+        const other = conversation.patientId === user?.userId
             ? conversation.doctor
             : conversation.patient;
-
-        const profile = other.role === 'doctor'
-            ? other.doctorProfile
-            : other.patientProfile;
-
+    
+        // If 'other' is null or undefined, return a generic fallback
+        if (!other) {
+            return {
+                name: 'General Consultation',
+                avatar: '',
+            };
+        }
+    
+        const profile = other?.role === 'doctor'
+            ? other?.doctorProfile
+            : other?.patientProfile;
+    
         return {
-            name: `${other.role === 'doctor' ? 'Dr. ' : ''}${profile.firstName} ${profile.lastName}`,
-            avatar: profile.avatar || '/images/patient2.jpg',
+            name: `${other?.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim(),
+            avatar: profile?.avatar || '',
         };
     };
+    
 
     return (
         <div className="bg-white shadow rounded-xl p-4">
