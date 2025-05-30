@@ -21,6 +21,10 @@ resource "aws_db_parameter_group" "etherstaff-rds" {
   }
 }
 
+data "aws_secretsmanager_secret_version" "etherstaff_db_password" {
+  secret_id = aws_db_instance.etherstaff-rds.master_user_secret[0].secret_arn
+}
+
 resource "aws_db_instance" "etherstaff-rds" {
   identifier = "${var.project_name}-${var.environment}-postgres"
 

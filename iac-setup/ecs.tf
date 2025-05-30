@@ -16,37 +16,6 @@ resource "aws_ecs_cluster" "etherstaff" {
   }
 }
 
-resource "aws_service_discovery_private_dns_namespace" "etherstaff" {
-  name        = "${var.project_name}-${var.environment}.local"
-  description = "Service discovery namespace for ${var.project_name} ${var.environment}"
-  vpc         = aws_vpc.etherstaff.id
-
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-namespace"
-    Environment = var.environment
-  }
-}
-
-resource "aws_service_discovery_service" "backend" {
-  name = "backend"
-
-  dns_config {
-    namespace_id = aws_service_discovery_private_dns_namespace.etherstaff.id
-
-    dns_records {
-      ttl  = 10
-      type = "A"
-    }
-
-    routing_policy = "MULTIVALUE"
-  }
-
-  tags = {
-    Name    = "${var.project_name}-${var.environment}-backend-discovery"
-    Service = "backend"
-  }
-}
-
 resource "aws_ecs_task_definition" "frontend" {
   family                   = "${var.project_name}-${var.environment}-frontend"
   network_mode             = "awsvpc"
@@ -71,7 +40,7 @@ resource "aws_ecs_task_definition" "frontend" {
       environment = [
         {
           name  = "REACT_APP_API_URL"
-          value = "http://backend.${var.project_name}-${var.environment}.local:${var.backend_port}"
+          value = "http://${aws_lb.etherstaff-alb.dns_name}"
         }
       ]
 
@@ -137,7 +106,7 @@ resource "aws_ecs_task_definition" "backend" {
         },
         {
           name  = "DB_PASSWORD"
-          value = "aws_secretsmanager_secret.etherstaff_db_secret.arn"
+          value = jsondecode(data.aws_secretsmanager_secret_version.etherstaff_db_password.secret_string)["password"]
         },
         {
           name  = "JWT_SECRET"
@@ -191,7 +160,7 @@ resource "aws_ecs_service" "frontend" {
   name            = "${var.project_name}-${var.environment}-frontend"
   cluster         = aws_ecs_cluster.etherstaff.id
   task_definition = aws_ecs_task_definition.frontend.arn
-  desired_count   = 1
+  desired_count   = 0
   launch_type     = "FARGATE"
 
   network_configuration {
@@ -218,7 +187,7 @@ resource "aws_ecs_service" "backend" {
   name            = "${var.project_name}-${var.environment}-backend"
   cluster         = aws_ecs_cluster.etherstaff.id
   task_definition = aws_ecs_task_definition.backend.arn
-  desired_count   = 1
+  desired_count   = 0
   launch_type     = "FARGATE"
 
   network_configuration {
@@ -227,12 +196,41 @@ resource "aws_ecs_service" "backend" {
     assign_public_ip = false
   }
 
-  service_registries {
-    registry_arn = aws_service_discovery_service.backend.arn
+  load_balancer {
+    target_group_arn = aws_lb_target_group.backend.arn
+    container_name   = "backend"
+    container_port   = var.backend_port
   }
 
   tags = {
     Name = "${var.project_name}-${var.environment}-backend-service"
+  }
+}
+
+resource "aws_appautoscaling_target" "frontend" {
+  max_capacity       = 10
+  min_capacity       = 1
+  resource_id        = "service/${aws_ecs_cluster.etherstaff.name}/${aws_ecs_service.frontend.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  service_namespace  = "ecs"
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-frontend-scaling-target"
+  }
+}
+
+resource "aws_appautoscaling_policy" "frontend_cpu" {
+  name               = "${var.project_name}-${var.environment}-frontend-cpu-scaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.frontend.resource_id
+  scalable_dimension = aws_appautoscaling_target.frontend.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.frontend.service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value = 50.0
   }
 }
 
@@ -248,7 +246,6 @@ resource "aws_appautoscaling_target" "backend" {
   }
 }
 
-# Auto Scaling Policy for Backend (CPU)
 resource "aws_appautoscaling_policy" "backend_cpu" {
   name               = "${var.project_name}-${var.environment}-backend-cpu-scaling"
   policy_type        = "TargetTrackingScaling"
