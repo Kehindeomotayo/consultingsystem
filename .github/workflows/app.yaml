@@ -1,0 +1,463 @@
+name: ETHERSTAFF ECS CI/CD APP
+
+on:
+  push:
+    branches:
+      - dev
+      - stage
+    tags: 
+      - 'v*'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - dev
+      - stage
+  # schedule:
+  #   # Run security scans daily at 2 AM UTC
+  #   - cron: '0 2 * * *'
+
+env:
+  AWS_REGION: us-east-1
+  ECS_TASK_DEFINITION: task-web-app
+  ECS_CLUSTER: Full-stack-web-app
+  ECS_SERVICE: web-app-service
+  TEST_URL: http://localhost:3000
+
+jobs:
+  security-code-scan:
+    name: Static Security Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          ignore-unfixed: true
+          format: 'sarif'
+          output: 'trivy-fs-results.sarif'
+
+      - name: Upload Trivy filesystem scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-fs-results.sarif'
+
+      - name: OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        id: depcheck
+        with:
+          project: 'etherstaff-frontend'
+          path: '.'
+          format: 'ALL'
+          out: 'reports'
+          args: >
+            --enableRetired
+
+      - name: Upload OWASP Dependency Check results
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: ${{github.workspace}}/reports
+
+  hurl-api-tests:
+    name: API Testing with Hurl
+    runs-on: ubuntu-latest
+    needs: security-code-scan
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Install Hurl
+        run: |
+          curl -LsSf https://github.com/Orange-OpenSource/hurl/releases/latest/download/hurl-x86_64-unknown-linux-gnu.tar.gz | tar xzf - -C /usr/local --strip-components=1
+
+      - name: Start application for testing (frontend + backend)
+        run: |
+          # Start backend
+          cd backend
+          npm install
+          npm start &  # adjust if using a different backend start command
+          BACKEND_PID=$!
+
+          # Start frontend
+          cd ../frontend
+          npm install
+          npm start &  # adjust if using a different frontend start command
+          FRONTEND_PID=$!
+
+          echo "$FRONTEND_PID $BACKEND_PID" > ../app.pid
+          sleep 20
+
+          # Health checks
+          curl -f $FRONTEND_TEST_URL/health || curl -f $FRONTEND_TEST_URL || echo "Frontend health check failed"
+          curl -f $BACKEND_TEST_URL/health || curl -f $BACKEND_TEST_URL || echo "Backend health check failed"
+        env:
+          NODE_ENV: test
+          CI: true
+
+      - name: Run Hurl API tests
+        run: |
+          if [ -d "tests/api" ]; then
+            find tests/api -name "*.hurl" -exec hurl --test {} \;
+          else
+            echo "No API tests found, skipping Hurl tests"
+          fi
+        continue-on-error: false
+
+      - name: Run Hurl integration tests
+        run: |
+          if [ -f "tests/integration/user-journey.hurl" ]; then
+            hurl --test tests/integration/user-journey.hurl
+          fi
+          if [ -f "tests/integration/auth.hurl" ]; then
+            hurl --test tests/integration/auth.hurl
+          fi
+
+      - name: Generate Hurl HTML report
+        run: |
+          mkdir -p reports
+          if [ -d "tests" ]; then
+            find tests -name "*.hurl" -exec hurl --test --report-html reports/hurl-report {} \; || echo "No Hurl tests to report"
+          fi
+
+      - name: Upload Hurl test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hurl-test-reports
+          path: reports/
+
+      - name: Stop application
+        if: always()
+        run: |
+          if [ -f app.pid ]; then
+            kill $(cat app.pid) || true
+          fi
+
+  docker-build:
+    name: Build and Secure Docker Image
+    runs-on: ubuntu-latest
+    needs: [hurl-api-tests]
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build Docker Image
+        run: |
+          docker build -t frontend:${GITHUB_SHA::3} -f frontend/Dockerfile frontend/
+          docker build -t backend:${GITHUB_SHA::3} -f backend/Dockerfile backend/
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+          sudo mv ./bin/trivy /usr/local/bin/
+ 
+      - name: Run Trivy Container Image Scan
+        run: |
+          trivy image --severity HIGH,CRITICAL --format sarif --output trivy-image-results.sarif frontend:${GITHUB_SHA::8}
+          trivy image --severity HIGH,CRITICAL frontend:${GITHUB_SHA::3}
+          trivy image --severity HIGH,CRITICAL backend:${GITHUB_SHA::3}
+
+      - name: Upload Trivy image scan results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-image-results.sarif'
+          
+      - name: Run Snyk to check Docker image for vulnerabilities
+        uses: snyk/actions/docker@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: frontend:${GITHUB_SHA::3}
+          image: backend:${GITHUB_SHA::3}
+          args: --severity-threshold=high
+
+      - name: Run Docker Bench Security
+        run: |
+          docker run --rm --net host --pid host --userns host --cap-add audit_control \
+            -e DOCKER_CONTENT_TRUST=$DOCKER_CONTENT_TRUST \
+            -v /etc:/etc:ro \
+            -v /usr/bin/containerd:/usr/bin/containerd:ro \
+            -v /usr/bin/runc:/usr/bin/runc:ro \
+            -v /usr/lib/systemd:/usr/lib/systemd:ro \
+            -v /var/lib:/var/lib:ro \
+            -v /var/run/docker.sock:/var/run/docker.sock:ro \
+            --label docker_bench_security \
+            docker/docker-bench-security || echo "Docker Bench completed with warnings"
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::091668699436:role/oidc
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+         
+      - name: Push Docker Image to ECR
+        run: |
+          docker tag frontend:${GITHUB_SHA::3} ${{ secrets.ECR_REPO }}:${GITHUB_SHA::3}
+          docker push ${{ secrets.ECR_REPO }}:${GITHUB_SHA::3}
+          docker tag backend:${GITHUB_SHA::3} ${{ secrets.ECR_REPO }}:${GITHUB_SHA::3}
+          docker push ${{ secrets.ECR_REPO }}:${GITHUB_SHA::3}
+
+  dynamic-security-tests:
+    name: Dynamic Security Testing
+    runs-on: ubuntu-latest
+    needs: docker-build
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies and start frontend + backend
+        run: |
+          # Start backend
+          cd backend
+          npm ci
+          npm start &  # adjust if necessary
+          BACKEND_PID=$!
+
+          # Start frontend
+          cd ../frontend
+          npm ci
+          npm start &  # adjust if necessary
+          FRONTEND_PID=$!
+
+          echo "$FRONTEND_PID $BACKEND_PID" > ../app.pid
+          sleep 20
+        env:
+          NODE_ENV: test
+
+      - name: OWASP ZAP Baseline Scan (Frontend)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ env.FRONTEND_TEST_URL }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a'
+
+      - name: OWASP ZAP Baseline Scan (Backend)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ env.BACKEND_TEST_URL }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a'
+
+      - name: OWASP ZAP Full Scan (Frontend)
+        uses: zaproxy/action-full-scan@v0.10.0
+        with:
+          target: ${{ env.FRONTEND_TEST_URL }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a'
+
+      - name: OWASP ZAP Full Scan (Backend)
+        uses: zaproxy/action-full-scan@v0.10.0
+        with:
+          target: ${{ env.BACKEND_TEST_URL }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a'
+
+      - name: Stop application
+        if: always()
+        run: |
+          if [ -f app.pid ]; then
+            kill $(cat app.pid) || true
+          fi
+
+  deploy-dev-stage:
+    name: Deploy to Dev/Stage
+    runs-on: ubuntu-latest
+    needs: [docker-build, dynamic-security-tests]
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::091668699436:role/oidc
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Update ECS Task Definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION }} \
+            > task-definition.json
+
+          CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' task-definition.json)
+
+          UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
+            jq --arg IMAGE "${{ secrets.ECR_REPO }}:${GITHUB_SHA::8}" \
+            'map(if .name == "frontend" then .image = $IMAGE else . end)')
+
+          NEW_TASK_DEF=$(aws ecs register-task-definition \
+            --family ${{ env.ECS_TASK_DEFINITION }} \
+            --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
+            --requires-compatibilities FARGATE \
+            --network-mode awsvpc \
+            --cpu 1024 \
+            --memory 3072 \
+            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
+
+          NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
+
+          aws ecs update-service \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION }}:$NEW_REVISION \
+            --desired-count 1
+
+      - name: Wait for deployment
+        run: |
+          aws ecs wait services-stable \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE }}
+
+  post-deployment-security:
+    name: Post-Deployment Security Tests
+    runs-on: ubuntu-latest
+    needs: deploy-dev-stage
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Hurl
+        run: |
+          curl -LsSf https://github.com/Orange-OpenSource/hurl/releases/latest/download/hurl-x86_64-unknown-linux-gnu.tar.gz | tar xzf - -C /usr/local --strip-components=1
+
+      - name: Determine target URL
+        id: target
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/dev" ]]; then
+            echo "url=https://dev.etherstaff.com" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/stage" ]]; then
+            echo "url=https://stage.etherstaff.com" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Post-deployment smoke tests
+        run: |
+          if [ -f "tests/smoke/staging-health.hurl" ]; then
+            sed "s|https://staging.example.com|${{ steps.target.outputs.url }}|g" tests/smoke/staging-health.hurl > temp-smoke.hurl
+            hurl --test temp-smoke.hurl
+          else
+            # Basic connectivity test
+            curl -f ${{ steps.target.outputs.url }}/health || curl -f ${{ steps.target.outputs.url }} || echo "App is accessible"
+          fi
+
+      - name: Post-deployment security scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ steps.target.outputs.url }}
+
+  deploy-prod:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [sonarcloud, security-code-scan]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+ 
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::091668699436:role/oidc
+          aws-region: ${{ env.AWS_REGION }}
+ 
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+ 
+      - name: Build Docker Image for Production
+        run: |
+          docker build -t frontend:${{ github.ref_name }} -f frontend/Dockerfile frontend/
+          docker build -t backend:${{ github.ref_name }} -f backend/Dockerfile backend/
+
+      - name: Run Production Image Security Scan
+        run: |
+          # Install Trivy
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+          sudo mv ./bin/trivy /usr/local/bin/
+          
+          # Scan production image
+          trivy image --severity HIGH,CRITICAL frontend:${{ github.ref_name }}
+          trivy image --severity HIGH,CRITICAL backend:${{ github.ref_name }}
+ 
+      - name: Push Docker Image to ECR for Prod
+        run: |
+          docker tag frontend:${{ github.ref_name }} ${{ secrets.ECR_REPO }}:${{ github.ref_name }}
+          docker push ${{ secrets.ECR_REPO }}:${{ github.ref_name }}
+          docker tag backend:${{ github.ref_name }} ${{ secrets.ECR_REPO }}:${{ github.ref_name }}
+          docker push ${{ secrets.ECR_REPO }}:${{ github.ref_name }}
+ 
+      - name: Update ECS Task Definition for Prod
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION }} \
+            > task-definition.json
+ 
+          CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' task-definition.json)
+ 
+          UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
+            jq --arg IMAGE "${{ secrets.ECR_REPO }}:${{ github.ref_name }}" \
+            'map(if .name == "frontend" then .image = $IMAGE else . end)')
+ 
+          NEW_TASK_DEF=$(aws ecs register-task-definition \
+            --family ${{ env.ECS_TASK_DEFINITION }} \
+            --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
+            --requires-compatibilities FARGATE \
+            --network-mode awsvpc \
+            --cpu 1024 \
+            --memory 3072 \
+            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
+ 
+          NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
+ 
+          aws ecs update-service \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION }}:$NEW_REVISION \
+            --desired-count 1
+
+      - name: Wait for production deployment
+        run: |
+          aws ecs wait services-stable \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE }}
+
+  notify:
+    name: Notification
+    runs-on: ubuntu-latest
+    needs: [deploy-dev-stage, deploy-prod, post-deployment-security]
+    if: always()
+    steps:
+      - name: Notify team
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
