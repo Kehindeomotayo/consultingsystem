@@ -89,6 +89,7 @@ export default function DoctorList() {
 
                             <button
                                 onClick={() => setMessagingDoctor(doctor)}
+                                // fix when null to do!!!
                                 className="p-2 bg-green-100 hover:bg-green-200 rounded-full transition"
                                 aria-label="Message Doctor"
                                 title="Message Doctor"

@@ -44,7 +44,7 @@ export default function MessagesPage({ onClose }) {
         if (!other) {
             return {
                 name: 'General Consultation',
-                avatar: '',
+                avatar: '/uploads/avatars/c049a691-c9c6-4b82-838b-f36a2b63f6dc-1747811386705-734928388.jpg',
             };
         }
     

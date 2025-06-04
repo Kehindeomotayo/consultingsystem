@@ -10,6 +10,7 @@ export default function GeneralConsultationList({ onSelect }) {
       try {
         const res = await fetch('/api/consultations');
         const data = await res.json();
+        console.log(data);
         setConsultations(data);
         console.log('Fetched consultations:', data);
       } catch (error) {

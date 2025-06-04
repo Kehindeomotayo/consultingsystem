@@ -66,8 +66,19 @@ export default function ChatWindow({ conversation, goBack }) {
   const otherUser = conversation.patientId === user.userId
     ? conversation.doctor
     : conversation.patient;
-  const profile = otherUser.role === 'doctor' ? otherUser.doctorProfile : otherUser.patientProfile;
-  const name = `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile.firstName} ${profile.lastName}`;
+  if (!otherUser) {
+    return {
+      name: 'General Consultation',
+      avatar: '/uploads/avatars/c049a691-c9c6-4b82-838b-f36a2b63f6dc-1747811386705-734928388.jpg',
+    };
+  }
+
+  const profile = otherUser?.role === 'doctor'
+    ? otherUser?.doctorProfile
+    : otherUser?.patientProfile;
+
+  const name = `${otherUser?.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim();
+  // const name = `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile.firstName} ${profile.lastName}`;
   const avatar = profile.avatar || '/images/patient2.jpg';
 
   return (
@@ -77,7 +88,7 @@ export default function ChatWindow({ conversation, goBack }) {
         <Image
           width={58} height={58}
           src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${avatar}`} alt={name} className="w-12 h-12 rounded-full" />
-        
+
         <span className="font-semibold">{name}</span>
       </div>
 
