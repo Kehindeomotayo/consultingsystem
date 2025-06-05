@@ -39,25 +39,23 @@ export default function MessagesPage({ onClose }) {
         const other = conversation.patientId === user?.userId
             ? conversation.doctor
             : conversation.patient;
-    
-        // If 'other' is null or undefined, return a generic fallback
+
         if (!other) {
             return {
                 name: 'General Consultation',
-                avatar: '/uploads/avatars/c049a691-c9c6-4b82-838b-f36a2b63f6dc-1747811386705-734928388.jpg',
+                avatar: '/uploads/avatars/default-avatar.jpg', // Use a safe fallback image
             };
         }
-    
+
         const profile = other?.role === 'doctor'
             ? other?.doctorProfile
             : other?.patientProfile;
-    
+
         return {
             name: `${other?.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim(),
-            avatar: profile?.avatar || '',
+            avatar: profile?.avatar || '/uploads/avatars/default-avatar.jpg',
         };
     };
-    
 
     return (
         <div className="bg-white shadow rounded-xl p-4">
@@ -66,7 +64,7 @@ export default function MessagesPage({ onClose }) {
                     <div className="p-2 overflow-y-auto w-full">
                         <h2 className="text-xl font-semibold mb-4">Messages</h2>
                         {conversations.map((conv) => {
-                            const otherUser = getOtherUser(conv);
+                            const { name, avatar } = getOtherUser(conv);
                             const lastMessage = conv.messages?.[0];
 
                             return (
@@ -75,20 +73,29 @@ export default function MessagesPage({ onClose }) {
                                     className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-indigo-100 m-1 cursor-pointer"
                                     onClick={() => setSelectedChat(conv)}
                                 >
-                                    <Image 
-                                    width={58} height={58}
-                                    src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${otherUser.avatar}`} alt={otherUser.name} className="w-12 h-12 rounded-full" />
+                                    <Image
+                                        width={58}
+                                        height={58}
+                                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${avatar}`}
+                                        alt={name}
+                                        className="w-12 h-12 rounded-full object-cover"
+                                    />
                                     <div className="flex-1">
-                                        <h3 className="font-semibold">{otherUser.name}</h3>
-                                        <p className="text-sm text-gray-500 truncate">{lastMessage?.content || 'No messages yet'}</p>
+                                        <h3 className="font-semibold">{name}</h3>
+                                        <p className="text-sm text-gray-500 truncate">
+                                            {lastMessage?.content || 'No messages yet'}
+                                        </p>
                                     </div>
-                                    <span className="text-xs text-gray-400">{/* lastMessage?.time || '' */}</span>
+                                    {/* Optional timestamp can be placed here */}
                                 </div>
                             );
                         })}
                     </div>
                 ) : (
-                    <ChatWindow conversation={selectedChat} goBack={() => setSelectedChat(null)} />
+                    <ChatWindow
+                        conversation={selectedChat}
+                        goBack={() => setSelectedChat(null)}
+                    />
                 )}
             </div>
         </div>

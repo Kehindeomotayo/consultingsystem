@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import ChatWindow from './ChatWindow';
+import ChatWindow from './ChatWindowModal';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
