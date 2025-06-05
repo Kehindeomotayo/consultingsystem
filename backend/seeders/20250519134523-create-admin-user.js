@@ -18,6 +18,7 @@ module.exports = {
                 last_name: "Admin",
                 role: 'admin',
                 is_admin: true,
+                is_verified: true,
                 admin_privileges: ['manage_users', 'manage_content', 'view_analytics', 'system_config'],
                 created_at: new Date(),
                 updated_at: new Date()
