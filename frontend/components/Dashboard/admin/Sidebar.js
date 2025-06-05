@@ -92,6 +92,11 @@ export const Sidebar = () => {
             icon: <Calendar size={20} />,
             title: "Consultations",
         },
+        {
+            href: "/dashboard/admin/support",
+            icon: <Users size={20} />,
+            title: "Support",
+        },
     ];
 
     return (
