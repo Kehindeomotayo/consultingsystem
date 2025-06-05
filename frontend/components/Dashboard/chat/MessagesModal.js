@@ -115,12 +115,13 @@ export default function MessagesModal({ recipient = null, onClose }) {
                     <div className="p-4 overflow-y-auto w-full">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-xl font-semibold">Messages</h2>
-                            <button
+                           {/* unnecessary for now  */}
+                            {/* <button
                                 onClick={() => setShowDoctorList(true)}
                                 className="bg-indigo-600 text-white m-3 p-2 rounded hover:bg-indigo-700"
                             >
                                 + New Chat
-                            </button>
+                            </button> */}
                         </div>
 
                         {!showDoctorList ? (
