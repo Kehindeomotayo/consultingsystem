@@ -3,13 +3,13 @@
 
 import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
+import { useRouter } from 'next/navigation'; 
 
 export default function GeneralConsultationForm() {
-
+  const router = useRouter();
   const userData = useAuthStore((state) => state.user);
-
   const user = userData?.profile || null;
-  console.log('User Data:', user);
+
   const [issue, setIssue] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,10 +32,8 @@ export default function GeneralConsultationForm() {
         })
       });
 
-
       if (!res.ok) throw new Error('Submission failed');
-      setSubmitted(true);
-      setIssue('');
+      router.push('/dashboard/patient/messages');
     } catch (error) {
       console.error(error);
     } finally {
@@ -46,26 +44,20 @@ export default function GeneralConsultationForm() {
   return (
     <div className="bg-white p-4 rounded shadow-md mb-6">
       <h2 className="text-lg font-semibold mb-2">Post a General Consultation</h2>
-      {submitted ? (
-        <p className="text-green-600">Your consultation has been submitted.</p>
-      ) : (
-        <>
-          <textarea
-            rows={4}
-            className="w-full p-2 border border-gray-300 rounded mb-2"
-            placeholder="Describe your health issue or question..."
-            value={issue}
-            onChange={(e) => setIssue(e.target.value)}
-          />
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? 'Submitting...' : 'Submit'}
-          </button>
-        </>
-      )}
+      <textarea
+        rows={4}
+        className="w-full p-2 border border-gray-300 rounded mb-2"
+        placeholder="Describe your health issue or question..."
+        value={issue}
+        onChange={(e) => setIssue(e.target.value)}
+      />
+      <button
+        onClick={handleSubmit}
+        disabled={loading}
+        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+      >
+        {loading ? 'Submitting...' : 'Submit'}
+      </button>
     </div>
   );
 }
