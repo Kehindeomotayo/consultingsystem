@@ -119,7 +119,6 @@ io.on('connection', (socket) => {
     socket.on('send-support-message', async ({ room, content }) => {
         try {
             // Save message to database if needed
-            console.log(socket.user)
             const message = {
                 room,
                 senderId: socket.user.id,

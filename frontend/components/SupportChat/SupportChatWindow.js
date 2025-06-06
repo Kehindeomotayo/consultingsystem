@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { X, Send } from 'lucide-react';
 import { useSocket } from '@/context/SocketContext';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function SupportChatWindow({ onClose }) {
     const [messages, setMessages] = useState([]);
@@ -14,6 +15,10 @@ export default function SupportChatWindow({ onClose }) {
     const [agent, setAgent] = useState(null);
     const messagesEndRef = useRef(null);
     const { socket, isConnected } = useSocket();
+
+    const userData = useAuthStore((state) => state.user);
+
+    const user = userData?.profile || null;
 
     // Memoized event handlers
     const handleSupportStatus = useCallback((data) => {
@@ -42,6 +47,7 @@ export default function SupportChatWindow({ onClose }) {
 
     // Join support effect
     useEffect(() => {
+        console.log('SupportChatWindow mounted')
         if (!socket) return;
 
         const joinSupport = () => {
@@ -127,13 +133,13 @@ export default function SupportChatWindow({ onClose }) {
                 {messages.map((msg, i) => (
                     <div
                         key={i}
-                        className={`mb-2 ${msg.senderId === socket?.user?.id ? 'text-right' : 'text-left'}`}
+                        className={`mb-2 ${msg.senderId === user.userId ? 'text-right' : 'text-left'}`}
                     >
-                        <div className={`inline-block p-2 rounded-lg ${msg.senderId === socket?.user?.id ? 'bg-blue-100 text-blue-900' : 'bg-gray-100 text-gray-900'}`}>
+                        <div className={`inline-block p-2 rounded-lg ${msg.senderId === user.userId ? 'bg-blue-100 text-blue-900' : 'bg-gray-100 text-gray-900'}`}>
                             {msg.content}
                         </div>
                         <div className="text-xs text-gray-500 mt-1">
-                            {msg.senderId === socket?.user?.id ? 'You' : msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString()}
+                            {msg.senderId === user.userId ? 'You' : msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString()}
                         </div>
                     </div>
                 ))}

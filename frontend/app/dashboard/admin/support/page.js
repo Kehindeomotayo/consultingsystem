@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Send } from 'lucide-react';
 import { MessageSquare, User } from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function AdminSupportPage() {
     const [activeRequests, setActiveRequests] = useState([]);
@@ -15,6 +16,8 @@ export default function AdminSupportPage() {
     const [messages, setMessages] = useState([]);
     const [message, setMessage] = useState('');
     const { socket, isConnected } = useSocket();
+
+    const user = useAuthStore((state) => state.user);
 
     useEffect(() => {
         console.log('Socket connected:', socket);
@@ -103,13 +106,13 @@ export default function AdminSupportPage() {
                                 {messages.map((msg, i) => (
                                     <div
                                         key={i}
-                                        className={`mb-2 ${msg.senderId === socket?.user?.id ? 'text-right' : 'text-left'}`}
+                                        className={`mb-2 ${msg.senderId === user.id ? 'text-right' : 'text-left'}`}
                                     >
-                                        <div className={`inline-block p-2 rounded-lg ${msg.senderId === socket?.user?.id ? 'bg-blue-100 text-blue-900' : 'bg-gray-100 text-gray-900'}`}>
+                                        <div className={`inline-block p-2 rounded-lg ${msg.senderId === user.id ? 'bg-blue-100 text-blue-900' : 'bg-gray-100 text-gray-900'}`}>
                                             {msg.content}
                                         </div>
                                         <div className="text-xs text-gray-500 mt-1">
-                                            {msg.senderId === socket?.user?.id ? 'You' : msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString()}
+                                            {msg.senderId === user.id ? 'You' : msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString()}
                                         </div>
                                     </div>
                                 ))}
