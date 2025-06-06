@@ -9,6 +9,7 @@ const logger = require('./utils/logger');
 const Consultation = require('./models/consultation');
 const Message = require('./models/message');
 const { sendNotification } = require('./controllers/notificationController');
+const SupportTicket = require('./models/supportTicket');
 
 const SUPPORT_ROOM = 'support_room';
 const ADMIN_ROLE = 'admin';
@@ -60,6 +61,58 @@ io.on('connection', (socket) => {
     console.log(`User ${socket.user.id} connected`);
 
     console.log(`User ${JSON.stringify(socket.user)} role: ${socket.user.role}`);
+
+    socket.on('request-support', async ({ subject, description, category }) => {
+        try {
+            // Create new support ticket
+            const ticket = await SupportTicket.create({
+                userId: socket.user.id,
+                subject,
+                description,
+                category,
+                status: 'open'
+            });
+
+            // Create associated consultation
+            const consultation = await Consultation.create({
+                patientId: socket.user.id,
+                type: 'support',
+                status: 'pending',
+                supportTicketId: ticket.id
+            });
+
+            // Update ticket with consultation ID
+            await ticket.update({ consultationId: consultation.id });
+
+            // Join support room
+            const supportRoom = `support_ticket_${ticket.id}`;
+            socket.join(supportRoom);
+
+            // Notify available agents
+            io.to('support_agents').emit('new-ticket', {
+                ticketId: ticket.id,
+                userId: socket.user.id,
+                userInfo: {
+                    name: socket.user.name,
+                    email: socket.user.email
+                },
+                subject,
+                category,
+                room: supportRoom,
+                createdAt: ticket.createdAt
+            });
+
+            socket.emit('ticket-created', {
+                ticketId: ticket.id,
+                room: supportRoom,
+                status: 'Waiting for agent assignment'
+            });
+
+        } catch (error) {
+            console.error('Error creating support ticket:', error);
+            socket.emit('support-error', { error: 'Failed to create support ticket' });
+        }
+    });
 
     socket.on('join-support', async () => {
         try {

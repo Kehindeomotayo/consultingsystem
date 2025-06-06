@@ -1,32 +1,26 @@
-// components/SupportChat/SupportChatButton.js
 'use client';
-import { useState, useRef } from 'react';
+
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { MessageSquare } from 'lucide-react';
-import SupportChatWindow from './SupportChatWindow';
+import { MessageSquare, X } from 'lucide-react';
+import SupportRequestModal from './SupportRequestModal';
 
 export default function SupportChatButton() {
     const [isOpen, setIsOpen] = useState(false);
-    const isProcessing = useRef(false);
-
-    const handleClick = () => {
-        if (isProcessing.current) return;
-        isProcessing.current = true;
-        setIsOpen(true);
-        setTimeout(() => {
-            isProcessing.current = false;
-        }, 1000); // 1 second cooldown
-    };
 
     return (
         <>
             <Button
-                onClick={handleClick}
-                className="fixed bottom-20 right-6 rounded-full p-4 shadow-lg cursor-pointer"
+                onClick={() => setIsOpen(true)}
+                className="fixed bottom-20 right-6 rounded-full p-4 shadow-lg z-50"
+                variant="default"
+                size="lg"
             >
                 <MessageSquare className="h-6 w-6" />
+                <span className="sr-only">Get Support</span>
             </Button>
-            {isOpen && <SupportChatWindow onClose={() => setIsOpen(false)} />}
+
+            <SupportRequestModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
         </>
     );
 }
