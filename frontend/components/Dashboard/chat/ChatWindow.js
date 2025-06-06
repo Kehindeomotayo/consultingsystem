@@ -53,11 +53,11 @@ export default function ChatWindow({ conversation, goBack }) {
         content: input,
       };
 
-      socket.emit('send-message', message);
-      setMessages((prev) => [...prev, { ...message, from: 'me', time: 'Now' }]);
-      setInput('');
+      socket.emit('send-message', message); // let server broadcast it back
+      setInput(''); // just clear the input
     }
   };
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

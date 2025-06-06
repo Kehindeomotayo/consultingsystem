@@ -15,6 +15,10 @@ export default function ChatWindowModal({ conversation }) {
   const consultationId = conversation.id;
 
   useEffect(() => {
+    console.log('Conversation received in ChatWindowModal:', conversation);
+  }, [conversation]);
+
+  useEffect(() => {
     const fetchMessages = async () => {
       try {
         const res = await fetch(`/api/consultations/${consultationId}/messages`);
@@ -53,9 +57,8 @@ export default function ChatWindowModal({ conversation }) {
         content: input,
       };
 
-      socket.emit('send-message', message);
-      setMessages((prev) => [...prev, { ...message, from: 'me', time: 'Now' }]);
-      setInput('');
+      socket.emit('send-message', message); // let server broadcast it back
+      setInput(''); // just clear the input
     }
   };
 
@@ -63,25 +66,26 @@ export default function ChatWindowModal({ conversation }) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+
   const otherUser = conversation.patientId === user.userId
     ? conversation.doctor
     : conversation.patient;
+
 
   const fallback = {
     name: 'General Consultation',
     avatar: '/uploads/avatars/default-avatar.jpg',
   };
 
-  const profile = otherUser?.role === 'doctor'
-    ? otherUser?.doctorProfile
-    : otherUser?.patientProfile;
+
+  const profile = otherUser?.doctorProfile || otherUser?.patientProfile || {};
 
   const name = otherUser
-    ? `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim()
+    ? `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile.firstName || 'Unknown'} ${profile.lastName || ''}`.trim()
     : fallback.name;
 
   const avatar = otherUser
-    ? profile?.avatar || '/images/patient2.jpg'
+    ? profile.avatar || '/images/patient2.jpg'
     : fallback.avatar;
 
   return (

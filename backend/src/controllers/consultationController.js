@@ -3,40 +3,51 @@ const { Op } = require('sequelize');
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
 
-// Start a new conversation
 exports.create = async (req, res) => {
     try {
-      const { patientId, doctorId = null, issue, type = 'text' } = req.body;
-  
-      if (!patientId || !issue || !type) {
-        return res.status(400).json({ error: 'Missing required fields' });
-      }
-  
-      // 1. Create consultation
-      const consultation = await Consultation.create({
-        patientId,
-        doctorId, // null for general
-        type,
-      });
-  
-      // 2. Create the initial message
-      await Message.create({
-        consultationId: consultation.id,
-        senderId: patientId,
-        content: issue,
-        type: type,
-      });
-  
-      res.status(201).json({
-        consultation,
-        message: 'Consultation and initial message created successfully',
-      });
+        const { patientId, doctorId = null, issue, type = 'text' } = req.body;
+
+        if (!patientId || !issue || !type) {
+            return res.status(400).json({ error: 'Missing required fields' });
+        }
+
+        // 1. Check if consultation already exists
+        // For general consultations, doctorId might be null, so check accordingly
+        let consultation = await Consultation.findOne({
+            where: {
+                patientId,
+                doctorId,
+            },
+        });
+
+        // 2. If no existing consultation, create a new one
+        if (!consultation) {
+            consultation = await Consultation.create({
+                patientId,
+                doctorId,
+                type,
+            });
+        }
+
+        // 3. Create a new message under this consultation
+        const message = await Message.create({
+            consultationId: consultation.id,
+            senderId: patientId,
+            content: issue,
+            type,
+        });
+
+        res.status(201).json({
+            consultation,
+            message,
+            message: 'Message sent successfully',
+        });
     } catch (error) {
-      console.error('Error creating consultation with message:', error);
-      res.status(500).json({ error: 'Internal server error' });
+        console.error('Error creating consultation with message:', error);
+        res.status(500).json({ error: 'Internal server error' });
     }
-  };
-  
+};
+
 exports.assignDoctor = async (req, res) => {
     try {
         const { consultationId, doctorId } = req.body;
