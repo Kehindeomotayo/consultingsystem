@@ -1,47 +1,44 @@
-"use client"
+"use client";
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 
 const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
-    const [socket, setSocket] = useState(null);
+    const socketRef = useRef(null);
     const [isConnected, setIsConnected] = useState(false);
 
     useEffect(() => {
-        // Initialize socket connection when component mounts
-        const socketInstance = io(process.env.NEXT_PUBLIC_BACKEND_URL, {
+        socketRef.current = io(process.env.NEXT_PUBLIC_BACKEND_URL, {
             withCredentials: true,
-            autoConnect: false, // Wait until we have auth token
+            autoConnect: false,
             reconnectionAttempts: 5,
             reconnectionDelay: 1000,
             transports: ['websocket'],
         });
 
-        setSocket(socketInstance);
+        const socket = socketRef.current;
 
-        socketInstance.on("connect", () => {
+        socket.on("connect", () => {
             console.log("✅ Socket connected");
             setIsConnected(true);
         });
 
-        socketInstance.on("disconnect", () => {
+        socket.on("disconnect", () => {
             console.log("❌ Socket disconnected");
             setIsConnected(false);
         });
 
-        socketInstance.connect();
+        socket.connect();
 
         return () => {
-            // Cleanup on unmount
-            socketInstance.disconnect();
+            socket.disconnect();
         };
     }, []);
 
-
     return (
-        <SocketContext.Provider value={{ socket, isConnected }}>
+        <SocketContext.Provider value={{ socket: socketRef.current, isConnected }}>
             {children}
         </SocketContext.Provider>
     );

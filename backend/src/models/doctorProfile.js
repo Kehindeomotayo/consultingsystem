@@ -51,7 +51,22 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
     licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
     yearsOfExperience: { type: DataTypes.INTEGER, field: 'years_of_experience' },
     education: DataTypes.TEXT,
-    hospitalAffiliation: { type: DataTypes.STRING, field: 'hospital_affiliation' }
+    hospitalAffiliation: { type: DataTypes.STRING, field: 'hospital_affiliation' },
+    cvUrl: { 
+        type: DataTypes.STRING,
+        field: 'cv_url',
+        allowNull: true,
+    },
+    isVerified: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_verified'
+    },
+    degreeCertificateUrl: {
+        type: DataTypes.STRING,
+        field: 'degree_certificate_url',
+        allowNull: true,
+    },
 }, {
     tableName: 'doctor_profiles',
     timestamps: true

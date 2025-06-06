@@ -5,6 +5,7 @@ import { SocketProvider } from "@/context/SocketContext";
 import { HeroProviders } from "@/components/providers/HeroProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import HydrationGuard from "@/components/HydrationGuard";
+import GlobalElements from "@/components/Layout/GlobalElements";
 
 // Use local Geist Sans
 const geistSans = localFont({
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
                         <SocketProvider>
                             <HeroProviders>
                                 {children}
+                                <GlobalElements />
                             </HeroProviders>
                         </SocketProvider>
                     </QueryProvider>

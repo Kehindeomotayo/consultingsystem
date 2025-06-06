@@ -61,7 +61,7 @@ export default function MessagesModal({ recipient = null, onClose }) {
             socket.on('new_conversation', handleNewConversation);
             return () => socket.off('new_conversation', handleNewConversation);
         }
-    }, [socket]);
+    }, [socket, handleStartNewChat, recipient, user]);
 
     const getOtherUser = (conversation) => {
         const other = conversation.patientId === user?.userId

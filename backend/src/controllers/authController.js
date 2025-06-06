@@ -11,7 +11,7 @@ const { Op } = require('sequelize');
 const sendEmail = require('../utils/sendEmail');
 
 const signToken = user => {
-    return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+    return jwt.sign({ id: user.id, role: user.role, name: user.firstName }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN
     });
 };
