@@ -7,6 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const consultationRoutes = require('./routes/consultations');
+const generalconsultationRoutes = require('./routes/generalConsultations');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
 const path = require('path');
@@ -54,6 +55,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/consultations', consultationRoutes);
+app.use('/api/generalconsultations', generalconsultationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 

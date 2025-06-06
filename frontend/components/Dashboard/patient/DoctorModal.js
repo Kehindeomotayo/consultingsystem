@@ -69,21 +69,26 @@ export default function DoctorProfileModal({ doctor, onClose }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
                   <Image
-                    src={doctor.avatar || '/images/default-avatar.png'}
-                    alt="Avatar"
+                    src={
+                      doctor?.avatar
+                        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${doctor.avatar}`
+                        : '/images/patient2.jpg'
+                    }
+                    alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
                     width={112}
                     height={112}
                     className="w-28 h-28 rounded-full object-cover shadow-md"
                   />
+
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Full Name</p>
                   <p>{fullName}</p>
                 </div>
-                <div>
+                {/* <div>
                   <p className="font-medium text-gray-600">Specialization</p>
                   <p>{doctor.specialization}</p>
-                </div>
+                </div> */}
                 <div>
                   <p className="font-medium text-gray-600">Phone</p>
                   <p>{doctor.phone}</p>
@@ -100,7 +105,7 @@ export default function DoctorProfileModal({ doctor, onClose }) {
             </div>
           </div>
         </div>
-      </div>  
+      </div>
     </div>
   );
 }

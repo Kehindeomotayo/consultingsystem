@@ -4,12 +4,16 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import DoctorProfileModal from './DoctorModal';
 import AppointmentModal from './AppointmentModal';
+import MessagesModal from '../chat/MessagesModal';
+
+import { Eye, CalendarCheck, MessageCircle } from 'lucide-react';
 
 export default function DoctorList() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedDoctor, setSelectedDoctor] = useState(null);
     const [bookingDoctor, setBookingDoctor] = useState(null);
+    const [messagingDoctor, setMessagingDoctor] = useState(null);
 
     useEffect(() => {
         const fetchDoctors = async () => {
@@ -42,57 +46,70 @@ export default function DoctorList() {
                         key={doctor.id}
                         className="bg-white shadow-md rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300"
                     >
-                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4 bg-indigo-200">
-                            {/* Optional background image or placeholder */}
-                        </div>
+                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4 bg-indigo-200"></div>
+
                         <div className="flex items-center -mt-12 justify-center">
                             <Image
-                                src={doctor.avatar || '/images/default-avatar.png'}
-                                alt={`${doctor.firstName} ${doctor.lastName}`}
+                                src={
+                                    doctor?.avatar
+                                        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${doctor.avatar}`
+                                        : '/images/patient2.jpg'
+                                }
+                                alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
                                 width={80}
                                 height={80}
                                 className="rounded-full border-4 border-white shadow-md z-50 object-cover"
                             />
                         </div>
+
                         <h3 className="text-lg font-bold text-center mt-2">
                             Dr. {doctor.firstName} {doctor.lastName}
                         </h3>
                         <p className="text-center text-sm text-gray-500">{doctor.specialization}</p>
                         <p className="text-sm mt-2 text-gray-600 line-clamp-3">{doctor.bio}</p>
 
-                        <div className="flex gap-2 mt-4">
+                        <div className="flex justify-around mt-4">
                             <button
                                 onClick={() => setSelectedDoctor(doctor)}
-                                className="flex-1 bg-indigo-500 text-white py-2 rounded-full text-sm font-semibold hover:bg-indigo-600 transition"
+                                className="p-2 bg-indigo-100 hover:bg-indigo-200 rounded-full transition"
+                                aria-label="View Profile"
+                                title="View Profile"
                             >
-                                View Profile
+                                <Eye className="w-5 h-5 text-indigo-600" />
                             </button>
+
                             <button
                                 onClick={() => setBookingDoctor(doctor)}
-                                className="flex-1 bg-purple-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-purple-700 transition"
+                                className="p-2 bg-purple-100 hover:bg-purple-200 rounded-full transition"
+                                aria-label="Book Appointment"
+                                title="Book Appointment"
                             >
-                                Book Appointment
+                                <CalendarCheck className="w-5 h-5 text-purple-600" />
                             </button>
+
                             <button
-                                onClick={() => alert('Message feature coming soon!')}
-                                // Replace with actual messaging functionality
-                                className="flex-1 bg-green-600 text-white py-2 rounded-full text-sm font-semibold hover:bg-green-700 transition"
+                                onClick={() => setMessagingDoctor(doctor)}
+                                // fix when null to do!!!
+                                className="p-2 bg-green-100 hover:bg-green-200 rounded-full transition"
+                                aria-label="Message Doctor"
+                                title="Message Doctor"
                             >
-                                Message
+                                <MessageCircle className="w-5 h-5 text-green-600" />
                             </button>
                         </div>
                     </div>
                 ))}
             </div>
 
-            {/* Profile Modal */}
+            {/* Modals */}
             {selectedDoctor && (
                 <DoctorProfileModal doctor={selectedDoctor} onClose={() => setSelectedDoctor(null)} />
             )}
-
-            {/* Appointment Modal */}
             {bookingDoctor && (
                 <AppointmentModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />
+            )}
+            {messagingDoctor && (
+                <MessagesModal recipient={messagingDoctor} onClose={() => setMessagingDoctor(null)} />
             )}
         </div>
     );

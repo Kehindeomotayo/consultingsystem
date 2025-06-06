@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import Navbar from '@/components/Dashboard/patient/Navbar';
 import Sidebar from '@/components/Dashboard/patient/Sidebar';
-import QuickActions from '@/components/Dashboard/patient/QuickActions';
-import DoctorSelection from '@/components/Dashboard/patient/DoctorSelection';
+// import QuickActions from '@/components/Dashboard/patient/QuickActions';
+// import DoctorSelection from '@/components/Dashboard/patient/DoctorSelection';
 import ConsultationWindow from '@/components/Dashboard/patient/ConsultationWindow';
+import DoctorList from '@/components/Dashboard/patient/DoctorList';
+import GeneralConsultationForm from '@/components/Dashboard/patient/GeneralConsultationForm';
 
 export default function BookAppointmentsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -17,10 +19,11 @@ export default function BookAppointmentsPage() {
       <div className="flex flex-col flex-1 w-full">
         <Navbar setSidebarOpen={setSidebarOpen} />
         <main className="p-4 space-y-6">
-          <QuickActions />
-
-          <DoctorSelection selectedDoctor={selectedDoctor} setSelectedDoctor={setSelectedDoctor} />
-          <ConsultationWindow selectedDoctor={selectedDoctor} />
+          {/* <QuickActions /> */}
+          <GeneralConsultationForm/>
+          <DoctorList />
+          {/* <DoctorSelection selectedDoctor={selectedDoctor} setSelectedDoctor={setSelectedDoctor} /> */}
+          <ConsultationWindow selectedDoctor={selectedDoctor} />          
         </main>
       </div>
     </div>

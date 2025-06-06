@@ -136,3 +136,10 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Terraform dependency package lock
+.terraform.lock.hcl
+.terraform
+terraform.tfstate
+terraform.tfstate.backup
+.infracost

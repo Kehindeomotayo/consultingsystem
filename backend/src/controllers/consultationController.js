@@ -6,31 +6,56 @@ const Message = require('../models/message');
 // Start a new conversation
 exports.create = async (req, res) => {
     try {
-        const { doctorId, type } = req.body;
-        const patientId = req.user.id;
+      const { patientId, doctorId = null, issue, type = 'text' } = req.body;
+  
+      if (!patientId || !issue || !type) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+  
+      // 1. Create consultation
+      const consultation = await Consultation.create({
+        patientId,
+        doctorId, // null for general
+        type,
+      });
+  
+      // 2. Create the initial message
+      await Message.create({
+        consultationId: consultation.id,
+        senderId: patientId,
+        content: issue,
+        type: type,
+      });
+  
+      res.status(201).json({
+        consultation,
+        message: 'Consultation and initial message created successfully',
+      });
+    } catch (error) {
+      console.error('Error creating consultation with message:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  };
+  
+exports.assignDoctor = async (req, res) => {
+    try {
+        const { consultationId, doctorId } = req.body;
 
-        // Check if conversation already exists
-        const existingConsultation = await Consultation.findOne({
-            where: { patientId, doctorId }
-        });
-
-        if (existingConsultation) {
-            return res.json(existingConsultation);
+        const consultation = await Consultation.findByPk(consultationId);
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found' });
         }
 
-        // Create new conversation
-        const consultation = await Consultation.create({
-            patientId,
-            doctorId,
-            type
-        });
+        consultation.doctorId = doctorId;
+        await consultation.save();
 
-        res.status(201).json(consultation);
+        res.json(consultation);
     } catch (error) {
-        console.error('Error creating conversation:', error);
+        console.error('Error assigning doctor:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
 };
+
 
 exports.getConsultation = async (req, res) => {
     try {
@@ -47,15 +72,27 @@ exports.getConsultation = async (req, res) => {
             },
             include: [
                 {
-                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    association: 'doctor',
                     attributes: ['id', 'email', 'role'],
-                    include: [{
-                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
-                        as: 'profile',
-                        attributes: { exclude: ['createdAt', 'updatedAt'] }
-                    }]
+                    include: [
+                        {
+                            association: 'doctorProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
+                },
+                {
+                    association: 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [
+                        {
+                            association: 'patientProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
                 }
             ]
+
         });
         if (!consultation) {
             return res.status(404).json({ error: 'Conversation not found' });
@@ -80,14 +117,24 @@ exports.getConsultations = async (req, res) => {
             },
             include: [
                 {
-                    association: req.user.role === 'patient' ? 'doctor' : 'patient',
+                    association: 'doctor',
                     attributes: ['id', 'email', 'role'],
-                    include: [{
-                        association: req.user.role === 'patient' ? 'doctorProfile' : 'patientProfile',
-                        as: 'profile',
-                        attributes: { exclude: ['createdAt', 'updatedAt'] }
-
-                    }]
+                    include: [
+                        {
+                            association: 'doctorProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
+                },
+                {
+                    association: 'patient',
+                    attributes: ['id', 'email', 'role'],
+                    include: [
+                        {
+                            association: 'patientProfile',
+                            attributes: { exclude: ['createdAt', 'updatedAt'] }
+                        }
+                    ]
                 },
                 {
                     association: 'messages',
@@ -95,6 +142,7 @@ exports.getConsultations = async (req, res) => {
                     order: [['createdAt', 'DESC']]
                 }
             ]
+
         });
 
         res.json(consultations);
