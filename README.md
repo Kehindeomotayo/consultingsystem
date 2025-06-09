@@ -1,4 +1,4 @@
-# Healthcare Consultation System
+# Medbridge Afrik Healthcare Consultation System
 
 A modern, web-based healthcare platform designed to connect patients across Africa with diaspora-based doctors, local laboratories, and pharmacies — enabling secure, real-time medical consultations and seamless healthcare service delivery.
 
@@ -52,3 +52,8 @@ Test result uploads by labs
 Prescription management for pharmacies
 
 Scalable backend with AWS integrations
+
+Subscription Management for patients
+
+Insuarance Partners management
+
