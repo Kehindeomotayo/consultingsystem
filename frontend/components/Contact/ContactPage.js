@@ -64,7 +64,7 @@ export default function ContactPage() {
             <Mail className="text-blue-800 w-6 h-6 mt-1" />
             <div>
               <h4 className="font-semibold text-blue-800">Email</h4>
-              <p className="text-gray-600">support@healthcareconnect.africa</p>
+              <p className="text-gray-600">support@medbridgeafrik.com</p>
             </div>
           </div>
           <div className="flex items-start gap-4">

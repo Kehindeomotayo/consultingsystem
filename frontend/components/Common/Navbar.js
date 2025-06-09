@@ -24,7 +24,7 @@ export default function Navbar() {
         <nav className="w-full px-6 py-4 bg-white border-b border-blue-100 shadow-sm fixed top-0 left-0 z-50">
             <div className="flex justify-between items-center max-w-7xl mx-auto">
                 <h1 className="text-2xl font-extrabold text-blue-700 tracking-tight">
-                    HealthConnect
+                    Medbridge Afrik
                 </h1>
 
                 {/* Desktop Menu */}

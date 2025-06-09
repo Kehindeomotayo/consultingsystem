@@ -15,7 +15,7 @@ const TermsAndConditions = () => {
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">Introduction</h2>
         <p>
-          Welcome to Accessible Healthcare for Africa! By accessing or using our platform, you agree to these Terms and Conditions. If you disagree with any part, you should refrain from using our services.
+          Welcome to Medbridge Afrik! By accessing or using our platform, you agree to these Terms and Conditions. If you disagree with any part, you should refrain from using our services.
         </p>
       </section>
 

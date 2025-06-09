@@ -33,7 +33,7 @@ export default function Footer() {
     >
       <div className="max-w-7xl mx-auto grid md:grid-cols-2 items-center gap-4">
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          © {new Date().getFullYear()} <span className="font-semibold text-blue-700 dark:text-blue-400">HealthConnect</span>. All rights reserved.
+          © {new Date().getFullYear()} <span className="font-semibold text-blue-700 dark:text-blue-400">Medbridge Afrik</span>. All rights reserved.
         </p>
 
         <div className="flex justify-center md:justify-end gap-4 text-sm text-gray-500 dark:text-gray-400">
