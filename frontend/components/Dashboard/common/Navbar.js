@@ -5,23 +5,30 @@ import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useLogout } from '@/hooks/useAuth';
+import { useLogout } from '@/hooks/useAuth'; // Only if logout hook is needed
 
-export default function Navbar({ setSidebarOpen }) {
+export default function Navbar({ setSidebarOpen, role = 'patient' }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const router = useRouter();
 
-   const { mutate: logoutUser } = useLogout();
+  const isDoctor = role === 'doctor';
+  const { mutate: logoutUser } = useLogout?.() || {};
 
-  const notifications = [
-    { id: 1, message: 'Your appointment with Dr. Kofi is confirmed.' },
-    { id: 2, message: 'New message from Dr. Wanjiku.' },
-    { id: 3, message: 'Your test results are available.' },
-  ];
+  const notifications = isDoctor
+    ? [
+        { id: 1, message: 'New message from patient John Doe.' },
+        { id: 2, message: 'Test result available for Mary Johnson' },
+        { id: 3, message: 'You have 2 new referrals' },
+      ]
+    : [
+        { id: 1, message: 'Your appointment with Dr. Kofi is confirmed.' },
+        { id: 2, message: 'New message from Dr. Wanjiku.' },
+        { id: 3, message: 'Your test results are available.' },
+      ];
 
   const handleLogout = () => {
-    logoutUser()
+    if (logoutUser) logoutUser(); // if useLogout hook is used
     router.push('/');
   };
 
@@ -31,7 +38,9 @@ export default function Navbar({ setSidebarOpen }) {
         <Menu className="h-6 w-6" />
       </button>
 
-      <h1 className="text-lg font-bold">Patient Dashboard</h1>
+      <h1 className="text-lg font-bold">
+        {isDoctor ? 'Doctor Dashboard' : 'Patient Dashboard'}
+      </h1>
 
       <div className="flex items-center space-x-4 relative">
         {/* Notification Bell */}
@@ -61,7 +70,7 @@ export default function Navbar({ setSidebarOpen }) {
                   </div>
                 ))}
               </div>
-              <Link href="/dashboard/patient/notifications">
+              <Link href={`/dashboard/${role}/notifications`}>
                 <div className="text-center text-sm py-2 text-red-600 hover:bg-gray-100 cursor-pointer">
                   View All
                 </div>
@@ -88,7 +97,7 @@ export default function Navbar({ setSidebarOpen }) {
               <ul className="text-sm text-gray-700">
                 <li>
                   <Link
-                    href="/dashboard/patient/profile"
+                    href={`/dashboard/${role}/profile`}
                     className="flex items-center px-4 py-2 hover:bg-gray-100"
                   >
                     <User className="w-4 mr-2" />
@@ -97,7 +106,7 @@ export default function Navbar({ setSidebarOpen }) {
                 </li>
                 <li>
                   <Link
-                    href="/dashboard/patient/settings"
+                    href={`/dashboard/${role}/settings`}
                     className="flex items-center px-4 py-2 hover:bg-gray-100"
                   >
                     <Settings className="w-4 mr-2" />

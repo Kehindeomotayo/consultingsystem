@@ -1,7 +1,7 @@
 'use client';
 
-import Navbar from '@/components/Dashboard/doctor/Navbar';
-import Sidebar from '@/components/Dashboard/doctor/Sidebar';
+import Navbar from '@/components/Dashboard/common/Navbar';
+import Sidebar from '@/components/Dashboard/common/Sidebar';
 import SummaryCards from '@/components/Dashboard/doctor/DoctorSummaryCards';
 import UpcomingAppointments from '@/components/Dashboard/doctor/UpcomingAppointments';
 import RecentConsultations from '@/components/Dashboard/doctor/RecentConsultations';
@@ -16,9 +16,11 @@ export default function DoctorDashboard() {
 
   return (
     <div className="flex min-h-screen bg-gray-100 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      {/* <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} /> */}
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} role="doctor" />
       <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
+        {/* <Navbar setSidebarOpen={setSidebarOpen} /> */}
+        <Navbar setSidebarOpen={setSidebarOpen} role="doctor" />
         <main className="p-4 space-y-6">
           <DoctorProfile/>
           <SummaryCards />

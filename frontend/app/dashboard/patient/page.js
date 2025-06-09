@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Navbar from '@/components/Dashboard/patient/Navbar';
-import Sidebar from '@/components/Dashboard/patient/Sidebar';
+import Navbar from '@/components/Dashboard/common/Navbar';
+import Sidebar from '@/components/Dashboard/common/Sidebar';
 import SummaryCards from '@/components/Dashboard/patient/PatientSummaryCards';
 import UpcomingAppointments from '@/components/Dashboard/patient/UpcomingAppointments';
 import RecentConsultations from '@/components/Dashboard/patient/RecentConsultations';
@@ -17,9 +17,10 @@ export default function PatientDashboard() {
     return (
         <RequireAuth requiredRole="patient">
             <div className="flex min-h-screen bg-gray-100 text-black">
-                <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+                <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} role="patient" />
+
                 <div className="flex flex-col flex-1 w-full">
-                    <Navbar setSidebarOpen={setSidebarOpen} />
+                    <Navbar setSidebarOpen={setSidebarOpen} role="patient" />
                     <main className="p-4 space-y-6">
                         <PatientProfile />
                         <SummaryCards />
