@@ -7,7 +7,7 @@ import Link from 'next/link';
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const patientLinks = [
     { name: 'Home', href: '/dashboard/patient', icon: Home },
-    { name: 'Appointments', href: '/dashboard/patient/appointments', icon: Calendar },
+    { name: 'Consultation', href: '/dashboard/patient/appointments', icon: Calendar },
     { name: 'Test Results', href: '/dashboard/patient/test-results', icon: FileText },
     { name: 'Prescription', href: '/dashboard/patient/prescription', icon: PillBottle },
     { name: 'Medical Reports', href: '/dashboard/patient/reports', icon: FolderArchive },

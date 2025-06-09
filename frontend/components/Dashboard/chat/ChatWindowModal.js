@@ -73,7 +73,7 @@ export default function ChatWindowModal({ conversation }) {
 
 
   const fallback = {
-    name: 'General Consultation',
+    name: 'New Consultation',
     avatar: '/uploads/avatars/default-avatar.jpg',
   };
 
