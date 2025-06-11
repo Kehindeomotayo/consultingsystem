@@ -9,7 +9,6 @@ const { validationResult } = require('express-validator');
 router.get('/me', protect, me);
 
 router.put('/me', protect, (req, res, next) => {
-    console.log(req.user);
     const validator = validators[req.user.role];
     if (!validator) return res.status(403).json({ error: "Unknown role" });
     return Promise.all(validator.map(v => v.run(req))).then(() => {

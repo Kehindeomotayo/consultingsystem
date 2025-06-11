@@ -10,6 +10,7 @@ const consultationRoutes = require('./routes/consultations');
 const generalconsultationRoutes = require('./routes/generalConsultations');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
+const supportRoutes = require('./routes/supportRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -58,5 +59,6 @@ app.use('/api/consultations', consultationRoutes);
 app.use('/api/generalconsultations', generalconsultationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/support', supportRoutes);
 
 module.exports = app;

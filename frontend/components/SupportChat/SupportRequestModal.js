@@ -1,6 +1,7 @@
 // components/Support/SupportRequestModal.js
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -10,13 +11,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/useToast';
 
 const SUPPORT_CATEGORIES = [
-    'Technical Issue',
-    'Billing Question',
-    'Account Help',
-    'General Inquiry'
+    { label: 'Technical Issue', value: 'technical' },
+    { label: 'Billing Question', value: 'billing' },
+    { label: 'Account Help', value: 'account' },
+    { label: 'General Inquiry', value: 'general' },
 ];
 
 export default function SupportRequestModal({ isOpen, onClose }) {
+    const router = useRouter();
     const { socket } = useSocket();
     const { toast } = useToast();
     const [form, setForm] = useState({
@@ -44,6 +46,7 @@ export default function SupportRequestModal({ isOpen, onClose }) {
                         variant: 'default'
                     });
                     onClose();
+                    router.push(`/support/tickets/${response.ticketId}`);
                 } else {
                     toast({
                         title: 'Error',
@@ -104,8 +107,8 @@ export default function SupportRequestModal({ isOpen, onClose }) {
                             </SelectTrigger>
                             <SelectContent className="max-h-60 overflow-y-auto bg-white">
                                 {SUPPORT_CATEGORIES.map((category) => (
-                                    <SelectItem key={category} value={category} className="cursor-pointer hover:bg-gray-300">
-                                        {category}
+                                    <SelectItem key={category.value} value={category.value} className="cursor-pointer hover:bg-gray-300">
+                                        {category.label}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
