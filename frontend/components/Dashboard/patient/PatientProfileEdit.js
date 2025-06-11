@@ -231,7 +231,7 @@ export default function PatientProfileEdit() {
                         required
                     />
                     <Select
-                        label="Bllod Type"
+                        label="Blood Type"
                         name="bloodType"
                         value={formData.bloodType}
                         onChange={handleChange}

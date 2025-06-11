@@ -122,7 +122,7 @@ const TermsAndConditions = () => {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-2">12. Contact</h2>
         <p>
-          For questions or support, please email us at <a href="mailto:support@healthcareforafrica.com" className="text-blue-600 underline">support@healthcareforafrica.com</a>.
+          For questions or support, please email us at <a href="mailto:support@medbridgeafrik.com" className="text-blue-600 underline">support@medbridgeafrik.com</a>.
         </p>
       </section>
     </div>
