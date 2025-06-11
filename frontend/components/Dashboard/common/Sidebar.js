@@ -13,11 +13,12 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
   const doctorLinks = [
     { name: 'Dashboard', href: '/dashboard/doctor', icon: FileText },
-    { name: 'Appointments', href: '/dashboard/doctor/consultations', icon: Calendar },
+    { name: 'Consultations', href: '/dashboard/doctor/consultations', icon: Calendar },
     { name: 'Messages', href: '/dashboard/doctor/messages', icon: MessageSquare },
     { name: 'Notifications', href: '/dashboard/doctor/notifications', icon: Bell },
     { name: 'Patient List', href: '/dashboard/doctor/patients', icon: UserPlus },
@@ -25,7 +26,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
 
   const patientLinks = [
     { name: 'Home', href: '/dashboard/patient', icon: Home },
-    { name: 'Consultation', href: '/dashboard/patient/appointments', icon: Calendar },
+    { name: 'Consultations', href: '/dashboard/patient/appointments', icon: Calendar },
     { name: 'Test Results', href: '/dashboard/patient/test-results', icon: FileText },
     { name: 'Prescription', href: '/dashboard/patient/prescription', icon: PillBottle },
     { name: 'Medical Reports', href: '/dashboard/patient/reports', icon: FolderArchive },
@@ -59,7 +60,13 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
               href="/"
               className="flex items-center space-x-2 p-2 hover:bg-gray-800 rounded cursor-pointer text-white font-semibold text-xl"
             >
-              Medbridge Afrik
+              <Image
+                src="/images/logo.png"
+                alt="Medbridge Afrik Logo"
+                width={80}
+                height={30}
+                priority
+              />
             </Link>
           </li>
           {links.map(({ name, href, icon: Icon }) => (
