@@ -71,7 +71,7 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
                     <p className="text-sm text-gray-600">{consultation.patient?.email || 'No email'}</p>
                     {latestMessage && (
                       <p className="text-sm mt-1 text-gray-500 italic truncate">
-                        "{latestMessage.content}" – {new Date(latestMessage.createdAt).toLocaleString()}
+                        &quot;{latestMessage.content}&quot; – {new Date(latestMessage.createdAt).toLocaleString()}
                       </p>
                     )}
                   </div>

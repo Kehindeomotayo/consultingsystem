@@ -10,6 +10,12 @@ const Consultation = require('./models/consultation');
 const Message = require('./models/message');
 const { sendNotification } = require('./controllers/notificationController');
 
+const SUPPORT_ROOM = 'support_room';
+const ADMIN_ROLE = 'admin';
+const SUPPORT_AGENT_ROLE = 'support_agent';
+
+const activeSupportUsers = new Map();
+
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
 app.set('port', port);
@@ -53,8 +59,104 @@ io.use((socket, next) => {
 io.on('connection', (socket) => {
     console.log(`User ${socket.user.id} connected`);
 
-    // join user to their personal room
-    // socket.join(`user_${socket.user.id}`);
+    console.log(`User ${JSON.stringify(socket.user)} role: ${socket.user.role}`);
+
+    socket.on('join-support', async () => {
+        try {
+            if (socket.user.role === ADMIN_ROLE || socket.user.role === SUPPORT_AGENT_ROLE) {
+                socket.join(SUPPORT_ROOM);
+                console.log(`Admin/Support ${socket.user.id} joined support room`);
+                socket.emit('support-status', { message: 'You are now available for support' });
+            } else {
+                // Create a unique room for each user's support session
+                if (activeSupportUsers.has(socket.user.id)) {
+                    socket.emit('support-error', { error: 'Already in support' });
+                    return;
+                }
+
+                activeSupportUsers.set(socket.user.id, {
+                    socketId: socket.id,
+                    joinedAt: new Date()
+                });
+
+                console.log(`User ${socket.user.id} joined support`);
+
+                const userSupportRoom = `user_support_${socket.user.id}`;
+                socket.join(userSupportRoom);
+
+                // Notify admins/support agents
+                io.to(SUPPORT_ROOM).emit('new-support-request', {
+                    userId: socket.user.id,
+                    userInfo: {
+                        name: socket.user.name,
+                        email: socket.user.email
+                    },
+                    room: userSupportRoom
+                });
+
+                socket.emit('support-status', {
+                    message: 'Support request received. An agent will be with you shortly.',
+                    room: userSupportRoom
+                });
+            }
+        } catch (error) {
+            console.error('Error joining support:', error);
+            socket.emit('support-error', { error: 'Failed to connect to support' });
+        }
+    });
+
+    socket.on('accept-support-request', ({ userId }) => {
+        if (socket.user.role === ADMIN_ROLE || socket.user.role === SUPPORT_AGENT_ROLE) {
+            const userSupportRoom = `user_support_${userId}`;
+            socket.join(userSupportRoom);
+            io.to(userSupportRoom).emit('support-accepted', {
+                agentId: socket.user.id,
+                agentName: socket.user.name
+            });
+        }
+    });
+
+    socket.on('send-support-message', async ({ room, content }) => {
+        try {
+            // Save message to database if needed
+            const message = {
+                room,
+                senderId: socket.user.id,
+                senderName: socket.user.name,
+                content,
+                timestamp: new Date()
+            };
+
+            // Broadcast to the specific support room
+            io.to(room).emit('new-support-message', message);
+
+            // Send notification to other participants
+            const recipients = Array.from(io.sockets.adapter.rooms.get(room)) || [];
+            recipients.forEach(recipientId => {
+                if (recipientId !== socket.id) {
+                    io.to(recipientId).emit('support-notification', {
+                        message: `New message from ${socket.user.name}`
+                    });
+                }
+            });
+        } catch (error) {
+            console.error('Error sending support message:', error);
+            socket.emit('support-error', { error: 'Failed to send message' });
+        }
+    });
+
+    socket.on('end-support-session', ({ room }) => {
+        io.to(room).emit('support-ended', {
+            message: 'The support session has ended'
+        });
+
+        if (activeSupportUsers.has(socket.user.id)) {
+            activeSupportUsers.delete(socket.user.id);
+            console.log(`User ${socket.user.id} left support`);
+        }
+        // Clean up rooms
+        socket.leave(room);
+    });
 
     // join consulttion rooms if needed
     socket.on('join-consultation', async (consultationId) => {
@@ -145,6 +247,7 @@ io.on('connection', (socket) => {
     const cleanup = () => {
         socket.removeAllListeners();
         socket.leave(`user_${socket.user.id}`);
+        activeSupportUsers.delete(socket.user.id);
     }
 
     // Handle disconnection

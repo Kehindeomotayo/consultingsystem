@@ -1,6 +1,12 @@
+const { Sequelize } = require('sequelize');
 const User = require('../models/user');
+const DoctorProfile = require('../models/doctorProfile');
+const LabProfile = require('../models/labProfile');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const Consultation = require('../models/consultation');
+const { Op } = require('sequelize');
+const { sequelize } = require('../config/database');
 
 exports.registerAdmin = async (req, res) => {
     // Verify current user is admin
@@ -12,46 +18,10 @@ exports.registerAdmin = async (req, res) => {
         const { email, password, name, privileges } = req.body;
 
         // Check if admin exists
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {// controllers/authController.js
-            exports.registerAdmin = async (req, res) => {
-                // Verify current user is admin
-                if (!req.user.isAdmin) {
-                    return res.status(403).json({ error: 'Unauthorized' });
-                }
-
-                try {
-                    const { email, password, name, privileges } = req.body;
-
-                    // Check if admin exists
-                    const existingUser = await User.findOne({ email });
-                    if (existingUser) {
-                        return res.status(400).json({ error: 'Email already in use' });
-                    }
-
-                    // Create admin user
-                    const admin = await User.create({
-                        email,
-                        password: await bcrypt.hash(password, 12),
-                        name,
-                        role: 'admin',
-                        isAdmin: true,
-                        adminPrivileges: privileges || []
-                    });
-
-                    res.status(201).json({
-                        message: 'Admin created successfully',
-                        user: {
-                            id: admin._id,
-                            email: admin.email,
-                            name: admin.name,
-                            role: admin.role
-                        }
-                    });
-                } catch (error) {
-                    res.status(500).json({ error: 'Admin creation failed' });
-                }
-            };
+        const existingUser = await User.findOne({
+            where: { email }
+        });
+        if (existingUser) {
             return res.status(400).json({ error: 'Email already in use' });
         }
 
@@ -68,7 +38,7 @@ exports.registerAdmin = async (req, res) => {
         res.status(201).json({
             message: 'Admin created successfully',
             user: {
-                id: admin._id,
+                id: admin.id,
                 email: admin.email,
                 name: admin.name,
                 role: admin.role
@@ -100,7 +70,9 @@ exports.getUserById = async (req, res) => {
     }
 
     try {
-        const user = await User.findById(req.params.id).select('-password');
+        const user = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password'] }
+        });
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
@@ -119,17 +91,25 @@ exports.updateUser = async (req, res) => {
     try {
         const { email, name, privileges } = req.body;
 
-        const user = await User.findByIdAndUpdate(req.params.id, {
-            email,
-            name,
-            adminPrivileges: privileges || []
-        }, { new: true }).select('-password');
-
-        if (!user) {
+        // First check if user exists
+        const existingUser = await User.findByPk(req.params.id);
+        if (!existingUser) {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        res.status(200).json(user);
+        // Update the user
+        await existingUser.update({
+            email,
+            name,
+            adminPrivileges: privileges || []
+        });
+
+        // Return updated user without password
+        const updatedUser = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password'] }
+        });
+
+        res.status(200).json(updatedUser);
     } catch (error) {
         res.status(500).json({ error: 'Failed to update user' });
     }
@@ -142,12 +122,403 @@ exports.deleteUser = async (req, res) => {
     }
 
     try {
-        const user = await User.findByIdAndDelete(req.params.id);
+        const user = await User.findByPk(req.params.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
+
+        await user.destroy();
         res.status(200).json({ message: 'User deleted successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete user' });
+    }
+};
+
+exports.getUserStats = async (req, res) => {
+    // Verify current user is admin
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        // Get the first day of current month
+        const firstDayOfMonth = new Date();
+        firstDayOfMonth.setDate(1);
+        firstDayOfMonth.setHours(0, 0, 0, 0);
+
+        // Get the first day of previous month
+        const firstDayOfLastMonth = new Date();
+        firstDayOfLastMonth.setMonth(firstDayOfLastMonth.getMonth() - 1);
+        firstDayOfLastMonth.setDate(1);
+        firstDayOfLastMonth.setHours(0, 0, 0, 0);
+
+        // Execute all queries in parallel
+        const [
+            totalPatients,
+            totalDoctors,
+            totalConsultations,
+            newUsers,
+            lastMonthPatients,
+            lastMonthDoctors,
+            lastMonthConsultations,
+            lastMonthNewUsers
+        ] = await Promise.all([
+            // Current counts
+            User.count({ where: { role: 'patient' } }),
+            User.count({ where: { role: 'doctor' } }),
+            Consultation.count(),
+            User.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfMonth
+                    }
+                }
+            }),
+
+            // Previous month counts
+            User.count({
+                where: {
+                    role: 'patient',
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            User.count({
+                where: {
+                    role: 'doctor',
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            Consultation.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            }),
+            User.count({
+                where: {
+                    createdAt: {
+                        [Op.gte]: firstDayOfLastMonth,
+                        [Op.lt]: firstDayOfMonth
+                    }
+                }
+            })
+        ]);
+
+        // Calculate percentage trends
+        const calculateTrend = (current, previous) => {
+            if (previous === 0) return current > 0 ? 100 : 0;
+            return Math.round(((current - previous) / previous) * 100);
+        };
+
+        return res.status(200).json({
+            totalPatients,
+            totalDoctors,
+            totalConsultations,
+            newUsers,
+            patientsTrend: calculateTrend(totalPatients, lastMonthPatients),
+            doctorsTrend: calculateTrend(totalDoctors, lastMonthDoctors),
+            consultationsTrend: calculateTrend(totalConsultations, lastMonthConsultations),
+            newUsersTrend: calculateTrend(newUsers, lastMonthNewUsers)
+        });
+
+    } catch (error) {
+        console.error('Dashboard stats error:', error);
+        return res.status(500).json(
+            { error: 'Failed to fetch dashboard stats' },
+        );
+    }
+};
+
+exports.getConsultationStats = async (req, res) => {
+    // Verify current user is admin
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        // Define day name mapping and ordering for consistent results
+        const dayNameExpr = sequelize.literal(`
+            CASE 
+                WHEN EXTRACT(DOW FROM "createdAt") = 1 THEN 'Mon' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 2 THEN 'Tue' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 3 THEN 'Wed' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 4 THEN 'Thu' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 5 THEN 'Fri' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 6 THEN 'Sat' 
+                WHEN EXTRACT(DOW FROM "createdAt") = 0 THEN 'Sun' 
+            END
+        `);
+
+        const dayNumberExpr = sequelize.literal(`
+            CASE 
+                WHEN EXTRACT(DOW FROM "createdAt") = 0 THEN 7 
+                ELSE EXTRACT(DOW FROM "createdAt") 
+            END
+        `);
+
+        // Current week filter
+        const currentWeekFilter = sequelize.literal(
+            'date_trunc(\'week\', "createdAt") = date_trunc(\'week\', CURRENT_DATE)'
+        );
+
+        // Get consultations grouped by day of week for the current week
+        const consultationsData = await Consultation.findAll({
+            attributes: [
+                [dayNameExpr, 'day'],
+                [sequelize.fn('count', '*'), 'consultations'],
+                [dayNumberExpr, 'day_number']
+            ],
+            where: currentWeekFilter,
+            group: ['day', 'day_number'],
+            order: [[sequelize.literal('day_number'), 'ASC']],
+            raw: true
+        });
+
+        // Create a complete week structure with all days
+        const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+        // Process the data - it should already be in the correct order
+        const orderedData = {};
+        consultationsData.forEach(item => {
+            if (item.day) {  // Make sure day is not null
+                orderedData[item.day] = parseInt(item.consultations);
+            }
+        });
+
+        const completeData = daysOfWeek.map(day => {
+            return {
+                name: day,
+                consultations: orderedData[day] || 0
+            };
+        });
+
+        return res.status(200).json(completeData);
+    } catch (error) {
+        console.error('Error fetching consultation data:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch consultation data',
+            message: error.message
+        });
+    }
+}
+
+exports.getUserDistribution = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const distribution = await User.findAll({
+            attributes: [
+                'role',
+                [sequelize.fn('count', sequelize.col('*')), 'count']
+            ],
+            group: ['role'],
+            raw: true
+        });
+
+        // Map to consistent role names
+        const roleMap = {
+            doctor: 'Doctors',
+            patient: 'Patients',
+            lab: 'Labs',
+            pharmacy: 'Pharmacies',
+            admin: 'Admins'
+        };
+
+        const colorMap = {
+            'Doctors': '#0EA5E9',
+            'Patients': '#4ADE80',
+            'Labs': '#A78BFA',
+            'Pharmacies': '#FB923C',
+            'Admins': '#F43F5E'
+        };
+
+        const result = distribution
+            .filter(item => roleMap[item.role]) // Filter only roles we want to display
+            .map(item => ({
+                name: roleMap[item.role],
+                value: parseInt(item.count),
+                color: colorMap[roleMap[item.role]]
+            }));
+
+        return res.status(200).json(result);
+    } catch (error) {
+        console.error('Error fetching user distribution:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch user distribution',
+            message: error.message
+        });
+    }
+};
+
+exports.getRecentConsultations = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const consultations = await Consultation.findAll({
+            // include: [
+            //     {
+            //         model: User,
+            //         as: 'patientProfile',
+            //         attributes: ['id', 'firstName', 'lastName', 'avatar']
+            //     },
+            //     {
+            //         model: User,
+            //         as: 'doctorProfile',
+            //         attributes: ['id', 'nfirstName', 'lastName']
+            //     }
+            // ],
+            order: [['createdAt', 'DESC']],
+            limit: 3,
+            raw: true,
+            nest: true
+        });
+
+        const formattedData = consultations.map(consultation => {
+            const status = consultation.status.toLowerCase().replace(' ', '-');
+            const date = new Date(consultation.createdAt).toLocaleString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return {
+                id: consultation.id,
+                patientName: consultation.patient.name,
+                doctorName: `Dr. ${consultation.doctor.name}`,
+                date: date,
+                status: status,
+                imageUrl: consultation.patient.imageUrl || '/placeholder.svg'
+            };
+        });
+
+        return res.status(200).json(formattedData);
+    } catch (error) {
+        console.error('Error fetching recent consultations:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch consultations',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllDoctors = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const { search } = req.query;
+
+        const whereClause = {
+            role: 'doctor'
+        };
+
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { name: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { speciality: { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        }
+
+        const doctors = await DoctorProfile.findAll({
+            include: {
+                model: User,
+                attributes: ['id', 'email', 'role'],
+                where: { role: 'doctor' }
+            }
+        });
+
+        const formattedDoctors = doctors.map(doctor => ({
+            id: doctor.id,
+            name: `Dr. ${doctor.firstName} ${doctor.lastName}`,
+            speciality: doctor.speciality || 'General',
+            patients: doctor.patientCount || 0,
+            status: doctor.status || 'Active',
+            avatar: doctor.avatar || '/placeholder.svg'
+        }));
+
+        return res.status(200).json(formattedDoctors);
+    } catch (error) {
+        console.error('Error fetching doctors:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch doctors',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllLabs = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const { search } = req.query;
+
+        const whereClause = {
+            role: 'lab'
+        };
+
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { name: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { labType: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { location: { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        }
+
+        const labs = await LabProfile.findAll({
+            where: whereClause,
+            attributes: [
+                'id',
+                'labName',
+                // [sequelize.literal('lab_type'), 'type'],
+                // [sequelize.literal('test_count'), 'tests'],
+                'address',
+                'status',
+                'avatar',
+            ],
+            // include: [{
+            //     model: LabTest,
+            //     as: 'tests',
+            //     attributes: [],
+            //     required: false
+            // }],
+            // group: ['User.id'],
+            order: [['labName', 'ASC']],
+            raw: true
+        });
+
+        const formattedLabs = labs.map(lab => ({
+            id: lab.id,
+            name: lab.labName || 'Unknown Lab',
+            type: lab.type || 'Diagnostic Center',
+            tests: lab.tests || 0,
+            location: lab.address || 'Unknown',
+            status: lab.status || 'Active',
+            imageUrl: lab.avatar || '/placeholder-lab.svg'
+        }));
+
+        return res.status(200).json(formattedLabs);
+    } catch (error) {
+        console.error('Error fetching labs:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch labs',
+            message: error.message
+        });
     }
 };
