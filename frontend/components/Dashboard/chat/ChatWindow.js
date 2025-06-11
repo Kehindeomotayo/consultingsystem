@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useState, useRef } from 'react';
 import { useSocket } from '@/context/SocketContext';
@@ -21,6 +21,7 @@ export default function ChatWindow({ conversation, goBack }) {
         if (!res.ok) throw new Error('Failed to fetch messages');
         const data = await res.json();
         setMessages(data);
+        console.log('Messages:', data);
       } catch (error) {
         console.error(error);
       }
@@ -53,11 +54,10 @@ export default function ChatWindow({ conversation, goBack }) {
         content: input,
       };
 
-      socket.emit('send-message', message); // let server broadcast it back
-      setInput(''); // just clear the input
+      socket.emit('send-message', message);
+      setInput('');
     }
   };
-
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -84,21 +84,36 @@ export default function ChatWindow({ conversation, goBack }) {
     ? profile?.avatar || '/images/patient2.jpg'
     : fallback.avatar;
 
+  const formatTime = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    return new Intl.DateTimeFormat('default', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+  };
+
+
   return (
     <div className="flex flex-col flex-1 w-full">
+      {/* Header */}
       <div className="flex items-center p-4 border-b bg-gray-50">
         <button onClick={goBack} className="mr-4 text-lg">←</button>
         <Image
-          width={58}
-          height={58}
+          width={48}
+          height={48}
           src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${avatar}`}
           alt={name}
-          className="w-12 h-12 rounded-full"
+          className="w-12 h-12 rounded-full object-cover"
         />
-        <span className="ml-2 font-semibold">{name}</span>
+        <span className="ml-3 font-semibold">{name}</span>
       </div>
 
-      <div className="flex-1 p-4 overflow-y-auto bg-gray-50">
+      {/* Messages */}
+      <div className="flex-1 p-4 overflow-y-auto bg-gray-100">
         {messages.map((msg, idx) => {
           const isMe = msg.senderId === user.userId;
           return (
@@ -106,11 +121,11 @@ export default function ChatWindow({ conversation, goBack }) {
               key={idx}
               className={`mb-4 flex ${isMe ? 'justify-end' : 'justify-start'}`}
             >
-              <div
-                className={`p-3 rounded-lg max-w-xs ${isMe ? 'bg-indigo-500 text-white' : 'bg-blue-200 text-black'}`}
-              >
-                {msg.content}
-                <div className="text-[10px] mt-1 text-right">{msg.time || ''}</div>
+              <div className={`max-w-xs md:max-w-sm p-3 rounded-lg shadow-sm ${isMe ? 'bg-indigo-500 text-white' : 'bg-gray-400 text-black'}`}>
+                <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                <div className="text-[10px] text-right mt-1 text-gray-300">
+                  {formatTime(msg.createdAt)}
+                </div>
               </div>
             </div>
           );
@@ -118,17 +133,24 @@ export default function ChatWindow({ conversation, goBack }) {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Input Box */}
       <div className="flex items-center p-4 border-t bg-white">
         <input
           type="text"
+          className="flex-1 border rounded p-2"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendMessage();
+            }
+          }}
           placeholder="Type a message..."
-          className="flex-1 border rounded-full px-4 py-2 mr-2"
         />
         <button
           onClick={sendMessage}
-          className="bg-blue-500 text-white px-4 py-2 rounded-full"
+          className="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition"
         >
           Send
         </button>

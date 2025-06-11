@@ -4,10 +4,15 @@ import { useEffect, useState, useRef } from 'react';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+
 
 export default function ConsultationMessageModal({ consultation, currentDoctorId, onClose }) {
   const { socket } = useSocket();
   const user = useAuthStore((state) => state.user?.profile || null);
+  // console.log('user',user);
+  const router = useRouter();
+
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
@@ -18,10 +23,8 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
   const patient = consultation.patient?.patientProfile || {};
 
   useEffect(() => {
-
     setMessages(consultation.messages || []);
     setLoading(false);
-
 
     if (!socket) return;
 
@@ -43,6 +46,8 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
   const sendMessage = async () => {
     if (!newMessage.trim()) return;
 
+    let wasJustAssigned = false;
+
     if (!assigned) {
       try {
         const res = await fetch('/api/consultationassign', {
@@ -56,6 +61,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
 
         if (!res.ok) throw new Error('Failed to assign doctor');
         setAssigned(true);
+        wasJustAssigned = true;
       } catch (error) {
         console.error('Assign error:', error);
         return;
@@ -71,11 +77,28 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
 
     socket.emit('send-message', message);
     setNewMessage('');
+
+    if (wasJustAssigned) {
+      router.push('/dashboard/doctor/messages');
+    }
   };
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const formatTime = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    return new Intl.DateTimeFormat('default', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+  };
 
   return (
     <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
@@ -114,12 +137,11 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
                   className={`mb-2 flex ${isMe ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`p-3 rounded-lg max-w-xs ${isMe ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-black'
-                      }`}
+                    className={`p-3 rounded-lg max-w-xs ${isMe ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-black'}`}
                   >
                     {msg.content}
-                    <div className="text-[10px] mt-1 text-right">
-                      {new Date(msg.createdAt || Date.now()).toLocaleString()}
+                    <div className="text-[10px] mt-1 text-right text-gray-500">
+                      {formatTime(msg.createdAt)}
                     </div>
                   </div>
                 </div>
@@ -133,9 +155,15 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
           <input
             type="text"
             className="flex-1 border rounded p-2"
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type your reply..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="Type a message..."
           />
           <button
             onClick={sendMessage}
