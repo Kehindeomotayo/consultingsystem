@@ -29,6 +29,7 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
     onSelect?.(consultation); // still optional
   };
 
+  // console.log('Selected consultation:', selectedConsultation);
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h3 className="text-lg font-semibold mb-2">General Consultations</h3>

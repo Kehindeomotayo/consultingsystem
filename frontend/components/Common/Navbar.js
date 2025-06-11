@@ -1,31 +1,45 @@
-"use client";
+'use client';
+
 import { useState } from "react";
 import { Menu, X, User, ChevronRight, ChevronDown } from "lucide-react";
 import { useAuthStore } from '@/stores/authStore';
 import { useLogout } from "@/hooks/useAuth";
 import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [open, setOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);     // Mobile menu
+    const [open, setOpen] = useState(false);         // Dropdown menu
+
+    const router = useRouter();
     const { mutate: logoutUser } = useLogout();
 
     const userData = useAuthStore((state) => state.user);
-
     const user = userData?.profile || null;
 
     const handleLogout = (e) => {
-        e.preventDefault()
+        e.preventDefault();
+        logoutUser(null, {
+            onSuccess: () => {
+                setOpen(false);
+                setIsOpen(false);
+                router.push('/');
+            },
+        });
+    };
 
-        logoutUser()
-    }
 
     return (
         <nav className="w-full px-6 py-4 bg-white border-b border-blue-100 shadow-sm fixed top-0 left-0 z-50">
             <div className="flex justify-between items-center max-w-7xl mx-auto">
-                <h1 className="text-2xl font-extrabold text-blue-700 tracking-tight">
-                    HealthConnect
-                </h1>
+                <Image
+                    src="/images/logo.png"
+                    alt="Medbridge Afrik Logo"
+                    width={80}
+                    height={30}
+                    priority
+                />
 
                 {/* Desktop Menu */}
                 <ul className="hidden md:flex items-center gap-8 text-blue-800 font-medium">
@@ -41,9 +55,7 @@ export default function Navbar() {
                         </li>
                     ))}
 
-                    {/* Conditional rendering based on auth status */}
                     {!user ? (
-                        // Show login/signup when not logged in
                         <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
                             <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
                                 <User className="w-5 h-5" />
@@ -56,7 +68,6 @@ export default function Navbar() {
                             </div>
                         </li>
                     ) : (
-                        // Show dashboard dropdown when logged in
                         <div className="relative">
                             <button
                                 onClick={() => setOpen(!open)}
@@ -68,14 +79,14 @@ export default function Navbar() {
                                 <div className="flex flex-col leading-tight text-left">
                                     <span className="text-xs text-gray-500">Welcome, {user.firstName || user.email}</span>
                                     <span className="flex items-center gap-1 font-semibold text-base">
-                                        {user.role ? `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard` : 'My Account'} <ChevronDown className="w-4 h-4" />
+                                        {user.role ? `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard` : 'My Account'}
+                                        <ChevronDown className="w-4 h-4" />
                                     </span>
                                 </div>
                             </button>
 
                             {open && (
                                 <ul className="absolute top-full mt-2 left-0 bg-white border border-blue-100 shadow-lg rounded-md w-60 z-50">
-                                    {/* Show only the relevant dashboard based on role */}
                                     {user.role && (
                                         <li>
                                             <Link
@@ -108,7 +119,7 @@ export default function Navbar() {
                     )}
                 </ul>
 
-                {/* Hamburger Menu */}
+                {/* Hamburger */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="md:hidden text-blue-700 focus:outline-none"
@@ -132,7 +143,6 @@ export default function Navbar() {
                         </li>
                     ))}
 
-                    {/* Conditional rendering for mobile */}
                     {!user ? (
                         <li className="flex items-center gap-3 bg-white text-blue-900 hover:text-blue-600 hover:shadow-md transition-all duration-200 rounded-xl border border-blue-200 px-4 py-3 shadow-sm">
                             <div className="bg-blue-100 text-blue-700 p-2 rounded-full">
@@ -160,7 +170,6 @@ export default function Navbar() {
                                         {user.role ? `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard` : 'My Account'}
                                         <ChevronDown className="w-4 h-4" />
                                     </span>
-
                                 </div>
                             </button>
 

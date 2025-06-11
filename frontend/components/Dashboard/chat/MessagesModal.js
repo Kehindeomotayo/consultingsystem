@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ChatWindow from './ChatWindowModal';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
-import Image from 'next/image';
 
 export default function MessagesModal({ recipient = null, onClose }) {
     const { socket } = useSocket();
     const user = useAuthStore((state) => state.user?.profile || null);
     const [conversations, setConversations] = useState([]);
-    const [doctors, setDoctors] = useState([]);
     const [selectedChat, setSelectedChat] = useState(null);
-    const [showDoctorList, setShowDoctorList] = useState(false);
+    const [creatingChat, setCreatingChat] = useState(false);
+
+    const hasStartedChatRef = useRef(false); // Prevents duplicate chat creation
 
     useEffect(() => {
         const fetchConversations = async () => {
@@ -22,16 +22,17 @@ export default function MessagesModal({ recipient = null, onClose }) {
                 const data = await res.json();
                 setConversations(data);
 
-                // If a recipient doctor is passed, auto start a chat
-                if (recipient) {
+                if (recipient && user && !hasStartedChatRef.current) {
                     const existing = data.find(
                         conv =>
                             (conv.doctorId === recipient.userId && conv.patientId === user.userId) ||
                             (conv.patientId === recipient.userId && conv.doctorId === user.userId)
                     );
+
                     if (existing) {
                         setSelectedChat(existing);
                     } else {
+                        hasStartedChatRef.current = true;
                         await handleStartNewChat(recipient);
                     }
                 }
@@ -40,58 +41,33 @@ export default function MessagesModal({ recipient = null, onClose }) {
             }
         };
 
-        const fetchDoctors = async () => {
-            try {
-                const res = await fetch('/api/doctors');
-                if (!res.ok) throw new Error('Failed to fetch doctors');
-                const data = await res.json();
-                setDoctors(data);
-            } catch (error) {
-                console.error('Error loading doctors:', error);
-            }
-        };
-
         fetchConversations();
-        fetchDoctors();
+    }, [recipient, user]);
 
-        if (socket) {
-            const handleNewConversation = (conversation) => {
-                setConversations(prev => [...prev, conversation]);
-            };
-            socket.on('new_conversation', handleNewConversation);
-            return () => socket.off('new_conversation', handleNewConversation);
-        }
-    }, [socket, handleStartNewChat, recipient, user]);
+    useEffect(() => {
+        if (!socket) return;
 
-    const getOtherUser = (conversation) => {
-        const other = conversation.patientId === user?.userId
-            ? conversation.doctor
-            : conversation.patient;
-
-        if (!other) {
-            return {
-                name: 'General Consultation',
-                avatar: '/uploads/avatars/default-avatar.jpg',
-            };
-        }
-
-        const profile = other?.role === 'doctor'
-            ? other?.doctorProfile
-            : other?.patientProfile;
-
-        return {
-            name: `${other.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName ?? ''} ${profile?.lastName ?? ''}`,
-            avatar: profile?.avatar || '/images/patient2.jpg',
+        const handleNewConversation = (conversation) => {
+            setConversations(prev => {
+                const exists = prev.find(conv => conv.id === conversation.id);
+                return exists ? prev : [...prev, conversation];
+            });
         };
-    };
+
+        socket.on('new_conversation', handleNewConversation);
+        return () => socket.off('new_conversation', handleNewConversation);
+    }, [socket]);
 
     const handleStartNewChat = async (doctor) => {
+        if (creatingChat || !user) return;
+        setCreatingChat(true);
+
         try {
             const res = await fetch('/api/consultations', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    issue: 'Hello',
+                    issue: 'New consultation',
                     patientId: user.userId,
                     doctorId: doctor.userId,
                     type: 'text',
@@ -100,85 +76,28 @@ export default function MessagesModal({ recipient = null, onClose }) {
 
             if (!res.ok) throw new Error('Failed to create conversation');
             const newConv = await res.json();
-            setConversations((prev) => [...prev, newConv]);
-            setSelectedChat(newConv);
-            setShowDoctorList(false);
+
+            setConversations((prev) => [...prev, newConv.consultation]);
+            setSelectedChat(newConv.consultation);
+
+            // Optional: notify via socket
+            socket?.emit('new_conversation', newConv.consultation);
         } catch (err) {
             console.error('Error creating conversation:', err);
+        } finally {
+            setCreatingChat(false);
         }
     };
 
     return (
         <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
             <div className="bg-white rounded-xl w-full max-w-5xl h-[90vh] flex overflow-hidden shadow-lg relative">
-                {!selectedChat ? (
-                    <div className="p-4 overflow-y-auto w-full">
-                        <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-xl font-semibold">Messages</h2>
-                           {/* unnecessary for now  */}
-                            {/* <button
-                                onClick={() => setShowDoctorList(true)}
-                                className="bg-indigo-600 text-white m-3 p-2 rounded hover:bg-indigo-700"
-                            >
-                                + New Chat
-                            </button> */}
-                        </div>
-
-                        {!showDoctorList ? (
-                            <>
-                                {conversations.map((conv) => {
-                                    const otherUser = getOtherUser(conv);
-                                    const lastMessage = conv.messages?.[0];
-
-                                    return (
-                                        <div
-                                            key={conv.id}
-                                            className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-indigo-100 m-1 cursor-pointer"
-                                            onClick={() => setSelectedChat(conv)}
-                                        >
-                                            <Image
-                                                alt={otherUser.name}
-                                                width={58}
-                                                height={58}
-                                                src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${otherUser.avatar}`}
-                                                className="w-12 h-12 rounded-full"
-                                            />
-
-                                            <div className="flex-1">
-                                                <h3 className="font-semibold">{otherUser.name}</h3>
-                                                <p className="text-sm text-gray-500 truncate">{lastMessage?.content || 'No messages yet'}</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </>
-                        ) : (
-                            <div>
-                                <h3 className="text-lg font-semibold mb-2">Select a Doctor</h3>
-                                {doctors.map((doc) => (
-                                    <div
-                                        key={doc.userId}
-                                        className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-blue-50 m-1 cursor-pointer"
-                                        onClick={() => handleStartNewChat(doc)}
-                                    >
-                                        <Image
-                                            alt={doc.firstName}
-                                            width={58}
-                                            height={58}
-                                            src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${doc.avatar}`}
-                                            className="w-12 h-12 rounded-full"
-                                        />
-                                        <div className="flex-1">
-                                            <h3 className="font-semibold">Dr. {doc.firstName} {doc.lastName}</h3>
-                                            <p className="text-sm text-gray-500">{doc.specialization || 'General'}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                ) : (
+                {selectedChat ? (
                     <ChatWindow conversation={selectedChat} goBack={() => setSelectedChat(null)} />
+                ) : (
+                    <div className="p-4 text-center w-full">
+                        <p className="text-gray-500">Loading chat...</p>
+                    </div>
                 )}
 
                 <button

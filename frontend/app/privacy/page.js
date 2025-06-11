@@ -9,14 +9,14 @@ const PrivacyPolicy = () => {
       <header className="text-center mb-10">
         <h1 className="text-4xl font-bold text-primary">Privacy Policy</h1>
         <p className="mt-2 text-lg text-gray-600">
-          Last updated: May 10, 2025
+          Last updated: June 11, 2025
         </p>
       </header>
 
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">1. Introduction</h2>
         <p>
-          Accessible Healthcare for Africa (&ldquo;we&rdquo;, &ldquo;our&rdquo;,
+          Medbridge Afrik (&ldquo;we&rdquo;, &ldquo;our&rdquo;,
           &ldquo;us&rdquo;) is committed to protecting your privacy. This
           Privacy Policy outlines how we collect, use, and protect your
           personal information when you use our services.
@@ -137,10 +137,10 @@ const PrivacyPolicy = () => {
           For any concerns or questions about your privacy, please contact us
           at:{' '}
           <a
-            href="mailto:privacy@healthcareforafrica.com"
+            href="mailto:privacy@medbridgeafrik.com"
             className="text-blue-600 underline"
           >
-            privacy@healthcareforafrica.com
+            privacy@medbridgeafrik.com
           </a>
         </p>
       </section>
