@@ -1,3 +1,14 @@
+data "aws_acm_certificate" "existing" {
+  domain      = "*.medbridgeafrik.com" 
+  statuses    = ["ISSUED"]
+  most_recent = true
+}
+
+data "aws_route53_zone" "selected" {
+  name         = "medbridgeafrik.com" 
+  private_zone = false
+}
+
 resource "aws_lb" "etherstaff-alb" {
   name               = "${var.project_name}-${var.environment}-alb"
   internal           = false
@@ -38,17 +49,22 @@ resource "aws_lb_target_group" "frontend" {
 
 resource "aws_lb_listener" "frontend" {
   load_balancer_arn = aws_lb.etherstaff-alb.arn
-  port              = "80"
+  port              = 80
   protocol          = "HTTP"
-
+  
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.frontend.arn
-  }
-
+    type = "redirect"
+    #target_group_arn = aws_lb_target_group.frontend.arn
+    
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
   tags = {
     Name        = "${var.project_name}-${var.environment}-listener"
     Environment = var.environment
+  }
   }
 }
 
@@ -64,7 +80,7 @@ resource "aws_lb_target_group" "backend" {
     healthy_threshold   = 2
     interval            = 30
     matcher             = "200"
-    path                = "/"
+    path                = "/health"
     port                = "traffic-port"
     protocol            = "HTTP"
     timeout             = 5
