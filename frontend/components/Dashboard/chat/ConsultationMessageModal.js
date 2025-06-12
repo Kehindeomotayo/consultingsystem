@@ -155,15 +155,9 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
           <input
             type="text"
             className="flex-1 border rounded p-2"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-              }
-            }}
-            placeholder="Type a message..."
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type your reply..."
           />
           <button
             onClick={sendMessage}

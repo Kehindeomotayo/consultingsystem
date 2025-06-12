@@ -1,7 +1,10 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { MessageSquareOff } from 'lucide-react';
 import ConsultationMessageModal from '../chat/ConsultationMessageModal';
+import PatientList from './PatientList';
 
 export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
   const [consultations, setConsultations] = useState([]);
@@ -26,19 +29,23 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
 
   const handleSelect = (consultation) => {
     setSelectedConsultation(consultation);
-    onSelect?.(consultation); // still optional
+    onSelect?.(consultation); // Optional
   };
 
-  // console.log('Selected consultation:', selectedConsultation);
   return (
-    <div className="bg-white p-4 rounded shadow-md">
-      <h3 className="text-lg font-semibold mb-2">General Consultations</h3>
+    <div className="bg-white p-4 rounded-xl shadow-lg space-y-4">
+      <h3 className="text-2xl font-semibold text-gray-800">General Consultations</h3>
+
       {loading ? (
-        <p>Loading...</p>
+        <p className="text-gray-500 text-sm">Loading consultations...</p>
       ) : consultations.length === 0 ? (
-        <p>No consultations found.</p>
+        <div className="flex flex-col items-center justify-center text-center text-gray-600 py-16 rounded-lg bg-gray-50 border border-dashed border-gray-300">
+          <MessageSquareOff className="w-12 h-12 mb-3 text-gray-400" />
+          <p className="text-lg font-semibold">No consultations found</p>
+          <p className="text-sm text-gray-500 mt-1">You're all caught up — new consultations will appear here.</p>
+        </div>
       ) : (
-        <ul className="divide-y">
+        <ul className="divide-y divide-gray-200">
           {consultations.map((consultation) => {
             const profile = consultation.patient?.patientProfile || {};
             const latestMessage = consultation.messages?.[0];
@@ -46,31 +53,31 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
             return (
               <li
                 key={consultation.id}
-                className="py-3 cursor-pointer hover:bg-gray-100 px-2"
+                className="py-4 px-2 cursor-pointer hover:bg-gray-50 transition rounded-md"
                 onClick={() => handleSelect(consultation)}
               >
-                <div className="flex items-center gap-3">
-                  {profile.avatar && (
+                <div className="flex items-center gap-4">
+                  <div className="flex-shrink-0">
                     <Image
-                      width={40}
-                      height={40}
+                      width={48}
+                      height={48}
                       src={
-                        profile.avatar.startsWith('http')
+                        profile.avatar?.startsWith('http')
                           ? profile.avatar
-                          : `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, '') || ''}/${profile.avatar.replace(/^\//, '')}`
+                          : `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, '') || ''}/${profile.avatar?.replace(/^\//, '')}`
                       }
                       alt={`${profile.firstName || 'Patient'}'s avatar`}
-                      className="w-10 h-10 rounded-full object-cover"
+                      className="w-12 h-12 rounded-full object-cover border border-gray-200"
                     />
-                  )}
+                  </div>
 
-                  <div className="flex-1">
-                    <p className="font-semibold">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-gray-800 truncate">
                       {profile.firstName || 'Unnamed'} {profile.lastName || ''}
                     </p>
-                    <p className="text-sm text-gray-600">{consultation.patient?.email || 'No email'}</p>
+                    <p className="text-sm text-gray-500 truncate">{consultation.patient?.email || 'No email provided'}</p>
                     {latestMessage && (
-                      <p className="text-sm mt-1 text-gray-500 italic truncate">
+                      <p className="text-xs text-gray-400 mt-1 italic truncate">
                         &quot;{latestMessage.content}&quot; – {new Date(latestMessage.createdAt).toLocaleString()}
                       </p>
                     )}
@@ -90,6 +97,7 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
           onClose={() => setSelectedConsultation(null)}
         />
       )}
+      <PatientList />
     </div>
   );
 }
