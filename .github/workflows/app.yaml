@@ -35,7 +35,7 @@ env:
 
 jobs:
   security-code-scan:
-    name: Static Security Analysis
+    name: Security Analysis
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -78,7 +78,7 @@ jobs:
   hurl-api-tests:
     name: API Testing with Hurl
     runs-on: ubuntu-latest
-    needs: security-code-scan
+    needs: [security-code-scan]
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     steps:
       - name: Checkout code
@@ -156,8 +156,8 @@ jobs:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -252,100 +252,12 @@ jobs:
           docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
-  # dynamic-security-tests:
-  #   name: Dynamic Security Testing
-  #   runs-on: ubuntu-latest
-  #   needs: docker-build
-  #   #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-  #   if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-
-  #     - name: Set up Node.js
-  #       uses: actions/setup-node@v4
-  #       with:
-  #         node-version: '20'
-  #         cache: 'npm'
-
-  #     - name: Install dependencies for (frontend & backend)
-  #       run: |
-  #         echo "Installing and building backend..."
-  #         cd backend
-  #         npm ci
-  #         npm run build
-
-  #         echo "Starting backend..."
-  #         npm start &
-  #         BACKEND_PID=$!
-  #         echo "Backend PID: $BACKEND_PID"
-
-  #         echo "Installing and building frontend..."
-  #         cd ../frontend
-  #         npm ci
-  #         npm run build
-
-  #         echo "Starting frontend..."
-  #         npm start &
-  #         FRONTEND_PID=$!
-  #         echo "Frontend PID: $FRONTEND_PID"
-
-  #         # Save PIDs to file
-  #         echo "$BACKEND_PID $FRONTEND_PID" > ../app.pid
-
-  #         # Wait for applications to start
-  #         echo "Waiting for applications to start..."
-  #         sleep 60
-
-  #         # Verify applications are accessible
-  #         echo "Checking if applications are accessible..."
-  #         curl -f http://localhost:3000 || echo "Frontend not accessible"
-  #         curl -f http://localhost:8080 || echo "Backend not accessible"
-
-  #         # Show running processes
-  #         ps aux | grep -E "(npm|node)" | grep -v grep
-  #       env:
-  #         NODE_ENV: test
-
-  #     - name: Setup environment variables for ZAP
-  #       run: |
-  #         echo "FRONTEND_TEST_URL=http://localhost:3000" >> $GITHUB_ENV
-  #         echo "BACKEND_TEST_URL=http://localhost:8080" >> $GITHUB_ENV
-
-  #     - name: OWASP ZAP Full Scan (Frontend)
-  #       uses: zaproxy/action-full-scan@v0.10.0
-  #       with:
-  #         target: ${{ env.FRONTEND_TEST_URL }}
-  #         rules_file_name: '.zap/rules.tsv'
-  #         cmd_options: '-a'
-
-  #     - name: OWASP ZAP Full Scan (Backend)
-  #       uses: zaproxy/action-full-scan@v0.10.0
-  #       with:
-  #         target: ${{ env.BACKEND_TEST_URL }}
-  #         rules_file_name: '.zap/rules.tsv'
-  #         cmd_options: '-a'
-
-  #     - name: Upload ZAP Reports
-  #       uses: actions/upload-artifact@v4
-  #       if: always()
-  #       with:
-  #         name: zap-reports
-  #         path: ${{ github.workspace }}/zap-reports/
-
-  #     - name: Stop application
-  #       if: always()
-  #       run: |
-  #         if [ -f app.pid ]; then
-  #           kill $(cat app.pid) || true
-  #         fi
-
   deploy-dev-stage:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
-    needs: [docker-build] #dynamic-security-tests
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    needs: [docker-build]
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -427,7 +339,7 @@ jobs:
   post-deployment-security:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
-    needs: deploy-dev-stage
+    needs: [deploy-dev-stage]
     #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
@@ -488,8 +400,14 @@ jobs:
  
       - name: Build Docker Images for Production
         run: |
-          docker build -t frontend:${{ github.ref_name }} -f frontend/Dockerfile frontend/
-          docker build -t backend:${{ github.ref_name }} -f backend/Dockerfile backend/
+          echo "Building frontend Docker image..."
+          docker build -t frontend:${GITHUB_SHA::8} -f frontend/Dockerfile frontend/
+          
+          echo "Building backend Docker image..."
+          docker build -t backend:${GITHUB_SHA::8} -f backend/Dockerfile backend/
+          
+          # Verify images were created
+          docker images | grep -E "(frontend|backend)"
 
       - name: Run Production Image Security Scan
         run: |
@@ -594,18 +512,3 @@ jobs:
           aws ecs wait services-stable \
             --cluster ${{ env.ECS_CLUSTER }} \
             --services ${{ env.ECS_SERVICE_BACKEND }}
-
-  # notify:
-  #   name: Notification
-  #   runs-on: ubuntu-latest
-  #   needs: [deploy-dev-stage, deploy-prod, post-deployment-security]
-  #   if: always()
-  #   steps:
-  #     - name: Notify team
-  #       uses: 8398a7/action-slack@v3
-  #       with:
-  #         status: ${{ job.status }}
-  #         channel: '#deployments'
-  #         webhook_url: ${{ secrets.SLACK_WEBHOOK }}
-  #       env:
-  #         SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
