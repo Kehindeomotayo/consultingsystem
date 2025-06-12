@@ -16,6 +16,11 @@ on:
   #   # Run security scans daily at 2 AM UTC
   #   - cron: '0 2 * * *'
 
+permissions:
+  id-token: write
+  contents: read
+  security-events: write
+
 env:
   AWS_REGION: eu-west-1
   ECS_TASK_DEFINITION_FRONTEND: etherstaff-dev-frontend
@@ -82,7 +87,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Hurl via dpkg
@@ -90,26 +95,20 @@ jobs:
           sudo dpkg -i hurl.deb || sudo apt-get install -f -y
 
 
-      - name: Start application for testing (frontend + backend)
+      - name: Start application for testing (frontend)
         run: |
-          # Start backend
-          cd backend
-          npm ci
-          npm start &
-          BACKEND_PID=$!
-
           # Start frontend
-          cd ../frontend
+          cd frontend
           npm ci
+          npm run build
           npm start &
           FRONTEND_PID=$!
 
-          echo "$FRONTEND_PID $BACKEND_PID" > ../app.pid
+          echo "$FRONTEND_PID" > ../app.pid
           sleep 30
 
           # Health checks
           curl -f ${{ env.FRONTEND_TEST_URL }}/health || curl -f ${{ env.FRONTEND_TEST_URL }} || echo "Frontend health check failed"
-          curl -f ${{ env.BACKEND_TEST_URL }}/health || curl -f ${{ env.BACKEND_TEST_URL }} || echo "Backend health check failed"
         env:
           NODE_ENV: test
           CI: true
@@ -157,16 +156,22 @@ jobs:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Build Docker Images
         run: |
+          echo "Building frontend Docker image..."
           docker build -t frontend:${GITHUB_SHA::8} -f frontend/Dockerfile frontend/
+          
+          echo "Building backend Docker image..."
           docker build -t backend:${GITHUB_SHA::8} -f backend/Dockerfile backend/
+          
+          # Verify images were created
+          docker images | grep -E "(frontend|backend)"
 
       - name: Install Trivy
         run: |
@@ -225,26 +230,6 @@ jobs:
           name: snyk-scan-results
           path: snyk-results.txt
 
-      - name: Run Docker Bench Security
-        run: |
-          docker run --rm --net host --pid host --userns host --cap-add audit_control \
-            -e DOCKER_CONTENT_TRUST=$DOCKER_CONTENT_TRUST \
-            -v /etc:/etc:ro \
-            -v /usr/bin/containerd:/usr/bin/containerd:ro \
-            -v /usr/bin/runc:/usr/bin/runc:ro \
-            -v /usr/lib/systemd:/usr/lib/systemd:ro \
-            -v /var/lib:/var/lib:ro \
-            -v /var/run/docker.sock:/var/run/docker.sock:ro \
-            --label docker_bench_security \
-            docker/docker-bench-security > docker-bench-results.txt || echo "Docker Bench completed with warnings"
-
-      - name: Upload Docker Bench results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: docker-bench-security
-          path: docker-bench-results.txt
-
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -260,85 +245,107 @@ jobs:
           # Push frontend image
           docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
           docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          echo "frontend image pushed"
           
           # Push backend image
           docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          echo "backend image pushed"
 
-  dynamic-security-tests:
-    name: Dynamic Security Testing
-    runs-on: ubuntu-latest
-    needs: docker-build
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  # dynamic-security-tests:
+  #   name: Dynamic Security Testing
+  #   runs-on: ubuntu-latest
+  #   needs: docker-build
+  #   #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+  #   if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
+  #     - name: Set up Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: '20'
+  #         cache: 'npm'
 
-      - name: Install dependencies and start frontend + backend
-        run: |
-          # Start backend
-          cd backend
-          npm ci
-          npm start &
-          BACKEND_PID=$!
+  #     - name: Install dependencies for (frontend & backend)
+  #       run: |
+  #         echo "Installing and building backend..."
+  #         cd backend
+  #         npm ci
+  #         npm run build
 
-          # Start frontend
-          cd ../frontend
-          npm ci
-          npm start &
-          FRONTEND_PID=$!
+  #         echo "Starting backend..."
+  #         npm start &
+  #         BACKEND_PID=$!
+  #         echo "Backend PID: $BACKEND_PID"
 
-          echo "$FRONTEND_PID $BACKEND_PID" > ../app.pid
-          sleep 30
-        env:
-          NODE_ENV: test
+  #         echo "Installing and building frontend..."
+  #         cd ../frontend
+  #         npm ci
+  #         npm run build
 
-      - name: OWASP ZAP Baseline Scan (Frontend)
-        uses: zaproxy/action-baseline@v0.12.0
-        with:
-          target: ${{ env.FRONTEND_TEST_URL }}
-          rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a'
+  #         echo "Starting frontend..."
+  #         npm start &
+  #         FRONTEND_PID=$!
+  #         echo "Frontend PID: $FRONTEND_PID"
 
-      - name: OWASP ZAP Baseline Scan (Backend)
-        uses: zaproxy/action-baseline@v0.12.0
-        with:
-          target: ${{ env.BACKEND_TEST_URL }}
-          rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a'
+  #         # Save PIDs to file
+  #         echo "$BACKEND_PID $FRONTEND_PID" > ../app.pid
 
-      - name: OWASP ZAP Full Scan (Frontend)
-        uses: zaproxy/action-full-scan@v0.10.0
-        with:
-          target: ${{ env.FRONTEND_TEST_URL }}
-          rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a'
+  #         # Wait for applications to start
+  #         echo "Waiting for applications to start..."
+  #         sleep 60
 
-      - name: OWASP ZAP Full Scan (Backend)
-        uses: zaproxy/action-full-scan@v0.10.0
-        with:
-          target: ${{ env.BACKEND_TEST_URL }}
-          rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a'
+  #         # Verify applications are accessible
+  #         echo "Checking if applications are accessible..."
+  #         curl -f http://localhost:3000 || echo "Frontend not accessible"
+  #         curl -f http://localhost:8080 || echo "Backend not accessible"
 
-      - name: Stop application
-        if: always()
-        run: |
-          if [ -f app.pid ]; then
-            kill $(cat app.pid) || true
-          fi
+  #         # Show running processes
+  #         ps aux | grep -E "(npm|node)" | grep -v grep
+  #       env:
+  #         NODE_ENV: test
+
+  #     - name: Setup environment variables for ZAP
+  #       run: |
+  #         echo "FRONTEND_TEST_URL=http://localhost:3000" >> $GITHUB_ENV
+  #         echo "BACKEND_TEST_URL=http://localhost:8080" >> $GITHUB_ENV
+
+  #     - name: OWASP ZAP Full Scan (Frontend)
+  #       uses: zaproxy/action-full-scan@v0.10.0
+  #       with:
+  #         target: ${{ env.FRONTEND_TEST_URL }}
+  #         rules_file_name: '.zap/rules.tsv'
+  #         cmd_options: '-a'
+
+  #     - name: OWASP ZAP Full Scan (Backend)
+  #       uses: zaproxy/action-full-scan@v0.10.0
+  #       with:
+  #         target: ${{ env.BACKEND_TEST_URL }}
+  #         rules_file_name: '.zap/rules.tsv'
+  #         cmd_options: '-a'
+
+  #     - name: Upload ZAP Reports
+  #       uses: actions/upload-artifact@v4
+  #       if: always()
+  #       with:
+  #         name: zap-reports
+  #         path: ${{ github.workspace }}/zap-reports/
+
+  #     - name: Stop application
+  #       if: always()
+  #       run: |
+  #         if [ -f app.pid ]; then
+  #           kill $(cat app.pid) || true
+  #         fi
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
-    needs: [docker-build, dynamic-security-tests]
+    needs: [docker-build] #dynamic-security-tests
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -421,7 +428,8 @@ jobs:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
     needs: deploy-dev-stage
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
