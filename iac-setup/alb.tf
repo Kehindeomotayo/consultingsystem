@@ -61,10 +61,10 @@ resource "aws_lb_listener" "frontend" {
       protocol    = "HTTPS"
       status_code = "HTTP_301"
     }
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-listener"
-    Environment = var.environment
-  }
+    tags = {
+      Name        = "${var.project_name}-${var.environment}-listener"
+      Environment = var.environment
+    }
   }
 }
 
