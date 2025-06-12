@@ -101,7 +101,7 @@ resource "aws_lb_target_group" "backend" {
 }
 
 resource "aws_lb_listener_rule" "backend" {
-  listener_arn = aws_lb_listener.frontend.arn
+  listener_arn = aws_lb_listener.https.arn
   priority     = 100
 
   action {
