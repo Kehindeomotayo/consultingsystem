@@ -47,14 +47,19 @@ resource "aws_lb_target_group" "frontend" {
   }
 }
 
-resource "aws_lb_listener" "frontend" {
+resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.etherstaff-alb.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.frontend.arn
+    type = "redirect"
+
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
   }
 }
 
@@ -70,22 +75,6 @@ resource "aws_lb_listener" "https" {
     target_group_arn = aws_lb_target_group.frontend.arn
   }
 }
-
-resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.etherstaff-alb.arn
-  port              = 80
-  protocol          = "HTTP"
-
-  default_action {
-    type = "redirect"
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
-    }
-  }
-}
-
 
 resource "aws_lb_target_group" "backend" {
   name        = "${var.project_name}-${var.environment}-backend-tg"
@@ -112,7 +101,7 @@ resource "aws_lb_target_group" "backend" {
 }
 
 resource "aws_lb_listener_rule" "backend" {
-  listener_arn = aws_lb_listener.frontend.arn
+  listener_arn = aws_lb_listener.https.arn
   priority     = 100
 
   action {
