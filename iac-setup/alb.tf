@@ -54,7 +54,7 @@ resource "aws_lb_listener" "frontend" {
   
   default_action {
     type = "redirect"
-    #target_group_arn = aws_lb_target_group.frontend.arn
+    target_group_arn = aws_lb_target_group.frontend.arn
     
     redirect {
       port        = "443"
