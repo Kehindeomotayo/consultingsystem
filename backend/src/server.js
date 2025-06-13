@@ -9,12 +9,14 @@ const logger = require('./utils/logger');
 const Consultation = require('./models/consultation');
 const Message = require('./models/message');
 const { sendNotification } = require('./controllers/notificationController');
+const SupportTicket = require('./models/supportTicket');
 
 const SUPPORT_ROOM = 'support_room';
 const ADMIN_ROLE = 'admin';
 const SUPPORT_AGENT_ROLE = 'support_agent';
 
 const activeSupportUsers = new Map();
+const activeTickets = new Map();
 
 // Get port from environment and store in Express
 const port = normalizePort(process.env.BACKEND_PORT || '3001');
@@ -61,6 +63,119 @@ io.on('connection', (socket) => {
 
     console.log(`User ${JSON.stringify(socket.user)} role: ${socket.user.role}`);
 
+    socket.on('request-support', async ({ subject, description, category }, callback) => {
+
+        if (!subject || !description || !category) {
+            console.error('Missing required fields');
+            if (typeof callback === 'function') {
+                return callback({
+                    success: false,
+                    error: 'Missing required fields: subject, description, category'
+                });
+            }
+            return socket.emit('support-error', {
+                error: 'Missing required fields'
+            });
+        }
+
+        try {
+            // Create new support ticket
+            const ticket = await SupportTicket.create({
+                userId: socket.user.id,
+                subject,
+                description,
+                category,
+                status: 'open'
+            });
+
+            // Create associated consultation
+            const consultation = await Consultation.create({
+                patientId: socket.user.id,
+                type: 'support',
+                status: 'pending',
+                supportTicketId: ticket.id
+            });
+
+            // Update ticket with consultation ID
+            await ticket.update({ consultationId: consultation.id });
+
+            // Join support room
+            const supportRoom = `support_ticket_${ticket.id}`;
+            socket.join(supportRoom);
+
+            // Notify available agents
+            // io.to('support_agents').emit('new-ticket', {
+            //     ticketId: ticket.id,
+            //     userId: socket.user.id,
+            //     userInfo: {
+            //         name: socket.user.name,
+            //         email: socket.user.email
+            //     },
+            //     subject,
+            //     category,
+            //     room: supportRoom,
+            //     createdAt: ticket.createdAt
+            // });
+
+            const ticketWithUser = {
+                ...ticket.get({ plain: true }),
+                user: {
+                    firstName: socket.user.name,
+                    email: socket.user.email,
+                    id: socket.user.id
+                },
+                priority: 'medium' // Default priority
+            };
+
+            activeTickets.set(ticket.id, ticketWithUser);
+
+            io.to('admin_room').emit('new-ticket', ticketWithUser);
+            io.to('support_agents').emit('new-ticket', ticketWithUser);
+
+            const response = {
+                success: true,
+                ticketId: ticket.id,
+                room: supportRoom,
+                status: 'Waiting for agent assignment'
+            };
+
+            if (typeof callback === 'function') {
+                return callback(response);
+            }
+
+            return socket.emit('ticket-created', response);
+        } catch (error) {
+            console.error('Error creating support ticket:', error);
+
+            const errorResponse = {
+                success: false,
+                error: 'Failed to create support ticket',
+                details: error.message
+            };
+
+            if (typeof callback === 'function') {
+                return callback(errorResponse);
+            }
+
+            return socket.emit('support-error', errorResponse);
+        }
+    });
+
+    socket.on('join-admin-room', () => {
+        socket.join('admin_room');
+        // Send all active tickets to new admin
+        socket.emit('initial-tickets', Array.from(activeTickets.values()));
+    });
+
+    socket.on('request-initial-tickets', () => {
+        socket.emit('initial-tickets', Array.from(activeTickets.values()));
+    });
+
+    socket.on('join-ticket', ({ ticketId }) => {
+        socket.join(`support_ticket_${ticketId}`);
+        console.log(`User ${socket.user.id} joined ticket ${ticketId}`);
+    });
+
     socket.on('join-support', async () => {
         try {
             if (socket.user.role === ADMIN_ROLE || socket.user.role === SUPPORT_AGENT_ROLE) {
@@ -105,45 +220,72 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('accept-support-request', ({ userId }) => {
-        if (socket.user.role === ADMIN_ROLE || socket.user.role === SUPPORT_AGENT_ROLE) {
-            const userSupportRoom = `user_support_${userId}`;
-            socket.join(userSupportRoom);
-            io.to(userSupportRoom).emit('support-accepted', {
-                agentId: socket.user.id,
-                agentName: socket.user.name
-            });
-        }
-    });
-
-    socket.on('send-support-message', async ({ room, content }) => {
+    socket.on('accept-ticket', async ({ ticketId }) => {
         try {
-            // Save message to database if needed
-            const message = {
-                room,
-                senderId: socket.user.id,
-                senderName: socket.user.name,
-                content,
-                timestamp: new Date()
-            };
+            const ticket = await SupportTicket.findByPk(ticketId);
+            if (!ticket) {
+                throw new Error('Ticket not found');
+            }
 
-            // Broadcast to the specific support room
-            io.to(room).emit('new-support-message', message);
-
-            // Send notification to other participants
-            const recipients = Array.from(io.sockets.adapter.rooms.get(room)) || [];
-            recipients.forEach(recipientId => {
-                if (recipientId !== socket.id) {
-                    io.to(recipientId).emit('support-notification', {
-                        message: `New message from ${socket.user.name}`
-                    });
-                }
+            // Assign ticket to agent
+            await ticket.update({
+                agentId: socket.user.id,
+                status: 'assigned'
             });
+
+            // Update consultation
+            await Consultation.update({
+                doctorId: socket.user.id,
+                status: 'active'
+            }, { where: { id: ticket.consultationId } });
+
+            const supportRoom = `support_ticket_${ticket.id}`;
+
+            // Join the ticket room
+            socket.join(supportRoom);
+
+            // Notify user
+            io.to(supportRoom).emit('ticket-assigned', {
+                ticketId: ticket.id,
+                agentId: socket.user.id,
+                agentName: socket.user.name,
+                assignedAt: new Date()
+            });
+
+            // Send ticket history if available
+            const messages = await Message.findAll({
+                where: { consultationId: ticket.consultationId },
+                order: [['createdAt', 'ASC']]
+            });
+
+            socket.emit('ticket-history', {
+                ticketId: ticket.id,
+                messages
+            });
+
         } catch (error) {
-            console.error('Error sending support message:', error);
-            socket.emit('support-error', { error: 'Failed to send message' });
+            console.error('Error accepting ticket:', error);
+            socket.emit('support-error', { error: 'Failed to accept ticket' });
         }
     });
+
+    socket.on('send-support-message', ({ ticketId, message }) => {
+        // console.log(`User ${socket.user.id} sending message to ticket ${ticketId}: ${message}`);
+        // Broadcast to everyone in the ticket room
+        io.to(`support_ticket_${ticketId}`).emit('new-message', message);
+        // Send notification to other participants
+        const recipients = Array.from(io.sockets.adapter.rooms.get(`support_ticket_${ticketId}`)) || [];
+
+        recipients.forEach(socketId => {
+            if (socketId !== socket.id) {
+                io.to(socketId).emit('message-notification', {
+                    ticketId,
+                    message: `New message in ticket #${ticketId.slice(0, 6)}`
+                });
+            }
+        });
+    });
+
 
     socket.on('end-support-session', ({ room }) => {
         io.to(room).emit('support-ended', {

@@ -6,6 +6,7 @@ const DoctorProfile = require('./doctorProfile');
 const LabProfile = require('./labProfile');
 const PharmacyProfile = require('./pharmacyProfile');
 const AdminProfile = require('./adminProfile');
+const SupportTicket = require('./supportTicket');
 
 PatientProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasOne(PatientProfile, { foreignKey: 'userId', as: 'patientProfile' });
@@ -33,5 +34,8 @@ Message.belongsTo(Consultation, { foreignKey: 'consultationId' });
 
 User.hasMany(Message, { foreignKey: 'senderId' });
 Message.belongsTo(User, { foreignKey: 'senderId', as: 'Sender' });
+
+SupportTicket.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+SupportTicket.belongsTo(User, { foreignKey: 'agentId', as: 'agent' });
 
 module.exports = { User, Consultation, Message };

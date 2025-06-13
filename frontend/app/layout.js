@@ -6,6 +6,7 @@ import { HeroProviders } from "@/components/providers/HeroProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import HydrationGuard from "@/components/HydrationGuard";
 import GlobalElements from "@/components/Layout/GlobalElements";
+import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 
 // Use local Geist Sans
 const geistSans = localFont({
@@ -36,7 +37,10 @@ export default function RootLayout({ children }) {
                         <AuthInitializer />
                         <SocketProvider>
                             <HeroProviders>
-                                {children}
+                                <ToastProvider>
+                                    {children}
+                                    <ToastViewport />
+                                </ToastProvider>
                                 <GlobalElements />
                             </HeroProviders>
                         </SocketProvider>
