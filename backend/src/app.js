@@ -43,6 +43,16 @@ app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
 // app.use(cleanupMiddleware);
+
+// Health Check Endpoint (for AWS ELB, ECS, etc.)
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'OK',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+    });
+});
+
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
     setHeaders: (res) => {
         res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_URL);
