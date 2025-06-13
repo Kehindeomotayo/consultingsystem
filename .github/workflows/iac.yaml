@@ -133,8 +133,8 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::091668699436:role/oidc
-          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Terraform Init
         working-directory: ./iac-setup/dev
