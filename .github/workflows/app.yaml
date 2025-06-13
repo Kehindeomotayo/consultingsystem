@@ -156,8 +156,8 @@ jobs:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -256,8 +256,8 @@ jobs:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
     needs: [docker-build]
-    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -340,8 +340,8 @@ jobs:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
     needs: [deploy-dev-stage]
-    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
