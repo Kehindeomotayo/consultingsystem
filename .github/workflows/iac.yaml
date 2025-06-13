@@ -3,7 +3,7 @@ name: Terraform CI/CD
 on:
   pull_request:
     branches:
-      - main
+      - dev
     paths:
       - 'iac-setup/**'
   push:
