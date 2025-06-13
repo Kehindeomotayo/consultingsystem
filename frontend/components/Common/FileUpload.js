@@ -1,0 +1,119 @@
+// components/Common/FileUpload.tsx
+'use client';
+
+import { useState, useCallback } from 'react';
+import { UploadCloud, X, Check } from 'lucide-react';
+import { authFetch } from '@/lib/api';
+
+export default function FileUpload({
+    label,
+    value,
+    onChange,
+    name
+}) {
+    const [isUploading, setIsUploading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleFileChange = useCallback(async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        console.log(e.target)
+
+        try {
+            setIsUploading(true);
+            setError('');
+
+            const formData = new FormData();
+            formData.append(name, file);
+
+            const route = name === 'cvUrl' ? '/api/profiles/uploads/cv' : '/api/profiles/uploads/degree';
+
+            const response = await authFetch(route, {
+                method: 'POST',
+                body: formData
+            });
+
+            console.log('File upload response:', response);
+
+            // if (!response.ok) {
+            //     throw new Error(await response.text());
+            // }
+
+            const { url } = await response.json();
+            onChange(url);
+        } catch (err) {
+            console.error('Upload error:', err);
+            setError(err.message || 'Failed to upload file');
+        } finally {
+            setIsUploading(false);
+        }
+    }, [onChange]);
+
+    return (
+        <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700">
+                {label}
+            </label>
+
+            {value ? (
+                <div className="flex items-center justify-between p-3 border border-green-200 bg-green-50 rounded-md">
+                    <div className="flex items-center">
+                        <Check className="h-5 w-5 text-green-500 mr-2" />
+                        <span className="text-sm text-green-700">File uploaded</span>
+                    </div>
+                    <div className="flex space-x-2">
+                        <a
+                            href={value}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline"
+                        >
+                            View
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => onChange('')}
+                            className="text-sm text-red-600 hover:text-red-800"
+                        >
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <label className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <UploadCloud className="w-8 h-8 mb-3 text-gray-400" />
+                        <p className="mb-2 text-sm text-gray-500">
+                            <span className="font-semibold">Click to upload</span> or drag and drop
+                        </p>
+                        <p className="text-xs text-gray-500">
+                            PDF, JPG, or PNG (MAX. 10MB)
+                        </p>
+                    </div>
+                    <input
+                        type="file"
+                        name={name}
+                        className="hidden"
+                        onChange={handleFileChange}
+                        disabled={isUploading}
+                        accept=".pdf,.jpg,.jpeg,.png"
+                    />
+                </label>
+            )}
+
+            {isUploading && (
+                <div className="w-full bg-gray-200 rounded-full h-2.5">
+                    <div className="bg-blue-600 h-2.5 rounded-full animate-pulse" style={{ width: '50%' }}></div>
+                </div>
+            )}
+
+            {error && (
+                <div className="flex items-center text-sm text-red-600">
+                    <X className="h-4 w-4 mr-1" />
+                    <span>{error}</span>
+                </div>
+            )}
+        </div>
+    );
+}

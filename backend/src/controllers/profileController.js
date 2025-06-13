@@ -131,3 +131,43 @@ exports.uploadAvatar = async (req, res) => {
 
 };
 
+exports.uploadDegree = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
+        const { role } = req.user;
+
+        const models = {
+            patient: PatientProfile,
+            doctor: DoctorProfile,
+            lab: LabProfile,
+            pharmacy: PharmacyProfile,
+        };
+
+        const ProfileModel = models[role];
+
+        const profile = await ProfileModel.findOne({ where: { userId: req.user.id } });
+        if (!profile) {
+            return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        // Update with new document path
+        const documentPath = `/uploads/documents/${req.file.filename}`;
+        await profile.update({ documents: documentPath });
+
+        res.json({ documents: documentPath });
+    } catch (error) {
+        console.error('Document upload error:', error);
+        res.status(500).json({ error: 'Failed to upload document' });
+    }
+};
+
+exports.uploadCv = async (req, res) => {
+    res.json({
+        message: 'CV upload endpoint is not implemented yet'
+    });
+    // This function is a placeholder for future implementation
+}
+

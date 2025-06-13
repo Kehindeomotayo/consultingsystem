@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { me, updateProfile, uploadAvatar } = require('../controllers/profileController');
+const { me, updateProfile, uploadAvatar, uploadDegree, uploadCv } = require('../controllers/profileController');
 const { protect } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const validators = require('../validators/profileValidators')
@@ -22,5 +22,7 @@ router.put('/me', protect, (req, res, next) => {
 }, updateProfile);
 
 router.patch('/avatar', protect, upload.single('avatar'), uploadAvatar);
+router.patch('/uploads/cv', protect, upload.single('cvUrl'), uploadCv);
+router.patch('/uploads/degree', protect, upload.single('degreeCertificateUrl'), uploadDegree);
 
 module.exports = router;

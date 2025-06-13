@@ -6,6 +6,7 @@ import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
 import AvatarUpload from '@/components/avatarUpload';
 import { useUpdateProfile } from '@/hooks/useUpdateProfile';
+import FileUpload from '@/components/Common/FileUpload';
 
 export default function DoctorProfileEdit() {
     const userData = useAuthStore((state) => state.user);
@@ -33,6 +34,8 @@ export default function DoctorProfileEdit() {
         hospitalAffiliation: '',
         address: '',
         bio: '',
+        cvUrl: '',
+        degreeCertificateUrl: '',
     });
 
     const [formErrors, setFormErrors] = useState({});
@@ -69,6 +72,8 @@ export default function DoctorProfileEdit() {
                     hospitalAffiliation: user.hospitalAffiliation || '',
                     address: user.address || '',
                     bio: user.bio || '',
+                    cvUrl: user.cvUrl || '',
+                    degreeCertificateUrl: user.degreeCertificateUrl || '',
                 });
             } catch (err) {
                 console.error('Failed to fetch profile:', err);
@@ -207,7 +212,7 @@ export default function DoctorProfileEdit() {
                         value={formData.gender}
                         onChange={handleChange}
                         disabled={!isEditing}
-                        options={['', 'male', 'female']}
+                        options={['male', 'female']}
                         required
                         error={formErrors.gender}
                     />
@@ -323,6 +328,34 @@ export default function DoctorProfileEdit() {
                         className="w-full p-2 border rounded-md h-24"
                     />
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FileUpload
+                        label="Curriculum Vitae (CV)"
+                        name="cvUrl"
+                        value={formData.cvUrl}
+                        onChange={(url) => setFormData(prev => ({ ...prev, cvUrl: url }))}
+                        disabled={!isEditing}
+                        accept=".pdf,.doc,.docx"
+                    />
+
+                    <FileUpload
+                        label="Degree Certificate"
+                        name="degreeCertificateUrl"
+                        value={formData.degreeCertificateUrl}
+                        onChange={(url) => setFormData(prev => ({ ...prev, degreeCertificateUrl: url }))}
+                        disabled={!isEditing}
+                        accept=".pdf,.jpg,.jpeg,.png"
+                    />
+                </div>
+
+                {formData.cvUrl && formData.degreeCertificateUrl && (
+                    <div className="bg-blue-50 p-4 rounded-md">
+                        <p className="text-blue-800">
+                            Your documents have been uploaded and are pending verification by our team.
+                        </p>
+                    </div>
+                )}
 
                 {/* Status Messages */}
                 {successMsg && <p className="text-green-600">{successMsg}</p>}
