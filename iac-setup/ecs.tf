@@ -175,7 +175,7 @@ resource "aws_ecs_service" "frontend" {
     container_port   = var.frontend_port
   }
 
-  depends_on = [aws_lb_listener.frontend]
+  depends_on = [aws_lb_listener.https]
 
   tags = {
     Name        = "${var.project_name}-${var.environment}-frontend-service"
