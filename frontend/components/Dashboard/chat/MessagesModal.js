@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import ChatWindow from './ChatWindowModal';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
@@ -12,7 +12,38 @@ export default function MessagesModal({ recipient = null, onClose }) {
     const [selectedChat, setSelectedChat] = useState(null);
     const [creatingChat, setCreatingChat] = useState(false);
 
-    const hasStartedChatRef = useRef(false); // Prevents duplicate chat creation
+    const hasStartedChatRef = useRef(false);
+
+    // avoid redefining the function on every render
+    const handleStartNewChat = useCallback(async (doctor) => {
+        if (creatingChat || !user) return;
+        setCreatingChat(true);
+
+        try {
+            const res = await fetch('/api/consultations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    issue: 'New consultation',
+                    patientId: user.userId,
+                    doctorId: doctor.userId,
+                    type: 'text',
+                }),
+            });
+
+            if (!res.ok) throw new Error('Failed to create conversation');
+            const newConv = await res.json();
+
+            setConversations((prev) => [...prev, newConv.consultation]);
+            setSelectedChat(newConv.consultation);
+
+            socket?.emit('new_conversation', newConv.consultation);
+        } catch (err) {
+            console.error('Error creating conversation:', err);
+        } finally {
+            setCreatingChat(false);
+        }
+    }, [creatingChat, user, socket]);
 
     useEffect(() => {
         const fetchConversations = async () => {
@@ -42,7 +73,7 @@ export default function MessagesModal({ recipient = null, onClose }) {
         };
 
         fetchConversations();
-    }, [recipient, user]);
+    }, [recipient, user, handleStartNewChat]);
 
     useEffect(() => {
         if (!socket) return;
@@ -57,37 +88,6 @@ export default function MessagesModal({ recipient = null, onClose }) {
         socket.on('new_conversation', handleNewConversation);
         return () => socket.off('new_conversation', handleNewConversation);
     }, [socket]);
-
-    const handleStartNewChat = async (doctor) => {
-        if (creatingChat || !user) return;
-        setCreatingChat(true);
-
-        try {
-            const res = await fetch('/api/consultations', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    issue: 'New consultation',
-                    patientId: user.userId,
-                    doctorId: doctor.userId,
-                    type: 'text',
-                }),
-            });
-
-            if (!res.ok) throw new Error('Failed to create conversation');
-            const newConv = await res.json();
-
-            setConversations((prev) => [...prev, newConv.consultation]);
-            setSelectedChat(newConv.consultation);
-
-            // Optional: notify via socket
-            socket?.emit('new_conversation', newConv.consultation);
-        } catch (err) {
-            console.error('Error creating conversation:', err);
-        } finally {
-            setCreatingChat(false);
-        }
-    };
 
     return (
         <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
