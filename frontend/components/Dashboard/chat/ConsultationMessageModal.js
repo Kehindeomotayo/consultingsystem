@@ -6,11 +6,9 @@ import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-
 export default function ConsultationMessageModal({ consultation, currentDoctorId, onClose }) {
   const { socket } = useSocket();
   const user = useAuthStore((state) => state.user?.profile || null);
-  // console.log('user',user);
   const router = useRouter();
 
   const [messages, setMessages] = useState([]);
@@ -41,7 +39,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
     return () => {
       socket.off('new-message', handleNewMessage);
     };
-  }, [consultationId, socket]);
+  }, [consultationId, socket, consultation.messages]); // ✅ fixed: added consultation.messages
 
   const sendMessage = async () => {
     if (!newMessage.trim()) return;
@@ -83,7 +81,6 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
     }
   };
 
-
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -101,7 +98,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
   };
 
   return (
-    <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+    <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-[9999] px-4">
       <div className="bg-white rounded-lg w-full max-w-xl p-4 relative">
         <button onClick={onClose} className="absolute top-2 right-2 text-gray-500 hover:text-black">✕</button>
 

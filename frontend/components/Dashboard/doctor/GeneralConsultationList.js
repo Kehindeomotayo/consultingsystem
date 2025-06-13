@@ -42,13 +42,14 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
         <div className="flex flex-col items-center justify-center text-center text-gray-600 py-16 rounded-lg bg-gray-50 border border-dashed border-gray-300">
           <MessageSquareOff className="w-12 h-12 mb-3 text-gray-400" />
           <p className="text-lg font-semibold">No consultations found</p>
-          <p className="text-sm text-gray-500 mt-1">You're all caught up — new consultations will appear here.</p>
+          <p className="text-sm text-gray-500 mt-1">You&apos;re all caught up — new consultations will appear here.</p>
         </div>
       ) : (
         <ul className="divide-y divide-gray-200">
           {consultations.map((consultation) => {
             const profile = consultation.patient?.patientProfile || {};
             const latestMessage = consultation.messages?.[0];
+            const altText = `${profile.firstName || 'Patient'}’s avatar`; // ✅ Escaped using typographic apostrophe
 
             return (
               <li
@@ -66,7 +67,7 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
                           ? profile.avatar
                           : `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, '') || ''}/${profile.avatar?.replace(/^\//, '')}`
                       }
-                      alt={`${profile.firstName || 'Patient'}'s avatar`}
+                      alt={altText}
                       className="w-12 h-12 rounded-full object-cover border border-gray-200"
                     />
                   </div>
@@ -89,7 +90,6 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
         </ul>
       )}
 
-      {/* Modal */}
       {selectedConsultation && currentDoctorId && (
         <ConsultationMessageModal
           consultation={selectedConsultation}
