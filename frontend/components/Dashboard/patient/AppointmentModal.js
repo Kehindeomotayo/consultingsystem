@@ -32,7 +32,23 @@ export default function AppointmentModal({ doctor, onClose }) {
     if (!selectedDate || !selectedTime) return;
 
     try {
-      const appointmentDateTime = new Date(`${selectedDate} ${selectedTime.split(' ')[0]}`);
+      // Convert time slot like "10 AM - 12 PM" into a 24-hour format start time (e.g. "10:00")
+      const timeStartRaw = selectedTime.split(' - ')[0]; // "10 AM"
+      const timeParts = timeStartRaw.match(/(\d+)(?::(\d+))?\s*(AM|PM)/i);
+
+      if (!timeParts) throw new Error('Invalid time format');
+
+      let [_, hour, minute = '00', period] = timeParts;
+      hour = parseInt(hour, 10);
+      minute = parseInt(minute, 10);
+
+      if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
+      if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
+
+      const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+      const appointmentDateTime = new Date(`${selectedDate}T${formattedTime}:00`);
+
       const payload = {
         doctorId: doctor.id,
         doctorUserId: doctor.userId,
@@ -57,6 +73,7 @@ export default function AppointmentModal({ doctor, onClose }) {
       alert('❌ Failed to book appointment');
     }
   };
+
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -108,13 +125,12 @@ export default function AppointmentModal({ doctor, onClose }) {
                   key={index}
                   disabled={slot.disabled}
                   onClick={() => setSelectedTime(slot.time)}
-                  className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${
-                    slot.disabled
+                  className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${slot.disabled
                       ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                       : selectedTime === slot.time
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white hover:bg-purple-100'
-                  }`}
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-white hover:bg-purple-100'
+                    }`}
                 >
                   {slot.time}
                 </button>
