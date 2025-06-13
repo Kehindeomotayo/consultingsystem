@@ -17,9 +17,6 @@ const nextConfig = {
         pathname: '/uploads/avatars/**',
       },
     ]
-  },
-  api: {
-    bodyParser: false, // Disable default body parser to handle file uploads
   }
 }
 
