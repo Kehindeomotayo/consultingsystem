@@ -15,7 +15,7 @@ const TermsAndConditions = () => {
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-2">Introduction</h2>
         <p>
-          Welcome to Accessible Healthcare for Africa! By accessing or using our platform, you agree to these Terms and Conditions. If you disagree with any part, you should refrain from using our services.
+          Welcome to Medbridge Afrik! By accessing or using our platform, you agree to these Terms and Conditions. If you disagree with any part, you should refrain from using our services.
         </p>
       </section>
 
@@ -122,7 +122,7 @@ const TermsAndConditions = () => {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-2">12. Contact</h2>
         <p>
-          For questions or support, please email us at <a href="mailto:support@healthcareforafrica.com" className="text-blue-600 underline">support@healthcareforafrica.com</a>.
+          For questions or support, please email us at <a href="mailto:support@medbridgeafrik.com" className="text-blue-600 underline">support@medbridgeafrik.com</a>.
         </p>
       </section>
     </div>

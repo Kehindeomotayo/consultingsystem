@@ -9,10 +9,14 @@ export default function AppointmentModal({ doctor, onClose }) {
   const [selectedTime, setSelectedTime] = useState('');
   const [timeSlots, setTimeSlots] = useState([]);
 
-  // Simulate fetching available time slots dynamically
+  const doctorName = `${doctor.firstName} ${doctor.lastName}`;
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+  const doctorImage = doctor?.avatar
+    ? `${backendUrl}${doctor.avatar}`
+    : '/images/patient2.jpg';
+
   useEffect(() => {
     if (selectedDate) {
-      // Simulate dynamic logic
       const simulatedSlots = [
         { time: '10 AM - 12 PM', disabled: Math.random() > 0.5 },
         { time: '2 PM - 4 PM', disabled: Math.random() > 0.5 },
@@ -20,13 +24,38 @@ export default function AppointmentModal({ doctor, onClose }) {
         { time: '6 PM - 8 PM', disabled: Math.random() > 0.5 },
       ];
       setTimeSlots(simulatedSlots);
-      setSelectedTime(''); // Reset time when date changes
+      setSelectedTime('');
     }
   }, [selectedDate]);
 
-  const handleBook = () => {
-    alert(`✅ Appointment booked with ${doctor.name} on ${selectedDate} at ${selectedTime}`);
-    onClose();
+  const handleBook = async () => {
+    if (!selectedDate || !selectedTime) return;
+
+    try {
+      const appointmentDateTime = new Date(`${selectedDate} ${selectedTime.split(' ')[0]}`);
+      const payload = {
+        doctorId: doctor.id,
+        doctorUserId: doctor.userId,
+        doctorName,
+        appointmentDateTime: appointmentDateTime.toISOString(),
+        timeRange: selectedTime,
+      };
+
+      const res = await fetch('/api/appointmentbooking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Failed to book appointment');
+
+      alert(`✅ Appointment booked on ${selectedDate} at ${selectedTime}`);
+      onClose();
+    } catch (err) {
+      console.error('Booking error:', err);
+      alert('❌ Failed to book appointment');
+    }
   };
 
   const today = new Date().toISOString().split('T')[0];
@@ -45,13 +74,14 @@ export default function AppointmentModal({ doctor, onClose }) {
         <div className="flex flex-col items-center text-center mb-4">
           <div className="w-20 h-20 relative rounded-full overflow-hidden border-4 border-purple-500 shadow mb-2">
             <Image
-              src={doctor.image}
-              alt={doctor.name}
-              fill
-              className="object-cover"
+              src={doctorImage}
+              alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
+              width={80}
+              height={80}
+              className="rounded-full border-4 border-white shadow-md object-cover"
             />
           </div>
-          <h2 className="text-xl font-bold">{doctor.name}</h2>
+          <h2 className="text-xl font-bold">{doctorName}</h2>
           <p className="text-sm text-gray-600">{doctor.specialization}</p>
           <p className="text-sm text-gray-500">
             Email: {doctor.email || 'doctor@example.com'}

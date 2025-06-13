@@ -15,6 +15,10 @@ export default function ChatWindowModal({ conversation }) {
   const consultationId = conversation.id;
 
   useEffect(() => {
+    console.log('Conversation received in ChatWindowModal:', conversation);
+  }, [conversation]);
+
+  useEffect(() => {
     const fetchMessages = async () => {
       try {
         const res = await fetch(`/api/consultations/${consultationId}/messages`);
@@ -54,7 +58,6 @@ export default function ChatWindowModal({ conversation }) {
       };
 
       socket.emit('send-message', message);
-      setMessages((prev) => [...prev, { ...message, from: 'me', time: 'Now' }]);
       setInput('');
     }
   };
@@ -68,21 +71,32 @@ export default function ChatWindowModal({ conversation }) {
     : conversation.patient;
 
   const fallback = {
-    name: 'General Consultation',
+    name: 'New Consultation',
     avatar: '/uploads/avatars/default-avatar.jpg',
   };
 
-  const profile = otherUser?.role === 'doctor'
-    ? otherUser?.doctorProfile
-    : otherUser?.patientProfile;
+  const profile = otherUser?.doctorProfile || otherUser?.patientProfile || {};
 
   const name = otherUser
-    ? `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim()
+    ? `${otherUser.role === 'doctor' ? 'Dr. ' : ''}${profile.firstName || 'Unknown'} ${profile.lastName || ''}`.trim()
     : fallback.name;
 
   const avatar = otherUser
-    ? profile?.avatar || '/images/patient2.jpg'
+    ? profile.avatar || '/images/patient2.jpg'
     : fallback.avatar;
+
+  const formatTime = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    return new Intl.DateTimeFormat('default', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+  };
+
 
   return (
     <div className="flex flex-col flex-1 w-full h-[90vh] bg-white rounded-xl shadow-lg">
@@ -109,7 +123,9 @@ export default function ChatWindowModal({ conversation }) {
                 className={`p-3 rounded-lg max-w-xs ${isMe ? 'bg-indigo-500 text-white' : 'bg-blue-200 text-black'}`}
               >
                 {msg.content}
-                <div className="text-[10px] mt-1 text-right">{msg.time || ''}</div>
+                <div className="text-[10px] mt-1 text-right text-gray-600">
+                  {formatTime(msg.createdAt)}
+                </div>
               </div>
             </div>
           );
@@ -120,10 +136,16 @@ export default function ChatWindowModal({ conversation }) {
       <div className="flex items-center p-4 border-t bg-white">
         <input
           type="text"
+          className="flex-1 border rounded p-2"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendMessage();
+            }
+          }}
           placeholder="Type a message..."
-          className="flex-1 border rounded-full px-4 py-2 mr-2"
         />
         <button
           onClick={sendMessage}
