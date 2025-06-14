@@ -39,3 +39,92 @@ exports.bookAppointment = async (req, res) => {
     res.status(500).json({ error: 'Internal server error' });
   }
 };
+// Fetch consultations scheduled for a specific doctor
+exports.getScheduledDoctorConsultations = async (req, res) => {
+  try {
+    const doctorId = req.user?.id;
+
+    if (!doctorId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const consultations = await Consultation.findAll({
+      where: {
+        doctorId,
+        scheduledAt: { [require('sequelize').Op.ne]: null }
+      },
+      include: [
+        {
+          association: 'doctor',
+          attributes: ['id', 'email', 'role'],
+          include: [
+            {
+              association: 'doctorProfile',
+              attributes: { exclude: ['createdAt', 'updatedAt'] }
+            }
+          ]
+        },
+        {
+          association: 'patient',
+          attributes: ['id', 'email', 'role'],
+          include: [
+            {
+              association: 'patientProfile',
+              attributes: { exclude: ['createdAt', 'updatedAt'] }
+            }
+          ]
+        }
+      ]
+    });
+
+    res.status(200).json({ consultations });
+  } catch (error) {
+    console.error('Error fetching doctor consultations:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// Fetch consultations scheduled for a specific patient
+exports.getScheduledPatientConsultations = async (req, res) => {
+  try {
+    const patientId = req.user?.id;
+
+    if (!patientId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const consultations = await Consultation.findAll({
+      where: {
+        patientId,
+        scheduledAt: { [require('sequelize').Op.ne]: null }
+      },
+      include: [
+        {
+          association: 'doctor',
+          attributes: ['id', 'email', 'role'],
+          include: [
+            {
+              association: 'doctorProfile',
+              attributes: { exclude: ['createdAt', 'updatedAt'] }
+            }
+          ]
+        },
+        {
+          association: 'patient',
+          attributes: ['id', 'email', 'role'],
+          include: [
+            {
+              association: 'patientProfile',
+              attributes: { exclude: ['createdAt', 'updatedAt'] }
+            }
+          ]
+        }
+      ]
+    });
+
+    res.status(200).json({ consultations });
+  } catch (error) {
+    console.error('Error fetching patient consultations:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
