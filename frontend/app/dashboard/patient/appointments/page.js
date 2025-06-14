@@ -33,9 +33,9 @@ export default function BookAppointmentsPage() {
                 ⚠️ If this is a life-threatening emergency, call 999 or go to A&E immediately.
               </div>
 
-              <GeneralConsultationForm />
+              <GeneralConsultationForm />              
+              <ConsultationWindow />
               <DoctorList />
-              <ConsultationWindow selectedDoctor={selectedDoctor} />
             </main>
           )}
         </div>

@@ -1,131 +1,134 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Eye } from 'lucide-react';
 
-const tabs = ['Chat','Video Call', 'Prescribe', 'Test Recommendations', 'Referral Notes'];
+function calculateAge(dateString) {
+  const birthDate = new Date(dateString);
+  const ageDiff = Date.now() - birthDate.getTime();
+  const ageDate = new Date(ageDiff);
+  return Math.abs(ageDate.getUTCFullYear() - 1970);
+}
 
-export default function DoctorConsultationWindow({ selectedPatient }) {
-  const [activeTab, setActiveTab] = useState('Chat');
-  const [chatLog, setChatLog] = useState([]);
-  const [message, setMessage] = useState('');
-  const [prescription, setPrescription] = useState('');
-  const [testRecommendation, setTestRecommendation] = useState('');
-  const [referralNote, setReferralNote] = useState('');
+export default function DoctorConsultationWindow() {
+  const [consultations, setConsultations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedConsultation, setSelectedConsultation] = useState(null);
 
-  const handleChatSend = () => {
-    if (message.trim() === '') return;
-    setChatLog([...chatLog, { sender: 'Doctor', text: message }]);
-    setMessage('');
-  };
+  useEffect(() => {
+    const fetchConsultations = async () => {
+      try {
+        const res = await fetch('/api/doctorscheduled', {
+          method: 'GET',
+          credentials: 'include',
+        });
 
-  if (!selectedPatient) {
-    return (
-      <div className="bg-white p-4 rounded shadow-md text-center text-gray-600">
-        <p>Please select a patient to start the consultation.</p>
-      </div>
-    );
-  }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
+
+        const parsed = Array.isArray(data) ? data : data.consultations || [];
+        setConsultations(parsed);
+      } catch (err) {
+        console.error('Fetch error:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConsultations();
+  }, []);
 
   return (
     <div className="bg-white p-4 rounded shadow-md">
-      <h2 className="text-lg font-semibold mb-4">
-        Consultation with {selectedPatient.name} ({selectedPatient.age} yrs)
-      </h2>
+      <h2 className="text-xl font-semibold mb-4">Your Upcoming Consultations</h2>
 
-      {/* Tabs */}
-      <div className="gap-2 space-x-2 mb-4">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            className={`px-4 py-2 mt-3 rounded ${activeTab === tab
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-200 text-gray-700'
-              }`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading consultations...</p>
+      ) : error ? (
+        <p className="text-sm text-red-500">{error}</p>
+      ) : consultations.length === 0 ? (
+        <p className="text-sm text-gray-500">No consultations scheduled.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {consultations.map((consultation, index) => {
+            const patient = consultation.patient?.patientProfile;
+            return (
+              <div
+                key={consultation.id || index}
+                className="border border-gray-200 p-4 rounded bg-white shadow-sm hover:shadow-md transition"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h4 className="font-semibold text-gray-800">
+                      {patient?.firstName} {patient?.lastName}
+                    </h4>
+                    <p className="text-sm text-gray-600">
+                      {new Date(consultation.scheduledAt).toLocaleString()}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">{consultation.notes}</p>
+                    <button
+                      onClick={() => setSelectedConsultation(consultation)}
+                      className="text-gray-500 hover:text-blue-600 transition"
+                      title="View Details"
+                    >
+                      <Eye className="w-5 h-5" />
+                    </button>
+                  </div>
 
-      {/* Content per tab */}
-      {activeTab === 'Chat' && (
-        <div>
-          <div className="h-40 border border-gray-200 rounded overflow-y-auto p-2 mb-2 bg-gray-50">
-            {chatLog.map((entry, idx) => (
-              <div key={idx} className="mb-1">
-                <span className="font-bold">{entry.sender}:</span> {entry.text}
+                </div>
               </div>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              className="flex-1 p-2 border border-gray-300 rounded"
-              placeholder="Type your message..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
+            );
+          })}
+        </div>
+      )}
+
+      {/* Modal */}
+      {selectedConsultation && (
+        <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
             <button
-              onClick={handleChatSend}
-              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+              onClick={() => setSelectedConsultation(null)}
             >
-              Send
+              &times;
             </button>
+            <h3 className="text-lg font-semibold mb-4">Consultation Details</h3>
+            <div className="space-y-2 text-sm text-gray-700">
+              <p>
+                <strong>Patient:</strong>{' '}
+                {selectedConsultation.patient?.patientProfile?.firstName}{' '}
+                {selectedConsultation.patient?.patientProfile?.lastName}
+              </p>
+              <p>
+                <strong>Email:</strong> {selectedConsultation.patient?.email}
+              </p>
+              <p>
+                <strong>Gender:</strong>{' '}
+                {selectedConsultation.patient?.patientProfile?.gender}
+              </p>
+              <p>
+                <strong>Age:</strong>{' '}
+                {calculateAge(selectedConsultation.patient?.patientProfile?.dateOfBirth)}
+              </p>
+              <p>
+                <strong>Scheduled Date:</strong>{' '}
+                {new Date(selectedConsultation.scheduledAt).toLocaleString()}
+              </p>
+              <p>
+                <strong>Status:</strong> {selectedConsultation.status}
+              </p>
+              <p>
+                <strong>Type:</strong> {selectedConsultation.type}
+              </p>
+              {selectedConsultation.notes && (
+                <p>
+                  <strong>Notes:</strong> {selectedConsultation.notes}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-
-      {activeTab === 'Video Call' && (
-        <div className="text-center text-blue-700 font-medium">
-          <p>Video call feature will launch here (WebRTC / Twilio integration).</p>
-          <button className="mt-4 bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
-            Start Video Call
-          </button>
-        </div>
-      )}
-      {activeTab === 'Prescribe' && (
-        <div>
-          <textarea
-            rows={4}
-            value={prescription}
-            onChange={(e) => setPrescription(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded mb-2"
-            placeholder="Write prescription..."
-          />
-          <button className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
-            Save Prescription
-          </button>
-        </div>
-      )}
-
-      {activeTab === 'Test Recommendations' && (
-        <div>
-          <textarea
-            rows={3}
-            value={testRecommendation}
-            onChange={(e) => setTestRecommendation(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded mb-2"
-            placeholder="Enter recommended tests..."
-          />
-          <button className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
-            Save Test Recommendation
-          </button>
-        </div>
-      )}
-
-      {activeTab === 'Referral Notes' && (
-        <div>
-          <textarea
-            rows={3}
-            value={referralNote}
-            onChange={(e) => setReferralNote(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded mb-2"
-            placeholder="Write referral note..."
-          />
-          <button className="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700">
-            Save Referral Note
-          </button>
         </div>
       )}
     </div>

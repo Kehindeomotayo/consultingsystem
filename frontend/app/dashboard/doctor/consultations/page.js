@@ -40,6 +40,7 @@ export default function DoctorConsultationsPage() {
               onSelect={setSelectedConsultation}
               currentDoctorId={doctorId}
             />
+            
 
             {/* <ConsultationHistoryList
               selectedPatient={selectedPatient}
@@ -50,7 +51,7 @@ export default function DoctorConsultationsPage() {
               <ConsultationNotes consultation={selectedConsultation} />
             )} */}
 
-            {/* <DoctorConsultationWindow selectedPatient={selectedPatient} /> */}
+            <DoctorConsultationWindow />
           </main>
         </div>
       </div>
