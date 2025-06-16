@@ -122,7 +122,7 @@ resource "aws_ecs_task_definition" "backend" {
         },
         {
           name  = "EMAIL_USERNAME"
-          value = "medbridgeafrik.com"
+          value = "mailserver@medbridgeafrik.com"
         },
         {
           name  = "EMAIL_PASSWORD"

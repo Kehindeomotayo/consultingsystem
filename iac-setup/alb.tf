@@ -1,5 +1,5 @@
 data "aws_acm_certificate" "existing" {
-  domain      = "*.medbridgeafrik.com" 
+  domain      = "medbridgeafrik.com" 
   statuses    = ["ISSUED"]
   most_recent = true
 }
