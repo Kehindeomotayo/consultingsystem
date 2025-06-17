@@ -22,6 +22,15 @@ permissions:
   security-events: write
 
 env:
+  AWS_REGION: eu-west-1
+  ECS_TASK_DEFINITION_FRONTEND: etherstaff-dev-frontend
+  ECS_TASK_DEFINITION_BACKEND: etherstaff-dev-backend
+  ECS_CLUSTER: etherstaff-dev-cluster
+  ECS_SERVICE_FRONTEND: etherstaff-dev-frontend
+  ECS_SERVICE_BACKEND: etherstaff-dev-backend
+  ECR_REPO_FRONTEND: 091668699436.dkr.ecr.eu-west-1.amazonaws.com/etherstaff-dev-frontend
+  ECR_REPO_BACKEND: 091668699436.dkr.ecr.eu-west-1.amazonaws.com/etherstaff-dev-backend
+  TASK_EXECUTION_ROLE: arn:aws:iam::091668699436:role/etherstaff-dev-ecs-task-execution-role
   FRONTEND_TEST_URL: http://localhost:3000
   BACKEND_TEST_URL: http://localhost:8000
 
@@ -148,8 +157,8 @@ jobs:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -226,7 +235,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.ASSUME_ROLE }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -235,21 +244,21 @@ jobs:
       - name: Push Docker Images to ECR
         run: |
           # Push frontend image
-          docker tag frontend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
-          docker push ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
           echo "frontend image pushed"
           
           # Push backend image
-          docker tag backend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
-          docker push ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
     needs: [docker-build]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -332,8 +341,8 @@ jobs:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
     needs: [deploy-dev-stage]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -456,14 +465,14 @@ jobs:
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
+            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
  
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
  
           aws ecs update-service \
             --cluster ${{ secrets.ECS_CLUSTER }} \
             --service ${{ secrets.ECS_SERVICE_FRONTEND }} \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Update Backend ECS Task Definition for Prod
