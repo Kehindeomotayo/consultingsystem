@@ -171,7 +171,7 @@ export default function ConsultationWindow() {
             <div className="text-sm text-gray-700 whitespace-pre-wrap">
               {viewingNotes.notes
                 ? viewingNotes.notes
-                : 'No notes available for this consultation.'}
+                : "No notes available for this consultation."}
             </div>
           </div>
         </div>

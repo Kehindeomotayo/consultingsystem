@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
-import { Button } from '@/components/ui/button'; // if using shadcn/ui or your styled button
+import { Button } from '@/components/ui/button';
 
 export default function VideoCallPage() {
   const searchParams = useSearchParams();
@@ -16,7 +16,7 @@ export default function VideoCallPage() {
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const peerConnectionRef = useRef(null);
-
+  const localStreamRef = useRef(null); 
   const [localStream, setLocalStream] = useState(null);
   const [isCaller, setIsCaller] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -34,8 +34,8 @@ export default function VideoCallPage() {
     const initCall = async () => {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       setLocalStream(stream);
+      localStreamRef.current = stream;
       if (localVideoRef.current) localVideoRef.current.srcObject = stream;
-
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
 
       pc.ontrack = (event) => {
@@ -102,7 +102,6 @@ export default function VideoCallPage() {
     initCall();
 
     return () => {
-      // Cleanup only (no redirect)
       socket?.emit('leave-room', roomId);
       socket?.off('offer');
       socket?.off('answer');
@@ -114,8 +113,8 @@ export default function VideoCallPage() {
         peerConnectionRef.current = null;
       }
 
-      if (localStream) {
-        localStream.getTracks().forEach((track) => track.stop());
+      if (localStreamRef.current) {
+        localStreamRef.current.getTracks().forEach((track) => track.stop());
       }
     };
   }, [socket, roomId, user?.id]);
@@ -134,8 +133,8 @@ export default function VideoCallPage() {
       peerConnectionRef.current = null;
     }
 
-    if (localStream) {
-      localStream.getTracks().forEach((track) => track.stop());
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => track.stop());
     }
 
     setLocalStream(null);
