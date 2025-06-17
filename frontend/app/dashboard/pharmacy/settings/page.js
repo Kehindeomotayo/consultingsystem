@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Navbar from '@/components/Dashboard/pharmacy/Navbar';
+import Navbar from '@/components/Dashboard/pharmacy/Header';
 import Sidebar from '@/components/Dashboard/pharmacy/Sidebar';
 import PharmacyProfileSettings from '@/components/Dashboard/pharmacy/PharmacyProfileSettings';
 export default function DoctorProfilesection() {

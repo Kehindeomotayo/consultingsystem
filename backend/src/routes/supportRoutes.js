@@ -4,7 +4,6 @@ const { protect } = require('../middleware/auth');
 const SupportTicket = require('../models/supportTicket');
 const Message = require('../models/message');
 const Consultation = require('../models/consultation');
-const { user } = require('@heroui/react');
 
 router.get('/my-tickets', protect, async (req, res) => {
     try {
