@@ -14,12 +14,9 @@ const appointmentBookingRoutes = require('./routes/appointmentBookingRoutes');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
 const supportRoutes = require('./routes/supportRoutes');
-<<<<<<< HEAD
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const pharmacyRoutes = require('./routes/pharmacyRoutes');
-=======
 const updatepatientnotesRoutes = require('./routes/updatepatientnotesRoutes');
->>>>>>> dev
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');

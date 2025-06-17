@@ -7,12 +7,9 @@ import { Eye, MessageCircle, Video } from 'lucide-react';
 import PatientModal from './PatientModal';
 import MessagesModal from '../chat/MessagesModal';
 import { useAuthStore } from '@/stores/authStore';
-<<<<<<< HEAD
 import PrescriptionModal from './PrescriptionForm';
 import { Button } from '@/components/ui/button';
-=======
 import { useSocket } from '@/context/SocketContext';
->>>>>>> dev
 
 export default function PatientList() {
   const user = useAuthStore((state) => state.user);
