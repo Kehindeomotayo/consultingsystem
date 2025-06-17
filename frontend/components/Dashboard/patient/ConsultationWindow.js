@@ -21,14 +21,9 @@ export default function ConsultationWindow() {
         });
 
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to fetch consultations');
-        }
-
-        const parsed = Array.isArray(data) ? data : data.consultations || [];
-        setConsultations(parsed);
+        if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
+        setConsultations(Array.isArray(data) ? data : data.consultations || []);
       } catch (err) {
-        console.error('Error fetching consultations:', err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -61,17 +56,16 @@ export default function ConsultationWindow() {
         <p className="text-sm text-gray-500">No scheduled consultations found.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {consultations.map((consultation, index) => {
+          {consultations.map((consultation) => {
             const timing = getConsultationTiming(consultation.scheduledAt);
             const isPastDue = timing === 'Past Due';
-            const timingColor =
-              timing === 'Upcoming'
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700';
+            const timingColor = isPastDue
+              ? 'bg-red-100 text-red-700'
+              : 'bg-green-100 text-green-700';
 
             return (
               <div
-                key={consultation.id || index}
+                key={consultation.id}
                 className="border border-gray-200 p-4 rounded bg-white shadow-sm hover:shadow-md transition"
               >
                 <div className="flex justify-between items-start">

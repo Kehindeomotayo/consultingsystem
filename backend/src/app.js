@@ -14,6 +14,7 @@ const appointmentBookingRoutes = require('./routes/appointmentBookingRoutes');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
 const supportRoutes = require('./routes/supportRoutes');
+const updatepatientnotesRoutes = require('./routes/updatepatientnotesRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -66,5 +67,6 @@ app.use('/api/appointmentbooking', appointmentBookingRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/updatepatientnotes', updatepatientnotesRoutes);
 
 module.exports = app;

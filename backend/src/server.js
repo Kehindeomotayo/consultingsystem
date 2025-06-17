@@ -397,6 +397,23 @@ io.on('connection', (socket) => {
         cleanup();
         console.log(`User ${socket.user.id} disconnected`);
     });
+    // WebRTC Video Call Support
+    socket.on('join-room', ({ roomId }) => {
+        socket.join(roomId);
+        const room = io.sockets.adapter.rooms.get(roomId);
+
+        // If room has exactly two people, trigger offer from one
+        if (room && room.size === 2) {
+            const clients = Array.from(room);
+            const callerSocketId = clients[0]; // Make the first joined peer the caller
+            io.to(callerSocketId).emit('initiate-offer');
+        }
+    });
+
+    socket.on('leave-room', (roomId) => {
+        socket.leave(roomId);
+    });
+
 })
 
 // Test database connection and sync models

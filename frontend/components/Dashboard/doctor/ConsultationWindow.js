@@ -47,6 +47,14 @@ export default function DoctorConsultationWindow() {
     fetchConsultations();
   }, []);
 
+  const startVideoCall = (consultation) => {
+    const roomId = consultation.id;
+    const patientId = consultation.patient?.id;
+    socket.emit('create-room', { roomId, to: patientId });
+    socket.emit('join-room', roomId);
+    router.push(`/video-call?roomId=${roomId}`);
+  };
+
   const openNotesModal = async (consultation) => {
     setNoteContent(consultation.notes || '');
     setNotesModal(consultation);
@@ -54,7 +62,7 @@ export default function DoctorConsultationWindow() {
 
   const saveNotes = async () => {
     try {
-      await fetch(`/api/updatepatientnotes`, {
+      const res = await fetch(`/api/updatepatientnotes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -62,17 +70,17 @@ export default function DoctorConsultationWindow() {
           notes: noteContent,
         }),
       });
+
+      if (!res.ok) throw new Error('Failed to update notes');
+      setConsultations(prev =>
+        prev.map(c =>
+          c.id === notesModal.id ? { ...c, notes: noteContent } : c
+        )
+      );
       setNotesModal(null);
     } catch (err) {
       console.error('Error saving notes:', err);
     }
-  };
-
-  const startVideoCall = (patientId) => {
-    const roomId = `consult-${user.id}-${patientId}-${Date.now()}`;
-    socket.emit('create-room', { roomId, to: patientId });
-    socket.emit('join-room', roomId);
-    router.push(`/video-call?to=${patientId}`);
   };
 
   const getConsultationStatusLabel = (scheduledAt) => {
@@ -94,7 +102,7 @@ export default function DoctorConsultationWindow() {
 
   return (
     <div className="bg-white p-4 rounded shadow-md">
-      <h2 className="text-xl font-semibold mb-4">Your Upcoming Consultations</h2>
+      <h2 className="text-xl font-semibold mb-4">Your Consultations</h2>
 
       {loading ? (
         <p className="text-sm text-gray-500">Loading consultations...</p>
@@ -106,7 +114,6 @@ export default function DoctorConsultationWindow() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {consultations.map((consultation, index) => {
             const patient = consultation.patient?.patientProfile;
-            const patientId = consultation.patient?.id;
             return (
               <div
                 key={consultation.id || index}
@@ -153,7 +160,7 @@ export default function DoctorConsultationWindow() {
                       </button>
 
                       <button
-                        onClick={() => startVideoCall(patientId)}
+                        onClick={() => startVideoCall(consultation)}
                         className="p-2 bg-blue-100 rounded-full hover:bg-blue-200"
                         title="Start Video Call"
                       >
