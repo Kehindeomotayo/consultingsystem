@@ -37,12 +37,12 @@ export default function PatientList() {
     fetchPatients();
   }, [user]);
 
-  const startVideoCall = (patient) => {
-    const roomId = `consult-${user.id}-${patient.id}-${Date.now()}`;
-    socket.emit('create-room', { roomId, to: patient.id });
-    socket.emit('join-room', roomId);
-    router.push(`/video-call?to=${patient.id}`);
-  };
+  // const startVideoCall = (patient) => {
+  //   const roomId = `consult-${user.id}-${patient.id}-${Date.now()}`;
+  //   socket.emit('create-room', { roomId, to: patient.id });
+  //   socket.emit('join-room', roomId);
+  //   router.push(`/video-call?to=${patient.id}`);
+  // };
 
   if (loading) return <p className="p-4">Loading patients...</p>;
 
@@ -88,9 +88,9 @@ export default function PatientList() {
                 <button onClick={() => setMessagingPatient(patient)} className="p-2 bg-green-100 rounded-full hover:bg-green-200">
                   <MessageCircle className="w-5 h-5 text-green-600" />
                 </button>
-                <button onClick={() => startVideoCall(patient)} className="p-2 bg-blue-100 rounded-full hover:bg-blue-200">
+                {/* <button onClick={() => startVideoCall(patient)} className="p-2 bg-blue-100 rounded-full hover:bg-blue-200">
                   <Video className="w-5 h-5 text-blue-600" />
-                </button>
+                </button> */}
               </div>
             </div>
           ))}

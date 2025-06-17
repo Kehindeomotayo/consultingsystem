@@ -16,7 +16,7 @@ export default function VideoCallPage() {
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const peerConnectionRef = useRef(null);
-  const localStreamRef = useRef(null); 
+  const localStreamRef = useRef(null);
   const [localStream, setLocalStream] = useState(null);
   const [isCaller, setIsCaller] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -147,28 +147,28 @@ export default function VideoCallPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-950 text-white px-4">
-      <h2 className="text-3xl font-semibold mb-6">Video Consultation Room</h2>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-950 text-white px-4 py-8">
+      <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-center">Video Consultation Room</h2>
 
-      <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6">
-        <div className="relative">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6 w-full max-w-5xl">
+        <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video
             ref={localVideoRef}
             autoPlay
             muted
             playsInline
-            className="w-80 h-60 rounded-xl bg-black shadow-lg"
+            className="w-full h-full object-cover"
           />
           <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
             You
           </p>
         </div>
-        <div className="relative">
+        <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video
             ref={remoteVideoRef}
             autoPlay
             playsInline
-            className="w-80 h-60 rounded-xl bg-black shadow-lg"
+            className="w-full h-full object-cover"
           />
           <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
             Participant
@@ -183,7 +183,6 @@ export default function VideoCallPage() {
         Leave Call
       </Button>
 
-      {/* Confirmation Modal */}
       {showConfirm && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-50">
           <div className="bg-white text-black p-6 rounded-xl w-full max-w-sm shadow-lg text-center space-y-4">
