@@ -22,14 +22,6 @@ permissions:
   security-events: write
 
 env:
-  AWS_REGION: eu-west-1
-  ECS_TASK_DEFINITION_FRONTEND: etherstaff-dev-frontend
-  ECS_TASK_DEFINITION_BACKEND: etherstaff-dev-backend
-  ECS_CLUSTER: etherstaff-dev-cluster
-  ECS_SERVICE_FRONTEND: etherstaff-dev-frontend
-  ECS_SERVICE_BACKEND: etherstaff-dev-backend
-  ECR_REPO_FRONTEND: 091668699436.dkr.ecr.eu-west-1.amazonaws.com/etherstaff-dev-frontend
-  ECR_REPO_BACKEND: 091668699436.dkr.ecr.eu-west-1.amazonaws.com/etherstaff-dev-backend
   FRONTEND_TEST_URL: http://localhost:3000
   BACKEND_TEST_URL: http://localhost:8000
 
@@ -233,8 +225,8 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::091668699436:role/oidc
-          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -243,13 +235,13 @@ jobs:
       - name: Push Docker Images to ECR
         run: |
           # Push frontend image
-          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
-          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker tag frontend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker push ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
           echo "frontend image pushed"
           
           # Push backend image
-          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
-          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker tag backend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker push ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
   deploy-dev-stage:
@@ -265,76 +257,76 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::091668699436:role/oidc
-          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Update Frontend ECS Task Definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
             > frontend-task-definition.json
 
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' frontend-task-definition.json)
 
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}" \
+            jq --arg IMAGE "${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}" \
             'map(if .name == "frontend" then .image = $IMAGE else . end)')
 
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            --family ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn arn:aws:iam::091668699436:role/etherstaff-dev-ecs-task-execution-role)
+            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
 
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
 
           aws ecs update-service \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --service ${{ env.ECS_SERVICE_FRONTEND }} \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --service ${{ secrets.ECS_SERVICE_FRONTEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Update Backend ECS Task Definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
             > backend-task-definition.json
 
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' backend-task-definition.json)
 
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}" \
+            jq --arg IMAGE "${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}" \
             'map(if .name == "backend" then .image = $IMAGE else . end)')
 
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            --family ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn arn:aws:iam::091668699436:role/etherstaff-dev-ecs-task-execution-role)
+            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
 
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
 
           aws ecs update-service \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --service ${{ env.ECS_SERVICE_BACKEND }} \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --service ${{ secrets.ECS_SERVICE_BACKEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Wait for deployments
         run: |
           aws ecs wait services-stable \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --services ${{ env.ECS_SERVICE_FRONTEND }}
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --services ${{ secrets.ECS_SERVICE_FRONTEND }}
           
           aws ecs wait services-stable \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --services ${{ env.ECS_SERVICE_BACKEND }}
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --services ${{ secrets.ECS_SERVICE_BACKEND }}
 
   post-deployment-security:
     name: Post-Deployment Security Tests
@@ -391,8 +383,8 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::091668699436:role/oidc
-          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
  
       - name: Login to Amazon ECR
         id: login-ecr
@@ -438,77 +430,77 @@ jobs:
       - name: Push Docker Images to ECR for Prod
         run: |
           # Push frontend image
-          docker tag frontend:${{ github.ref_name }} ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
-          docker push ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
+          docker tag frontend:${{ github.ref_name }} ${{ secrets.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
+          docker push ${{ secrets.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
           
           # Push backend image
-          docker tag backend:${{ github.ref_name }} ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
-          docker push ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
+          docker tag backend:${{ github.ref_name }} ${{ secrets.ECR_REPO_BACKEND }}:${{ github.ref_name }}
+          docker push ${{ secrets.ECR_REPO_BACKEND }}:${{ github.ref_name }}
  
       - name: Update Frontend ECS Task Definition for Prod
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
             > frontend-task-definition.json
  
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' frontend-task-definition.json)
  
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}" \
+            jq --arg IMAGE "${{ secrets.ECR_REPO_FRONTEND }}:${{ github.ref_name }}" \
             'map(if .name == "frontend" then .image = $IMAGE else . end)')
  
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            --family ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
+            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
  
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
  
           aws ecs update-service \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --service ${{ env.ECS_SERVICE_FRONTEND }} \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --service ${{ secrets.ECS_SERVICE_FRONTEND }} \
             --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Update Backend ECS Task Definition for Prod
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
             > backend-task-definition.json
  
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' backend-task-definition.json)
  
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}" \
+            jq --arg IMAGE "${{ secrets.ECR_REPO_BACKEND }}:${{ github.ref_name }}" \
             'map(if .name == "backend" then .image = $IMAGE else . end)')
  
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            --family ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
+            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
  
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
  
           aws ecs update-service \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --service ${{ env.ECS_SERVICE_BACKEND }} \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --service ${{ secrets.ECS_SERVICE_BACKEND }} \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Wait for production deployments
         run: |
           aws ecs wait services-stable \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --services ${{ env.ECS_SERVICE_FRONTEND }}
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --services ${{ secrets.ECS_SERVICE_FRONTEND }}
           
           aws ecs wait services-stable \
-            --cluster ${{ env.ECS_CLUSTER }} \
-            --services ${{ env.ECS_SERVICE_BACKEND }}
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --services ${{ secrets.ECS_SERVICE_BACKEND }}
