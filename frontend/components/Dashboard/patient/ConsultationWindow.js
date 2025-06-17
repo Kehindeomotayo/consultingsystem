@@ -105,11 +105,10 @@ export default function ConsultationWindow() {
 
                       <button
                         onClick={() => handleStartCall(consultation)}
-                        className={`p-2 rounded-full transition ${
-                          isPastDue
+                        className={`p-2 rounded-full transition ${isPastDue
                             ? 'bg-red-100 hover:bg-red-200'
                             : 'bg-gray-100 cursor-not-allowed opacity-50'
-                        }`}
+                          }`}
                         title={isPastDue ? 'Start Video Call' : 'Available after scheduled time'}
                         disabled={!isPastDue}
                       >
@@ -168,7 +167,7 @@ export default function ConsultationWindow() {
             >
               &times;
             </button>
-            <h3 className="text-lg font-semibold mb-2">Doctor's Notes</h3>
+            <h3 className="text-lg font-semibold mb-2">Doctor&apos;s Notes</h3>
             <div className="text-sm text-gray-700 whitespace-pre-wrap">
               {viewingNotes.notes
                 ? viewingNotes.notes

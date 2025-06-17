@@ -89,7 +89,7 @@ const PrescriptionModal = ({ patientId, children }) => {
                 <DialogHeader>
                     <DialogTitle>Create E-Prescription</DialogTitle>
                     <DialogDescription>
-                        Add medicines and select a pharmacy for {patientId}. Click "Add Medicine" to include more.
+                        Add medicines and select a pharmacy for {patientId}. Click &quot;Add Medicine&quot; to include more.
                     </DialogDescription>
                 </DialogHeader>
 
