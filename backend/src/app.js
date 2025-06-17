@@ -10,11 +10,16 @@ const patientsRoutes = require('./routes/patientsRoutes');
 const consultationRoutes = require('./routes/consultations');
 const generalconsultationRoutes = require('./routes/generalConsultations');
 const consultationAssignRoutes = require('./routes/consultationAssignRoutes');
+const appointmentBookingRoutes = require('./routes/appointmentBookingRoutes');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
 const supportRoutes = require('./routes/supportRoutes');
+<<<<<<< HEAD
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const pharmacyRoutes = require('./routes/pharmacyRoutes');
+=======
+const updatepatientnotesRoutes = require('./routes/updatepatientnotesRoutes');
+>>>>>>> dev
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -73,10 +78,12 @@ app.use('/api/patients', patientsRoutes);
 app.use('/api/consultations', consultationRoutes);
 app.use('/api/generalconsultations', generalconsultationRoutes);
 app.use('/api/consultationassign', consultationAssignRoutes);
+app.use('/api/appointmentbooking', appointmentBookingRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/pharmacies', pharmacyRoutes);
+app.use('/api/updatepatientnotes', updatepatientnotesRoutes);
 
 module.exports = app;

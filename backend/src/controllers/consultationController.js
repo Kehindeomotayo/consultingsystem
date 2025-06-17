@@ -200,3 +200,32 @@ exports.getConsultationMessages = async (req, res) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
+// Update patient notes
+exports.updatePatientNotes = async (req, res) => {
+    try {
+        const { id, notes } = req.body;
+
+        if (!id || typeof notes !== 'string') {
+            return res.status(400).json({ error: 'Missing or invalid fields' });
+        }
+
+        const consultation = await Consultation.findByPk(id);
+
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found' });
+        }
+
+        // Optional: Only allow doctors to update
+        if (req.user.role !== 'doctor') {
+            return res.status(403).json({ error: 'Unauthorized to update notes' });
+        }
+
+        consultation.notes = notes;
+        await consultation.save();
+
+        res.status(200).json({ message: 'Notes updated successfully', consultation });
+    } catch (error) {
+        console.error('Error updating patient notes:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};

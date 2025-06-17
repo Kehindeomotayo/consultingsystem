@@ -397,6 +397,34 @@ io.on('connection', (socket) => {
         cleanup();
         console.log(`User ${socket.user.id} disconnected`);
     });
+
+    // WebRTC Video Call Support
+    socket.on('join-room', ({ roomId }) => {
+        socket.join(roomId);
+
+        const room = io.sockets.adapter.rooms.get(roomId);
+        if (room && room.size === 2) {
+            const clients = Array.from(room);
+            const callerSocketId = clients[0]; // first joined = initiator
+            io.to(callerSocketId).emit('initiate-offer');
+        }
+    });
+
+    socket.on('leave-room', (roomId) => {
+        socket.leave(roomId);
+    });
+
+    socket.on('ice-candidate', ({ roomId, candidate }) => {
+        socket.to(roomId).emit('ice-candidate', { candidate });
+    });
+
+    socket.on('offer', ({ roomId, offer }) => {
+        socket.to(roomId).emit('offer', { offer });
+    });
+
+    socket.on('answer', ({ roomId, answer }) => {
+        socket.to(roomId).emit('answer', { answer });
+    });
 })
 
 // Test database connection and sync models

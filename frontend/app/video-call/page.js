@@ -1,0 +1,214 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useSocket } from '@/context/SocketContext';
+import { useAuthStore } from '@/stores/authStore';
+import { Button } from '@/components/ui/button'; // if using shadcn/ui or your styled button
+
+export default function VideoCallPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const roomId = searchParams.get('roomId');
+  const user = useAuthStore((state) => state.user);
+  const { socket } = useSocket();
+
+  const localVideoRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+  const peerConnectionRef = useRef(null);
+
+  const [localStream, setLocalStream] = useState(null);
+  const [isCaller, setIsCaller] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const remoteDescriptionSet = useRef(false);
+  const pendingCandidates = useRef([]);
+  const hasCreatedOffer = useRef(false);
+
+  useEffect(() => {
+    if (!socket || !roomId || !user?.id) return;
+
+    const pc = new RTCPeerConnection();
+    peerConnectionRef.current = pc;
+
+    const initCall = async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setLocalStream(stream);
+      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      pc.ontrack = (event) => {
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = event.streams[0];
+        }
+      };
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          socket.emit('ice-candidate', { roomId, candidate: event.candidate });
+        }
+      };
+
+      socket.emit('join-room', { roomId });
+
+      socket.on('initiate-offer', async () => {
+        if (hasCreatedOffer.current) return;
+        hasCreatedOffer.current = true;
+        setIsCaller(true);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit('offer', { roomId, offer });
+      });
+
+      socket.on('offer', async ({ offer }) => {
+        if (remoteDescriptionSet.current) return;
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        remoteDescriptionSet.current = true;
+
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('answer', { roomId, answer });
+
+        pendingCandidates.current.forEach((candidate) => {
+          pc.addIceCandidate(new RTCIceCandidate(candidate));
+        });
+        pendingCandidates.current = [];
+      });
+
+      socket.on('answer', async ({ answer }) => {
+        if (remoteDescriptionSet.current) return;
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        remoteDescriptionSet.current = true;
+
+        pendingCandidates.current.forEach((candidate) => {
+          pc.addIceCandidate(new RTCIceCandidate(candidate));
+        });
+        pendingCandidates.current = [];
+      });
+
+      socket.on('ice-candidate', ({ candidate }) => {
+        if (!candidate) return;
+        const iceCandidate = new RTCIceCandidate(candidate);
+
+        if (remoteDescriptionSet.current) {
+          pc.addIceCandidate(iceCandidate);
+        } else {
+          pendingCandidates.current.push(candidate);
+        }
+      });
+    };
+
+    initCall();
+
+    return () => {
+      // Cleanup only (no redirect)
+      socket?.emit('leave-room', roomId);
+      socket?.off('offer');
+      socket?.off('answer');
+      socket?.off('ice-candidate');
+      socket?.off('initiate-offer');
+
+      if (peerConnectionRef.current) {
+        peerConnectionRef.current.close();
+        peerConnectionRef.current = null;
+      }
+
+      if (localStream) {
+        localStream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [socket, roomId, user?.id]);
+
+  const leaveRoom = () => {
+    if (socket && roomId) {
+      socket.emit('leave-room', roomId);
+      socket.off('offer');
+      socket.off('answer');
+      socket.off('ice-candidate');
+      socket.off('initiate-offer');
+    }
+
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
+    }
+
+    if (localStream) {
+      localStream.getTracks().forEach((track) => track.stop());
+    }
+
+    setLocalStream(null);
+
+    if (user?.role) {
+      router.push(`/dashboard/${user.role}`);
+    } else {
+      router.push('/');
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center justify-center h-screen bg-gray-950 text-white px-4">
+      <h2 className="text-3xl font-semibold mb-6">Video Consultation Room</h2>
+
+      <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6">
+        <div className="relative">
+          <video
+            ref={localVideoRef}
+            autoPlay
+            muted
+            playsInline
+            className="w-80 h-60 rounded-xl bg-black shadow-lg"
+          />
+          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
+            You
+          </p>
+        </div>
+        <div className="relative">
+          <video
+            ref={remoteVideoRef}
+            autoPlay
+            playsInline
+            className="w-80 h-60 rounded-xl bg-black shadow-lg"
+          />
+          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
+            Participant
+          </p>
+        </div>
+      </div>
+
+      <Button
+        onClick={() => setShowConfirm(true)}
+        className="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-xl font-medium transition"
+      >
+        Leave Call
+      </Button>
+
+      {/* Confirmation Modal */}
+      {showConfirm && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-50">
+          <div className="bg-white text-black p-6 rounded-xl w-full max-w-sm shadow-lg text-center space-y-4">
+            <p className="text-lg font-medium">Are you sure you want to leave the call?</p>
+            <div className="flex justify-center gap-4">
+              <Button
+                onClick={() => {
+                  setShowConfirm(false);
+                  leaveRoom();
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md"
+              >
+                Yes, Leave
+              </Button>
+              <Button
+                onClick={() => setShowConfirm(false)}
+                className="bg-gray-200 hover:bg-gray-300 text-black px-4 py-2 rounded-md"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

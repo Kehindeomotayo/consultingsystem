@@ -23,7 +23,7 @@ const geistSans = localFont({
 
 
 export const metadata = {
-    title: "HealthConnect - Accessible Healthcare for Africa",
+    title: "Medbridge Afrik - Accessible Healthcare for Africa",
     description:
         "Consult diaspora doctors, access lab results, and manage health records securely.",
 };
