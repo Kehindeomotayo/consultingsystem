@@ -147,6 +147,7 @@ jobs:
     needs: [hurl-api-tests]
     #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -247,6 +248,7 @@ jobs:
     needs: [docker-build]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
