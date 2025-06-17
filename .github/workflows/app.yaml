@@ -233,21 +233,21 @@ jobs:
       - name: Push Docker Images to ECR
         run: |
           # Push frontend image
-          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
-          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
-          echo "frontend image pushed"
+          SHORT_SHA=${GITHUB_SHA::8}
+          docker tag frontend:$SHORT_SHA ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
+          docker push ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
           
           # Push backend image
-          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
-          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
-          echo "backend image pushed"
+          SHORT_SHA=${GITHUB_SHA::8}
+          docker tag backend:$SHORT_SHA ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
+          docker push ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
     needs: [docker-build]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     steps:
       - name: Checkout code
