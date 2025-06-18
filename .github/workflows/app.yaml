@@ -148,6 +148,9 @@ jobs:
     #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
+    env:
+    ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+    ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -229,22 +232,18 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
-        
+         
       - name: Push Docker Images to ECR
         run: |
-          # Set SHORT_SHA variable
-          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)
-          echo "Using tag: $SHORT_SHA"
-
           # Push frontend image
-          docker tag frontend:$SHORT_SHA ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
-          docker push ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
-          echo "frontend image pushed with tag: $SHORT_SHA"
-
+          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          echo "frontend image pushed"
+          
           # Push backend image
-          docker tag backend:$SHORT_SHA ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
-          docker push ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
-          echo "backend image pushed with tag: $SHORT_SHA"
+          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          echo "backend image pushed"
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
