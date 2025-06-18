@@ -147,8 +147,8 @@ jobs:
     needs: [hurl-api-tests]
     #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
-    env:
-    AWS_REGION: ${{ vars.AWS_REGION }}
+    environment: 
+      dev
     ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
     ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
     steps:
