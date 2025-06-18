@@ -147,6 +147,10 @@ jobs:
     needs: [hurl-api-tests]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -247,6 +251,16 @@ jobs:
     needs: [docker-build]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
+      ECS_TASK_DEFINITION_FRONTEND: ${{ vars.ECS_TASK_DEFINITION_FRONTEND }}
+      ECS_TASK_DEFINITION_BACKEND: ${{ vars.ECS_TASK_DEFINITION_BACKEND }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECS_SERVICE_FRONTEND: ${{ vars.ECS_SERVICE_FRONTEND }}
+      ECS_SERVICE_BACKEND: ${{ vars.ECS_SERVICE_BACKEND }}
+      TASK_EXECUTION_ROLE: ${{ vars.TASK_EXECUTION_ROLE }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
