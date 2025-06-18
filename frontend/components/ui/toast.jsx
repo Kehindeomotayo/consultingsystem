@@ -35,7 +35,16 @@ const toastVariants = cva(
     }
 )
 
-const Toast = React.forwardRef(({ className, variant, ...props }, ref) => {
+const Toast = React.forwardRef(({ className, variant, duration, ...props }, ref) => {
+    React.useEffect(() => {
+        if (props.open && duration) {
+            const timer = setTimeout(() => {
+                props.onOpenChange?.(false);
+            }, duration);
+            return () => clearTimeout(timer);
+        }
+    }, [props.open, duration, props.onOpenChange]);
+
     return (
         <ToastPrimitives.Root
             ref={ref}

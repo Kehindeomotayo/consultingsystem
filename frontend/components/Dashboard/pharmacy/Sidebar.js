@@ -68,6 +68,11 @@ export const Sidebar = () => {
       title: "Inventory",
     },
     {
+      href: "/dashboard/pharmacy/prescriptions",
+      icon: <Pharmacy />,
+      title: "Prescriptions",
+    },
+    {
       href: "/dashboard/pharmacy/profile",
       icon: <Users size={20} />,
       title: "Profile",
