@@ -1,6 +1,6 @@
 'use client';
 
-import { X, Thermometer, FileText, Heart } from 'lucide-react';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 
 export default function PatientModal({ patient, onClose }) {
@@ -82,14 +82,32 @@ export default function PatientModal({ patient, onClose }) {
                   )}
                 </ul>
               </div>
-              {/* <div className="bg-white rounded-xl shadow p-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-2">Recent Activities</h4>
-                <ul className="text-sm text-gray-700 space-y-1">
-                  <li><Thermometer className="inline mr-2" />Visited Dr. Muli - April 10</li>
-                  <li><FileText className="inline mr-2" />Test result uploaded - April 2</li>
-                  <li><Heart className="inline mr-2" />Prescription renewed - March 28</li>
+
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Emergency Contact</h4>
+                <div className="text-sm text-gray-700 space-y-1">
+                  <p><span className="font-medium">Name:</span> {patient.emergencyContactName || 'N/A'}</p>
+                  <p><span className="font-medium">Relationship:</span> {patient.emergencyContactRelationship || 'N/A'}</p>
+                  <p><span className="font-medium">Phone:</span> {patient.emergencyContactPhone || 'N/A'}</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Insurance Information</h4>
+                <div className="text-sm text-gray-700 space-y-1">
+                  <p><span className="font-medium">Provider:</span> {patient.insuranceProvider || 'N/A'}</p>
+                  <p><span className="font-medium">Number:</span> {patient.insuranceNumber || 'N/A'}</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Social History</h4>
+                <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
+                  <li>Smokes: {patient.smokes ? 'Yes' : 'No'}</li>
+                  <li>Drinks Alcohol: {patient.drinksAlcohol ? 'Yes' : 'No'}</li>
+                  <li>Uses Drugs: {patient.usesDrugs ? 'Yes' : 'No'}</li>
                 </ul>
-              </div> */}
+              </div>
             </div>
 
             {/* Main Info */}
@@ -111,23 +129,23 @@ export default function PatientModal({ patient, onClose }) {
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Mobile</p>
-                  <p>{patient.phone}</p>
+                  <p>{patient.phone || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Email</p>
-                  <p>{patient.email}</p>
+                  <p>{patient.email || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Location</p>
-                  <p>{patient.address}</p>
+                  <p>{patient.address || 'Not specified'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Gender</p>
-                  <p>{patient.gender}</p>
+                  <p>{patient.gender || 'Not specified'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Date of Birth</p>
-                  <p>{new Date(patient.dateOfBirth).toLocaleDateString()}</p>
+                  <p>{patient.dateOfBirth ? new Date(patient.dateOfBirth).toLocaleDateString() : 'Not specified'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Blood Type</p>
@@ -135,11 +153,11 @@ export default function PatientModal({ patient, onClose }) {
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Height (cm)</p>
-                  <p>{patient.height}</p>
+                  <p>{patient.height || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Weight (kg)</p>
-                  <p>{patient.weight}</p>
+                  <p>{patient.weight || 'N/A'}</p>
                 </div>
               </div>
             </div>

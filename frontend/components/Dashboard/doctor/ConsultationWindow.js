@@ -50,10 +50,19 @@ export default function DoctorConsultationWindow() {
   const startVideoCall = (consultation) => {
     const roomId = consultation.id;
     const patientId = consultation.patient?.id;
+    const doctorName = `Dr. ${user?.profile?.firstName} ${user?.profile?.lastName}`;
+
+    if (!socket) {
+      console.warn('Socket not initialized yet. Please wait and try again.');
+      alert('Socket is still connecting. Please reload try again in a moment.');
+      return;
+    }
+
     socket.emit('create-room', { roomId, to: patientId });
     socket.emit('join-room', roomId);
-    router.push(`/video-call?roomId=${roomId}`);
+    router.push(`/video-call?roomId=${roomId}&participantName=${encodeURIComponent(doctorName)}`);
   };
+
 
   const openNotesModal = async (consultation) => {
     setNoteContent(consultation.notes || '');

@@ -24,7 +24,7 @@ const PatientProfile = sequelize.define('PatientProfile', {
         unique: true
     },
     avatar: {
-        type: DataTypes.STRING, // Stores the file path or URL
+        type: DataTypes.STRING,
         allowNull: true,
         defaultValue: null
     },
@@ -43,7 +43,47 @@ const PatientProfile = sequelize.define('PatientProfile', {
     height: { type: DataTypes.DECIMAL(5, 2) },
     weight: { type: DataTypes.DECIMAL(5, 2) },
     allergies: { type: DataTypes.TEXT },
-    medicalHistory: { type: DataTypes.TEXT, field: 'medical_history' }
+    medicalHistory: { type: DataTypes.TEXT, field: 'medical_history' },
+    
+    //Emergency Contact Fields
+    emergencyContactName: {
+        type: DataTypes.STRING,
+        field: 'emergency_contact_name'
+    },
+    emergencyContactRelationship: {
+        type: DataTypes.STRING,
+        field: 'emergency_contact_relationship'
+    },
+    emergencyContactPhone: {
+        type: DataTypes.STRING,
+        field: 'emergency_contact_phone'
+    },
+
+    // Patient Insurance Fields
+    insuranceNumber: {
+        type: DataTypes.STRING,
+        field: 'insurance_number'
+    },
+    insuranceProvider: {
+        type: DataTypes.STRING,
+        field: 'insurance_provider'
+    },
+
+    // Social History Fields
+    smokes: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
+    },
+    drinksAlcohol: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'drinks_alcohol'
+    },
+    usesDrugs: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'uses_drugs'
+    }
 }, {
     tableName: 'patient_profiles',
     timestamps: true
