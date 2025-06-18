@@ -14,6 +14,8 @@ const appointmentBookingRoutes = require('./routes/appointmentBookingRoutes');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/adminRoutes');
 const supportRoutes = require('./routes/supportRoutes');
+const prescriptionRoutes = require('./routes/prescriptionRoutes');
+const pharmacyRoutes = require('./routes/pharmacyRoutes');
 const updatepatientnotesRoutes = require('./routes/updatepatientnotesRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
@@ -48,7 +50,7 @@ app.use(cookieParser());
 
 // Health Check Endpoint (for AWS ELB, ECS, etc.)
 app.get('/health', (req, res) => {
-    res.status(200).json({ 
+    res.status(200).json({
         status: 'OK',
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
@@ -77,6 +79,8 @@ app.use('/api/appointmentbooking', appointmentBookingRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/prescriptions', prescriptionRoutes);
+app.use('/api/pharmacies', pharmacyRoutes);
 app.use('/api/updatepatientnotes', updatepatientnotesRoutes);
 
 module.exports = app;

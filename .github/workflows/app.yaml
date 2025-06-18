@@ -12,9 +12,6 @@ on:
     branches:
       - dev
       - stage
-  # schedule:
-  #   # Run security scans daily at 2 AM UTC
-  #   - cron: '0 2 * * *'
 
 permissions:
   id-token: write
@@ -150,6 +147,10 @@ jobs:
     needs: [hurl-api-tests]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -235,13 +236,13 @@ jobs:
       - name: Push Docker Images to ECR
         run: |
           # Push frontend image
-          docker tag frontend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
-          docker push ${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
           echo "frontend image pushed"
           
           # Push backend image
-          docker tag backend:${GITHUB_SHA::8} ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
-          docker push ${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
   deploy-dev-stage:
@@ -250,6 +251,16 @@ jobs:
     needs: [docker-build]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
+      ECS_TASK_DEFINITION_FRONTEND: ${{ vars.ECS_TASK_DEFINITION_FRONTEND }}
+      ECS_TASK_DEFINITION_BACKEND: ${{ vars.ECS_TASK_DEFINITION_BACKEND }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECS_SERVICE_FRONTEND: ${{ vars.ECS_SERVICE_FRONTEND }}
+      ECS_SERVICE_BACKEND: ${{ vars.ECS_SERVICE_BACKEND }}
+      TASK_EXECUTION_ROLE: ${{ vars.TASK_EXECUTION_ROLE }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -263,70 +274,70 @@ jobs:
       - name: Update Frontend ECS Task Definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
             > frontend-task-definition.json
 
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' frontend-task-definition.json)
 
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ secrets.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}" \
+            jq --arg IMAGE "${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}" \
             'map(if .name == "frontend" then .image = $IMAGE else . end)')
 
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }} \
+            --family ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
+            --execution-role-arn ${{ env.TASK_EXECUTION_ROLE }})
 
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
 
           aws ecs update-service \
-            --cluster ${{ secrets.ECS_CLUSTER }} \
-            --service ${{ secrets.ECS_SERVICE_FRONTEND }} \
-            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE_FRONTEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Update Backend ECS Task Definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
             > backend-task-definition.json
 
           CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' backend-task-definition.json)
 
           UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
-            jq --arg IMAGE "${{ secrets.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}" \
+            jq --arg IMAGE "${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}" \
             'map(if .name == "backend" then .image = $IMAGE else . end)')
 
           NEW_TASK_DEF=$(aws ecs register-task-definition \
-            --family ${{ secrets.ECS_TASK_DEFINITION_BACKEND }} \
+            --family ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
             --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
+            --execution-role-arn ${{ env.TASK_EXECUTION_ROLE }})
 
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
 
           aws ecs update-service \
-            --cluster ${{ secrets.ECS_CLUSTER }} \
-            --service ${{ secrets.ECS_SERVICE_BACKEND }} \
-            --task-definition ${{ secrets.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE_BACKEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Wait for deployments
         run: |
           aws ecs wait services-stable \
-            --cluster ${{ secrets.ECS_CLUSTER }} \
-            --services ${{ secrets.ECS_SERVICE_FRONTEND }}
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE_FRONTEND }}
           
           aws ecs wait services-stable \
-            --cluster ${{ secrets.ECS_CLUSTER }} \
-            --services ${{ secrets.ECS_SERVICE_BACKEND }}
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE_BACKEND }}
 
   post-deployment-security:
     name: Post-Deployment Security Tests
@@ -456,14 +467,14 @@ jobs:
             --network-mode awsvpc \
             --cpu 1024 \
             --memory 2048 \
-            --execution-role-arn ${{ secrets.TASK_EXECUTION_ROLE }})
+            --execution-role-arn arn:aws:iam::429841094792:role/todo-app-role)
  
           NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
  
           aws ecs update-service \
             --cluster ${{ secrets.ECS_CLUSTER }} \
             --service ${{ secrets.ECS_SERVICE_FRONTEND }} \
-            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
+            --task-definition ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
             --desired-count 1
 
       - name: Update Backend ECS Task Definition for Prod

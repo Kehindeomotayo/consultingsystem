@@ -48,7 +48,7 @@ export default function FileUpload({
         } finally {
             setIsUploading(false);
         }
-    }, [onChange]);
+    }, [onChange, namei]);
 
     return (
         <div className="space-y-2">
