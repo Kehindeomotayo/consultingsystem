@@ -231,17 +231,15 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
          
       - name: Push Docker Images to ECR
+        - name: Push Docker Images to ECR
         run: |
-          SHORT_SHA="${{ github.sha.substring(0, 8) }}"
-          
-          echo "Tagging and pushing frontend:$SHORT_SHA"
-          docker tag frontend:$SHORT_SHA ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
-          docker push ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
+          echo "Pushing frontend and backend images"
+          docker tag frontend:${{ github.sha.substring(0, 8) }} ${{ env.ECR_REPO_FRONTEND }}:${{ github.sha.substring(0, 8) }}
+          docker push ${{ env.ECR_REPO_FRONTEND }}:${{ github.sha.substring(0, 8) }}
       
-          echo "Tagging and pushing backend:$SHORT_SHA"
-          docker tag backend:$SHORT_SHA ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
-          docker push ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
-        shell: bash
+          docker tag backend:${{ github.sha.substring(0, 8) }} ${{ env.ECR_REPO_BACKEND }}:${{ github.sha.substring(0, 8) }}
+          docker push ${{ env.ECR_REPO_BACKEND }}:${{ github.sha.substring(0, 8) }}
+
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
