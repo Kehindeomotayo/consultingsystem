@@ -1,13 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const Prescription = require('../models/prescription');
+const User = require('../models/user');
 const { protect } = require('../middleware/auth');
+const { sequelize } = require('../config/database');
+const { Op } = require('sequelize');
 
 // Doctor creates a prescription
 router.post('/', protect, async (req, res) => {
     try {
-        const { patientId, medicines } = req.body;
+        const { patientId, medicines, pharmacyId } = req.body;
         const prescription = await Prescription.create({
+            pharmacyId, // Optional: can be null initially
             patientId,
             doctorId: req.user.id, // From JWT
             medicines, // Format: [{ name: "Paracetamol", dosage: "500mg", duration: "7 days" }]
@@ -33,6 +37,45 @@ router.patch('/:id/status', protect, async (req, res) => {
         { where: { id: req.params.id } }
     );
     res.sendStatus(200);
+});
+
+router.get('/volume', protect, async (req, res) => {
+    const data = await Prescription.findAll({
+        attributes: [
+            [sequelize.fn('DATE', sequelize.col('createdAt')), 'day'],
+            [sequelize.fn('COUNT', '*'), 'count']
+        ],
+        where: {
+            pharmacyId: req.user.id,
+            createdAt: { [Op.gte]: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }
+        },
+        group: ['day'],
+        order: [['day', 'ASC']]
+    });
+    res.json(data);
+});
+
+router.get('/recent', protect, async (req, res) => {
+    const prescriptions = await Prescription.findAll({
+        where: { pharmacyId: req.user.id },
+        include: [{
+            model: User,
+            as: 'patient',
+            attributes: ['firstName']
+        }],
+        order: [['createdAt', 'DESC']],
+        limit: 10
+    });
+
+    const data = prescriptions.map(p => ({
+        id: p.id,
+        patientName: p.patient.firstName,
+        medicines: p.medicines,
+        status: p.status,
+        createdAt: p.createdAt
+    }));
+
+    res.json(data);
 });
 
 module.exports = router;
