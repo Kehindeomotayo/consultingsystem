@@ -232,15 +232,16 @@ jobs:
          
       - name: Push Docker Images to ECR
         run: |
-          # Push frontend image
-          SHORT_SHA=${GITHUB_SHA::8}
+          SHORT_SHA="${{ github.sha.substring(0, 8) }}"
+          
+          echo "Tagging and pushing frontend:$SHORT_SHA"
           docker tag frontend:$SHORT_SHA ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
           docker push ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
-          
-          # Push backend image
-          SHORT_SHA=${GITHUB_SHA::8}
+      
+          echo "Tagging and pushing backend:$SHORT_SHA"
           docker tag backend:$SHORT_SHA ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
           docker push ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
+        shell: bash
 
   deploy-dev-stage:
     name: Deploy to Dev/Stage
