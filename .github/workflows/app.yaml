@@ -229,16 +229,18 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: Push Docker Images to ECR
         run: |
           # Set SHORT_SHA variable
           SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)
           echo "Using tag: $SHORT_SHA"
-  
+
           # Push frontend image
           docker tag frontend:$SHORT_SHA ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
           docker push ${{ env.ECR_REPO_FRONTEND }}:$SHORT_SHA
           echo "frontend image pushed with tag: $SHORT_SHA"
-  
+
           # Push backend image
           docker tag backend:$SHORT_SHA ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
           docker push ${{ env.ECR_REPO_BACKEND }}:$SHORT_SHA
