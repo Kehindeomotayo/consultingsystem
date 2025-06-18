@@ -4,8 +4,8 @@ const sequelize = require('../config/database').sequelize;
 const Prescription = sequelize.define('Prescription', {
     id: {
         type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
     patientId: {
         type: DataTypes.UUID,
@@ -19,7 +19,7 @@ const Prescription = sequelize.define('Prescription', {
     },
     doctorId: {
         type: DataTypes.UUID,
-        allowNull: true,    // Doctor can be null for general consultations
+        allowNull: false,
         references: {
             model: 'users',
             key: 'id'
@@ -38,13 +38,17 @@ const Prescription = sequelize.define('Prescription', {
         field: 'pharmacy_id'
     },
     status: {
-        type: DataTypes.ENUM('pending', 'fulfilled', 'rejected'),
+        type: DataTypes.ENUM('pending', 'ready', 'fulfilled', 'rejected'),
         defaultValue: 'pending',
     },
     medicines: {
         type: DataTypes.JSONB, // Store array of meds as JSON
         allowNull: false,
         defaultValue: [],
+    },
+    notes: {
+        type: DataTypes.TEXT,
+        allowNull: true
     }
 }, {
     tableName: 'prescriptions',

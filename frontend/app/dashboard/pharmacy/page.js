@@ -26,7 +26,7 @@ export default function PharmacyDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Pharmacy Dashboard</h1>
+      {/* <h1 className="text-2xl font-bold tracking-tight">Pharmacy Dashboard</h1> */}
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? (
@@ -82,14 +82,14 @@ export default function PharmacyDashboard() {
         )}
       </div>
 
-      {/* <div className="grid gap-4 grid-cols-1 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-3">
         <PrescriptionChart />
-        <InventoryStatusChart />
+        {/* <InventoryStatusChart /> */}
       </div>
 
       <div className="grid gap-4 grid-cols-1">
         <RecentPrescriptions />
-      </div> */}
+      </div>
     </div>
   );
 }

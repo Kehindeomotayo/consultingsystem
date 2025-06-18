@@ -67,7 +67,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
 
 console.log('Static files served from:', path.join(__dirname, 'uploads'));
 
-app.use('/api', limiter);
+// app.use('/api', limiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/doctors', doctorRoutes);

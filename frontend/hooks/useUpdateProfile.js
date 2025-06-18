@@ -81,3 +81,44 @@ export const useUpdateAvatar = () => {
         }
     })
 }
+
+export const useUpdateDocuments = () => {
+    const { user, setUser } = useAuthStore()
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async (files) => {
+            const formData = new FormData()
+            files.forEach(file => formData.append('documents', file))
+
+            const response = await fetch('/api/profiles/documents', {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': `Bearer ${user.token}`
+                },
+                body: formData
+            })
+
+            if (!response.ok) {
+                const error = await response.json()
+                throw new Error(error.message || 'Documents update failed')
+            }
+
+            return response.json()
+        },
+        onSuccess: (documents) => {
+            const updatedState = {
+                email: user.email,
+                id: user.id,
+                role: user.role,
+                profile: {
+                    ...user.profile,
+                    documents
+                }
+            }
+            setUser(updatedState)
+            queryClient.invalidateQueries(['user', user.id])
+            queryClient.invalidateQueries(['profile', user.id])
+        }
+    })  
+}

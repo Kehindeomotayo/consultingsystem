@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function fetchPrescriptionData() {
-    const res = await fetch('/api/pharmacy/prescriptions/volume');
+    const res = await fetch('/api/prescriptions/volume');
     return res.json();
 }
 

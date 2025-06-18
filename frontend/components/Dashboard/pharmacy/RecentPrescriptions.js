@@ -2,10 +2,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Skeleton } from "@/components/ui/skeleton";
+import { authFetch } from '@/lib/api';
 
 async function fetchRecentPrescriptions() {
-    const res = await fetch('/api/pharmacy/prescriptions/recent');
-    return res.json();
+    const res = await authFetch('/api/prescriptions/recent');
+    console.log(res);
+    return res;
 }
 
 const statusIcons = {

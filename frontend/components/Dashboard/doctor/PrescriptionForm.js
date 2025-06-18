@@ -20,6 +20,8 @@ import {
     SelectItem,
 } from "@/components/ui/select";
 import { authFetch } from "@/lib/api";
+import { useAuthStore } from '@/stores/authStore';
+import { toast } from "@/hooks/useToast";
 
 const PrescriptionModal = ({ patientId, children }) => {
     const [medicines, setMedicines] = useState([
@@ -29,13 +31,14 @@ const PrescriptionModal = ({ patientId, children }) => {
     const [pharmacies, setPharmacies] = useState([]);
     const [selectedPharmacy, setSelectedPharmacy] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const user = useAuthStore((state) => state.user);
 
     useEffect(() => {
         if (isOpen) {
             const fetchPharmacies = async () => {
                 try {
                     const res = await authFetch("/api/pharmacies");
-                    setPharmacies(res.data);
+                    setPharmacies(res);
                 } catch (err) {
                     console.error("Failed to fetch pharmacies", err);
                 }
@@ -66,14 +69,21 @@ const PrescriptionModal = ({ patientId, children }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.post(
+            await authFetch(
                 "/api/prescriptions",
-                { patientId, medicines },
                 {
-                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+                    method: "POST",
+                    body: JSON.stringify({
+                        patientId,
+                        doctorId: user.id, // Assuming userId is stored in localStorage
+                        pharmacyId: selectedPharmacy,
+                        medicines,
+                    }),
                 }
             );
-            alert("Prescription submitted successfully!");
+            toast("Prescription submitted successfully!");
+            setMedicines([{ name: "", dosage: "", duration: "" },])
+            setSelectedPharmacy("");
             setIsOpen(false);
         } catch (err) {
             alert("Error submitting prescription: " + err.message);
@@ -106,10 +116,10 @@ const PrescriptionModal = ({ patientId, children }) => {
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select a pharmacy..." />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="bg-white hover:bg-gray-100">
                                 {pharmacies?.map((pharmacy) => (
-                                    <SelectItem key={pharmacy.id} value={pharmacy.id}>
-                                        {pharmacy.name} - {pharmacy.address}
+                                    <SelectItem key={pharmacy.id} value={pharmacy.userId} className=" bg-white hover:bg-gray-100 cursor-pointer">
+                                        {pharmacy.pharmacyName} - {pharmacy.address}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

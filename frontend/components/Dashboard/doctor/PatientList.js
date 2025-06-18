@@ -20,7 +20,7 @@ export default function PatientList() {
   const [loading, setLoading] = useState(true);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [messagingPatient, setMessagingPatient] = useState(null);
-  const patientId = "123";
+  const patientId = "351182e6-0a2f-47fa-965d-a44447e56858";
 
   useEffect(() => {
     const fetchPatients = async () => {
