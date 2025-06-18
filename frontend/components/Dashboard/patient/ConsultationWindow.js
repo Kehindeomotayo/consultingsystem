@@ -41,8 +41,10 @@ export default function ConsultationWindow() {
 
   const handleStartCall = (consultation) => {
     const roomId = consultation.id;
-    router.push(`/video-call?roomId=${roomId}`);
+    const doctorName = `${consultation?.doctor?.doctorProfile?.firstName} ${consultation?.doctor?.doctorProfile?.lastName}`;
+    router.push(`/video-call?roomId=${roomId}&participantName=${encodeURIComponent(doctorName)}`);
   };
+
 
   return (
     <div className="bg-white p-4 rounded shadow-md">
@@ -106,8 +108,8 @@ export default function ConsultationWindow() {
                       <button
                         onClick={() => handleStartCall(consultation)}
                         className={`p-2 rounded-full transition ${isPastDue
-                            ? 'bg-red-100 hover:bg-red-200'
-                            : 'bg-gray-100 cursor-not-allowed opacity-50'
+                          ? 'bg-red-100 hover:bg-red-200'
+                          : 'bg-gray-100 cursor-not-allowed opacity-50'
                           }`}
                         title={isPastDue ? 'Start Video Call' : 'Available after scheduled time'}
                         disabled={!isPastDue}

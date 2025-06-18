@@ -10,6 +10,7 @@ export default function VideoCallPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const roomId = searchParams.get('roomId');
+  const participantName = searchParams.get('participantName') || 'Participant';
   const user = useAuthStore((state) => state.user);
   const { socket } = useSocket();
 
@@ -17,6 +18,7 @@ export default function VideoCallPage() {
   const remoteVideoRef = useRef(null);
   const peerConnectionRef = useRef(null);
   const localStreamRef = useRef(null);
+
   const [localStream, setLocalStream] = useState(null);
   const [isCaller, setIsCaller] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -24,84 +26,138 @@ export default function VideoCallPage() {
   const remoteDescriptionSet = useRef(false);
   const pendingCandidates = useRef([]);
   const hasCreatedOffer = useRef(false);
+  const hasInitialized = useRef(false);
+
+  const forceReload = (reason) => {
+    console.warn(`Force reload triggered: ${reason}`);
+    // Wait a moment to allow cleanup
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  };
 
   useEffect(() => {
-    if (!socket || !roomId || !user?.id) return;
+    if (!socket || !roomId || !user?.id || hasInitialized.current) return;
+    hasInitialized.current = true;
 
     const pc = new RTCPeerConnection();
     peerConnectionRef.current = pc;
 
     const initCall = async () => {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      setLocalStream(stream);
-      localStreamRef.current = stream;
-      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        setLocalStream(stream);
+        localStreamRef.current = stream;
 
-      pc.ontrack = (event) => {
-        if (remoteVideoRef.current) {
-          remoteVideoRef.current.srcObject = event.streams[0];
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
         }
-      };
 
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit('ice-candidate', { roomId, candidate: event.candidate });
+        if (pc.signalingState === 'closed') {
+          forceReload('PeerConnection already closed during init');
+          return;
         }
-      };
 
-      socket.emit('join-room', { roomId });
-
-      socket.on('initiate-offer', async () => {
-        if (hasCreatedOffer.current) return;
-        hasCreatedOffer.current = true;
-        setIsCaller(true);
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        socket.emit('offer', { roomId, offer });
-      });
-
-      socket.on('offer', async ({ offer }) => {
-        if (remoteDescriptionSet.current) return;
-        await pc.setRemoteDescription(new RTCSessionDescription(offer));
-        remoteDescriptionSet.current = true;
-
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit('answer', { roomId, answer });
-
-        pendingCandidates.current.forEach((candidate) => {
-          pc.addIceCandidate(new RTCIceCandidate(candidate));
+        stream.getTracks().forEach((track) => {
+          try {
+            pc.addTrack(track, stream);
+          } catch (err) {
+            console.error('Track add failed:', err);
+          }
         });
-        pendingCandidates.current = [];
-      });
 
-      socket.on('answer', async ({ answer }) => {
-        if (remoteDescriptionSet.current) return;
-        await pc.setRemoteDescription(new RTCSessionDescription(answer));
-        remoteDescriptionSet.current = true;
+        pc.ontrack = (event) => {
+          if (remoteVideoRef.current) {
+            remoteVideoRef.current.srcObject = event.streams[0];
+          }
+        };
 
-        pendingCandidates.current.forEach((candidate) => {
-          pc.addIceCandidate(new RTCIceCandidate(candidate));
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            socket.emit('ice-candidate', { roomId, candidate: event.candidate });
+          }
+        };
+
+        socket.emit('join-room', { roomId });
+
+        socket.on('initiate-offer', async () => {
+          if (hasCreatedOffer.current) return;
+          hasCreatedOffer.current = true;
+
+          try {
+            if (pc.signalingState === 'closed') {
+              forceReload('Cannot create offer: signalingState is closed');
+              return;
+            }
+
+            setIsCaller(true);
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            socket.emit('offer', { roomId, offer });
+          } catch (err) {
+            console.error('Error creating offer:', err);
+            forceReload('Error during offer creation');
+          }
         });
-        pendingCandidates.current = [];
-      });
 
-      socket.on('ice-candidate', ({ candidate }) => {
-        if (!candidate) return;
-        const iceCandidate = new RTCIceCandidate(candidate);
+        socket.on('offer', async ({ offer }) => {
+          try {
+            if (remoteDescriptionSet.current) return;
 
-        if (remoteDescriptionSet.current) {
-          pc.addIceCandidate(iceCandidate);
-        } else {
-          pendingCandidates.current.push(candidate);
-        }
-      });
+            await pc.setRemoteDescription(new RTCSessionDescription(offer));
+            remoteDescriptionSet.current = true;
+
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            socket.emit('answer', { roomId, answer });
+
+            pendingCandidates.current.forEach((candidate) => {
+              pc.addIceCandidate(new RTCIceCandidate(candidate));
+            });
+            pendingCandidates.current = [];
+          } catch (err) {
+            console.error('Error handling offer:', err);
+            forceReload('Error processing offer');
+          }
+        });
+
+        socket.on('answer', async ({ answer }) => {
+          try {
+            if (remoteDescriptionSet.current) return;
+
+            await pc.setRemoteDescription(new RTCSessionDescription(answer));
+            remoteDescriptionSet.current = true;
+
+            pendingCandidates.current.forEach((candidate) => {
+              pc.addIceCandidate(new RTCIceCandidate(candidate));
+            });
+            pendingCandidates.current = [];
+          } catch (err) {
+            console.error('Error handling answer:', err);
+            forceReload('Error processing answer');
+          }
+        });
+
+        socket.on('ice-candidate', ({ candidate }) => {
+          if (!candidate) return;
+          const iceCandidate = new RTCIceCandidate(candidate);
+
+          if (remoteDescriptionSet.current) {
+            pc.addIceCandidate(iceCandidate);
+          } else {
+            pendingCandidates.current.push(candidate);
+          }
+        });
+      } catch (err) {
+        console.error('Error initializing call:', err);
+        forceReload('General initCall error');
+      }
     };
 
     initCall();
 
     return () => {
+      hasInitialized.current = false;
       socket?.emit('leave-room', roomId);
       socket?.off('offer');
       socket?.off('answer');
@@ -151,6 +207,7 @@ export default function VideoCallPage() {
       <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-center">Video Consultation Room</h2>
 
       <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6 w-full max-w-5xl">
+        {/* Local Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video
             ref={localVideoRef}
@@ -163,6 +220,8 @@ export default function VideoCallPage() {
             You
           </p>
         </div>
+
+        {/* Remote Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video
             ref={remoteVideoRef}
@@ -171,7 +230,7 @@ export default function VideoCallPage() {
             className="w-full h-full object-cover"
           />
           <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
-            Participant
+            {participantName}
           </p>
         </div>
       </div>
