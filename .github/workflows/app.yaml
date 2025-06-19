@@ -145,11 +145,11 @@ jobs:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     env:
-      ECR_REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+      ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
       ECR_REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
     steps:
       - name: Checkout code
