@@ -4,20 +4,20 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:3001/api/:path*' // Proxy to backend
-      }
-    ]
+        destination: `${process.env.BACKEND_REWRITE_URL}/api/:path*`, // Proxy to backend
+      },
+    ];
   },
   images: {
     remotePatterns: [
       {
         protocol: 'http',
-        hostname: 'localhost',
-        port: '3001',
+        hostname: process.env.BACKEND_IMAGE_HOST || 'localhost',
+        port: process.env.BACKEND_IMAGE_PORT || '3001',
         pathname: '/uploads/avatars/**',
       },
-    ]
-  }
-}
+    ],
+  },
+};
 
-export default nextConfig
+export default nextConfig;
