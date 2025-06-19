@@ -7,8 +7,8 @@ import { Eye, MessageCircle, Video } from 'lucide-react';
 import PatientModal from './PatientModal';
 import MessagesModal from '../chat/MessagesModal';
 import { useAuthStore } from '@/stores/authStore';
-import PrescriptionModal from './PrescriptionForm';
-import { Button } from '@/components/ui/button';
+// import PrescriptionModal from './PrescriptionForm';
+// import { Button } from '@/components/ui/button';
 import { useSocket } from '@/context/SocketContext';
 
 export default function PatientList() {
@@ -53,9 +53,9 @@ export default function PatientList() {
     <div className="space-y-4 p-4">
       <h1 className="text-2xl font-semibold">Patient List</h1>
 
-      <PrescriptionModal patientId={patientId}>
+      {/* <PrescriptionModal patientId={patientId}>
         <Button variant="primary" className="bg-blue cursor-pointer">Create New Prescription</Button>
-      </PrescriptionModal>
+      </PrescriptionModal> */}
 
       {patients.length === 0 ? (
         <div className="py-20 text-center text-gray-600 bg-gray-50 rounded-xl">
