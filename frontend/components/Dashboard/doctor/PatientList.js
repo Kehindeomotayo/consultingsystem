@@ -77,7 +77,7 @@ export default function PatientList() {
                   alt={`${patient.firstName} ${patient.lastName}`}
                   width={80}
                   height={80}
-                  className="rounded-full border-4 border-white shadow-md object-cover z-99999"
+                  className="rounded-full border-4 border-white shadow-md object-cover z-50"
                 />
               </div>
               <h3 className="text-lg font-bold text-center mt-2">

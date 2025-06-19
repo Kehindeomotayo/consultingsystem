@@ -106,8 +106,18 @@ export default function DoctorList() {
                 <DoctorProfileModal doctor={selectedDoctor} onClose={() => setSelectedDoctor(null)} />
             )}
             {bookingDoctor && (
-                <AppointmentModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />
+                <AppointmentModal
+                    doctor={bookingDoctor}
+                    onClose={() => setBookingDoctor(null)}
+                    onSuccess={() => {
+                        setBookingDoctor(null);
+                        setTimeout(() => {
+                            router.push('/dashboard/patient/appointments');
+                        }, 200);
+                    }}
+                />
             )}
+
             {messagingDoctor && (
                 <MessagesModal recipient={messagingDoctor} onClose={() => setMessagingDoctor(null)} />
             )}

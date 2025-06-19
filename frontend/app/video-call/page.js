@@ -10,7 +10,8 @@ export default function VideoCallPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const roomId = searchParams.get('roomId');
-  const participantName = searchParams.get('participantName') || 'Participant';
+  const participantName = 'Participant';
+  //to fix ensure that the patient and doctor names are displayed
   const user = useAuthStore((state) => state.user);
   const { socket } = useSocket();
 

@@ -126,10 +126,10 @@ export default function AppointmentModal({ doctor, onClose }) {
                   disabled={slot.disabled}
                   onClick={() => setSelectedTime(slot.time)}
                   className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${slot.disabled
-                      ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                      : selectedTime === slot.time
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-white hover:bg-purple-100'
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : selectedTime === slot.time
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-white hover:bg-purple-100'
                     }`}
                 >
                   {slot.time}

@@ -5,7 +5,7 @@ const sequelize = require('../config/database').sequelize;
 const Inventory = sequelize.define('Inventory', {
     id: {
         type: DataTypes.UUID,
-        autoIncrement: true,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
     },
     medicineName: {
