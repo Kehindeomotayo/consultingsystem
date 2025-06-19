@@ -4,7 +4,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.BACKEND_REWRITE_URL}/api/:path*`, // Proxy to backend
+        destination: `${process.env.BACKEND_REWRITE_URL || 'http://localhost:3001'}/api/:path*`
       },
     ];
   },
