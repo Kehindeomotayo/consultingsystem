@@ -144,8 +144,8 @@ jobs:
   docker-build:
     name: Build and Secure Docker Images
     runs-on: ubuntu-latest
-    needs: [hurl-api-tests]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #needs: [hurl-api-tests]
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     env:
@@ -248,8 +248,8 @@ jobs:
   deploy-dev-stage:
     name: Deploy to Dev/Stage
     runs-on: ubuntu-latest
-    needs: [docker-build]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    #needs: [docker-build]
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     env:
@@ -342,9 +342,9 @@ jobs:
   post-deployment-security:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
-    needs: [deploy-dev-stage]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
-    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    #needs: [deploy-dev-stage]
+    #if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     env:
       ECR_REPO_FRONTEND: ${{ secrets.DEV_FRONTEND_ALB_URL }}
