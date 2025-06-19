@@ -349,9 +349,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Hurl
+      - name: Install Hurl via dpkg
         run: |
-          curl -LsSf https://github.com/Orange-OpenSource/hurl/releases/latest/download/hurl-x86_64-unknown-linux-gnu.tar.gz | tar xzf - -C /usr/local --strip-components=1
+          sudo dpkg -i hurl.deb || sudo apt-get install -f -y
 
       - name: Determine target URLs
         id: target
