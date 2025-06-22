@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
 import PrescriptionModal from './PrescriptionForm';
+import LabTestModal from './LabTestModal';
+
 function calculateAge(dateString) {
   const birthDate = new Date(dateString);
   const ageDiff = Date.now() - birthDate.getTime();
@@ -271,17 +273,29 @@ export default function DoctorConsultationWindow() {
               </button>
             </div>
             <div className="text-sm text-gray-700">
-              {activeTab === 'prescribe' ? (
-                <div>
-                  <PrescriptionModal patientId={moreActionsModal.patient?.id}>
-                    <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
-                      Create New Prescription
-                    </button>
-                  </PrescriptionModal>
-                </div>
+              {activeTab === 'lab' ? (
+                <LabTestModal
+                  patientId={moreActionsModal.patient?.id}
+                  patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}
+                >
+                  <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                    Suggest Lab Test
+                  </button>
+                </LabTestModal>
+
               ) : (
-                <p>Lab test suggestion UI will be added later.</p>
+
+                <PrescriptionModal
+                  patientId={moreActionsModal.patient?.id}
+                  patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}
+                >
+                  <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                    Create New Prescription
+                  </button>
+                </PrescriptionModal>
+
               )}
+
 
             </div>
           </div>

@@ -23,7 +23,7 @@ import { authFetch } from "@/lib/api";
 import { useAuthStore } from '@/stores/authStore';
 import { toast } from "@/hooks/useToast";
 
-const PrescriptionModal = ({ patientId, children }) => {
+    const PrescriptionModal = ({ patientId, patientName, children }) => {
     const [medicines, setMedicines] = useState([
         { name: "", dosage: "", duration: "" },
     ]);
@@ -99,7 +99,7 @@ const PrescriptionModal = ({ patientId, children }) => {
                 <DialogHeader>
                     <DialogTitle>Create E-Prescription</DialogTitle>
                     <DialogDescription>
-                        Add medicines and select a pharmacy for {patientId}. Click &quot;Add Medicine&quot; to include more.
+                        Add medicines and select a pharmacy for {patientName}. Click &quot;Add Medicine&quot; to include more.
                     </DialogDescription>
                 </DialogHeader>
 
