@@ -20,6 +20,9 @@ export default function LabProfileEdit() {
     accreditation: '',
     licenceNumber: '',
     servicesOffered: '',
+    specializations: '',
+    location: '',
+    established: '',
     avatar: '',
     userId: '',
   });
@@ -46,6 +49,9 @@ export default function LabProfileEdit() {
       accreditation: user.accreditation || '',
       licenceNumber: user.licenceNumber || '',
       servicesOffered: user.servicesOffered || '',
+      specializations: user.specializations || '',
+      location: user.location || '',
+      established: user.established || '',
       avatar: user.avatar || '',
       userId: user.userId || '',
     });
@@ -156,9 +162,12 @@ export default function LabProfileEdit() {
         <InputField label="Email" name="email" value={formData.email} onChange={handleChange} disabled />
         <InputField label="Contact" name="contact" value={formData.contact} onChange={handleChange} disabled={!isEditing} />
         <InputField label="Address" name="address" value={formData.address} onChange={handleChange} disabled={!isEditing} />
+        <InputField label="Location" name="location" value={formData.location} onChange={handleChange} disabled={!isEditing} />
+        <InputField label="Established" name="established" value={formData.established} onChange={handleChange} disabled={!isEditing} />
         <InputField label="Accreditation" name="accreditation" value={formData.accreditation} onChange={handleChange} disabled={!isEditing} />
         <InputField label="Licence Number" name="licenceNumber" value={formData.licenceNumber} onChange={handleChange} disabled={!isEditing} />
         <TextAreaField label="Services Offered" name="servicesOffered" value={formData.servicesOffered} onChange={handleChange} disabled={!isEditing} />
+        <TextAreaField label="Specializations" name="specializations" value={formData.specializations} onChange={handleChange} disabled={!isEditing} />
 
         {isEditing && (
           <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700" disabled={isLoading}>
