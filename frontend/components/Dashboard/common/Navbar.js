@@ -5,30 +5,43 @@ import { Menu, User, Settings, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useLogout } from '@/hooks/useAuth'; // Only if logout hook is needed
+import { useLogout } from '@/hooks/useAuth';
 
 export default function Navbar({ setSidebarOpen, role = 'patient' }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const router = useRouter();
 
-  const isDoctor = role === 'doctor';
   const { mutate: logoutUser } = useLogout?.() || {};
 
-  const notifications = isDoctor
-    ? [
-        { id: 1, message: 'New message from patient John Doe.' },
-        { id: 2, message: 'Test result available for Mary Johnson' },
-        { id: 3, message: 'You have 2 new referrals' },
-      ]
-    : [
-        { id: 1, message: 'Your appointment with Dr. Kofi is confirmed.' },
-        { id: 2, message: 'New message from Dr. Wanjiku.' },
-        { id: 3, message: 'Your test results are available.' },
-      ];
+  const notificationsMap = {
+    doctor: [
+      { id: 1, message: 'New message from patient John Doe.' },
+      { id: 2, message: 'Test result available for Mary Johnson' },
+      { id: 3, message: 'You have 2 new referrals' },
+    ],
+    patient: [
+      { id: 1, message: 'Your appointment with Dr. Kofi is confirmed.' },
+      { id: 2, message: 'New message from Dr. Wanjiku.' },
+      { id: 3, message: 'Your test results are available.' },
+    ],
+    lab: [
+      { id: 1, message: 'New test sample from John Doe is ready for processing.' },
+      { id: 2, message: 'Test result for Jane Smith is completed and ready to view.' },
+      { id: 3, message: 'Pending sample for Mark Johnson awaiting test.' },
+    ],
+  };
+
+  const dashboardTitle = {
+    doctor: 'Doctor Dashboard',
+    patient: 'Patient Dashboard',
+    lab: 'Laboratory Dashboard',
+  };
+
+  const notifications = notificationsMap[role] || [];
 
   const handleLogout = () => {
-    if (logoutUser) logoutUser(); // if useLogout hook is used
+    if (logoutUser) logoutUser();
     router.push('/');
   };
 
@@ -38,9 +51,7 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
         <Menu className="h-6 w-6" />
       </button>
 
-      <h1 className="text-lg font-bold">
-        {isDoctor ? 'Doctor Dashboard' : 'Patient Dashboard'}
-      </h1>
+      <h1 className="text-lg font-bold">{dashboardTitle[role] || 'Dashboard'}</h1>
 
       <div className="flex items-center space-x-4 relative">
         {/* Notification Bell */}

@@ -1,21 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import Navbar from '@/components/Dashboard/lab/Navbar';
-import Sidebar from '@/components/Dashboard/lab/Sidebar';
+import RequireAuth from '@/components/RequireAuth';
+import Navbar from '@/components/Dashboard/common/Navbar'; 
+import Sidebar from '@/components/Dashboard/common/Sidebar';
 import LabProfileSettings from '@/components/Dashboard/lab/LabProfileSettings';
-export default function DoctorProfilesection() {
+
+export default function LabSettingsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-gray-100 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
-        <main className="p-4 space-y-6">
-          <LabProfileSettings/>
-        </main>
+    <RequireAuth requiredRole="lab">
+      <div className="flex min-h-screen bg-gray-100 text-black">
+        <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} role="lab" />
+        <div className="flex flex-col flex-1 w-full">
+          <Navbar setSidebarOpen={setSidebarOpen} role="lab" />
+          <main className="p-4 space-y-6">
+            <LabProfileSettings />
+          </main>
+        </div>
       </div>
-    </div>
+    </RequireAuth>
   );
 }
