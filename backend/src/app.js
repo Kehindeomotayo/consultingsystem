@@ -17,6 +17,8 @@ const supportRoutes = require('./routes/supportRoutes');
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const pharmacyRoutes = require('./routes/pharmacyRoutes');
 const updatepatientnotesRoutes = require('./routes/updatepatientnotesRoutes');
+const LabTestRoutes = require('./routes/labTestRoutes'); 
+const LabRoutes = require('./routes/labRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -82,5 +84,7 @@ app.use('/api/support', supportRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/pharmacies', pharmacyRoutes);
 app.use('/api/updatepatientnotes', updatepatientnotesRoutes);
+app.use('/api/labs', LabRoutes);
+app.use('/api/lab-tests', LabTestRoutes);
 
 module.exports = app;
