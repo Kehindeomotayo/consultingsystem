@@ -53,3 +53,34 @@ exports.getLabTestsByLab = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch lab tests for this lab' });
   }
 };
+
+//still left to fix not working as expected yet
+
+exports.updateLabTest = async (req, res) => {
+  try {
+    const { testId } = req.params;
+    const labTest = await LabTest.findByPk(testId);
+    if (!labTest) {
+      return res.status(404).json({ error: 'Lab test not found' });
+    }
+
+    // Fallback to empty string if req.body is missing or empty
+    const status = req.body?.status || labTest.status;
+    const notes = req.body?.notes || labTest.notes;
+
+    labTest.status = status;
+    labTest.notes = notes;
+
+    // Handle file upload if present
+    if (req.file) {
+      const uploadPath = path.join('uploads', req.file.filename);
+      labTest.resultFile = uploadPath;
+    }
+
+    await labTest.save();
+    res.json(labTest);
+  } catch (err) {
+    console.error('Error updating lab test:', err);
+    res.status(500).json({ error: 'Failed to update lab test' });
+  }
+};

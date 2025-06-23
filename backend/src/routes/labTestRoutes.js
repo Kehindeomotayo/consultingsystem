@@ -3,7 +3,8 @@ const router = express.Router();
 const {
     createLabTest,
     getLabTestsByPatient,
-    getLabTestsByLab
+    getLabTestsByLab,
+    updateLabTest
 } = require('../controllers/labTestController');
 
 // POST /api/lab-tests
@@ -14,5 +15,8 @@ router.get('/:patientId', getLabTestsByPatient);
 
 // GET /api/lab-tests/lab/:labId
 router.get('/lab/:labId', getLabTestsByLab);
+
+// Update lab test routes to include the new endpoints
+router.put('/:testId', updateLabTest);
 
 module.exports = router;

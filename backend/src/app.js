@@ -86,5 +86,6 @@ app.use('/api/pharmacies', pharmacyRoutes);
 app.use('/api/updatepatientnotes', updatepatientnotesRoutes);
 app.use('/api/labs', LabRoutes);
 app.use('/api/lab-tests', LabTestRoutes);
+app.use('/api/lab-tests/lab', LabTestRoutes);
 
 module.exports = app;
