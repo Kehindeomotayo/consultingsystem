@@ -9,7 +9,7 @@ export default function AuthInitializer() {
     useEffect(() => {
         async function checkAuth() {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/me`, { credentials: 'include' })
+                const res = await fetch('/api/profiles/me', { credentials: 'include' })
                 if (res.ok) {
                     const userData = await res.json()
 
