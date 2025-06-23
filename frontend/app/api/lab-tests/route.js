@@ -11,13 +11,11 @@ export const GET = async (req) => {
   try {
     const { searchParams } = req.nextUrl;
     const labId = searchParams.get('labId');
+    const backendUrl = labId
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/lab-tests/lab/${labId}`
+      : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/lab-tests`;
 
-    const backendUrl = new URL(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/lab-tests`);
-    if (labId) {
-      backendUrl.searchParams.set('labId', labId);
-    }
-
-    const response = await fetch(backendUrl.toString(), {
+    const response = await fetch(backendUrl, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
