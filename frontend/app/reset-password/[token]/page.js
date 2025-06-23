@@ -16,7 +16,7 @@ export default function ResetPassword() {
         // Check token validity when component mounts
         const checkToken = async () => {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/validate-reset-token/${token}`);
+                const response = await fetch(`/api/auth/validate-reset-token/${token}`);
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -51,7 +51,7 @@ export default function ResetPassword() {
         }
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/reset-password/${token}`, {
+            const response = await fetch(`/api/auth/reset-password/${token}`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
