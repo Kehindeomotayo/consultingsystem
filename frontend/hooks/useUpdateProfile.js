@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
+import { authFetch } from '@/lib/api'
 
 export const useUpdateProfile = () => {
     const queryClient = useQueryClient()
@@ -57,6 +58,8 @@ export const useUpdateAvatar = () => {
                 },
                 body: formData
             })
+
+            console.log(response);
 
             if (!response.ok) {
                 const error = await response.json()
@@ -120,5 +123,5 @@ export const useUpdateDocuments = () => {
             queryClient.invalidateQueries(['user', user.id])
             queryClient.invalidateQueries(['profile', user.id])
         }
-    })  
+    })
 }
