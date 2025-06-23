@@ -37,7 +37,7 @@ export default function DoctorConsultationWindow() {
   useEffect(() => {
     const fetchConsultations = async () => {
       try {
-        const res = await fetch('/api/doctorscheduled', {
+        const res = await fetch('/api/appointmentbooking/doctor/scheduled', {
           method: 'GET',
           credentials: 'include',
         });
