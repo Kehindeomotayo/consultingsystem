@@ -37,3 +37,19 @@ exports.getLabTestsByPatient = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch lab tests' });
   }
 };
+
+exports.getLabTestsByLab = async (req, res) => {
+  try {
+    const { labId } = req.params;
+
+    const tests = await LabTest.findAll({
+      where: { labId },
+      order: [['createdAt', 'DESC']]
+    });
+
+    res.json(tests);
+  } catch (err) {
+    console.error('Error fetching lab tests by lab:', err);
+    res.status(500).json({ error: 'Failed to fetch lab tests for this lab' });
+  }
+};
