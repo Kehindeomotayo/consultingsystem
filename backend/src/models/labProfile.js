@@ -40,12 +40,39 @@ const LabProfile = sequelize.define('LabProfile', {
     type: {
         type: DataTypes.STRING
     },
-    labName: { type: DataTypes.STRING, field: 'lab_name' },
-    accreditation: DataTypes.STRING,
-    contact: DataTypes.STRING,
-    address: DataTypes.STRING,
-    licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
-    servicesOffered: { type: DataTypes.TEXT, field: 'services_offered' }
+    labName: {
+        type: DataTypes.STRING,
+        field: 'lab_name'
+    },
+    accreditation: {
+        type: DataTypes.STRING
+    },
+    contact: {
+        type: DataTypes.STRING
+    },
+    address: {
+        type: DataTypes.STRING
+    },
+    licenceNumber: {
+        type: DataTypes.STRING,
+        field: 'licence_number'
+    },
+    servicesOffered: {
+        type: DataTypes.TEXT,
+        field: 'services_offered'
+    },
+    specializations: {
+        type: DataTypes.TEXT,
+        allowNull: true
+    },
+    location: { 
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    established: {
+        type: DataTypes.STRING,
+        allowNull: true
+    }
 }, {
     tableName: 'lab_profiles',
     timestamps: true

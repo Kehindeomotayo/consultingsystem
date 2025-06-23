@@ -1,65 +1,65 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useVerifyEmail } from '@/hooks/useAuth'
-import { useResendVerification } from '@/hooks/useAuth';
-import { useAuthStore } from '@/stores/authStore'
-import Image from 'next/image'
-import Link from 'next/link'
+import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useVerifyEmail, useResendVerification, useLogout } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
+import Image from 'next/image';
 
 export default function VerifyEmailPage() {
-    const [code, setCode] = useState('')
-    const [error, setError] = useState('')
-    const [success, setSuccess] = useState('')
-    const [isVerifying, setIsVerifying] = useState(false)
-    const router = useRouter()
-    const searchParams = useSearchParams()
+    const [code, setCode] = useState('');
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [isVerifying, setIsVerifying] = useState(false);
 
-    // Get email from URL or auth store
-    const email = searchParams.get('email') || useAuthStore.getState().user?.email
+    const router = useRouter();
+    const searchParams = useSearchParams();
 
-    const { mutate: verifyEmail, isLoading } = useVerifyEmail()
+    const email = searchParams.get('email') || useAuthStore.getState().user?.email;
+    const { mutate: verifyEmail, isLoading } = useVerifyEmail();
     const { mutate: resendVerification, isLoading: isResending } = useResendVerification();
+    const { mutate: logout } = useLogout();
 
-    const login = useAuthStore.getState().login
+    const login = useAuthStore.getState().login;
 
     const handleSubmit = (e) => {
-        e.preventDefault()
-        setError('')
-        setSuccess('')
-        // setIsVerifying(true)
+        e.preventDefault();
+        setError('');
+        setSuccess('');
 
         if (!email) {
-            setError('Email address is required')
-            // setIsVerifying(false)
-            return
+            setError('Email address is required');
+            return;
         }
 
-        verifyEmail({ email, code }, {
-            onSuccess: (data) => {
-                console.log('Verification successful:', data)
-                login(data.user, data.token)
-                setSuccess('Email verified successfully! Redirecting...')
-                setTimeout(() => {
-                    router.push(`/dashboard/${data.user.role}/profile`)
-                }, 1500)
-            },
-            onError: (err) => {
-                setError(err.message || 'Verification failed')
-                // setIsVerifying(false)
+        verifyEmail(
+            { email, code },
+            {
+                onSuccess: (data) => {
+                    login(data.user, data.token);
+                    setSuccess('Email verified successfully! Redirecting...');
+                    setTimeout(() => {
+                        router.push(`/dashboard/${data.user.role}/profile`);
+                    }, 1500);
+                },
+                onError: (err) => {
+                    setError(err.message || 'Verification failed');
+                },
             }
-        })
-    }
+        );
+    };
+
+    const handleLogout = () => {
+        logout();
+        router.push('/');
+    };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100">
             <form onSubmit={handleSubmit} className="bg-white p-8 rounded shadow-md w-full max-w-md">
                 <div className="text-center space-y-6">
                     {error && (
-                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                            {error}
-                        </div>
+                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</div>
                     )}
                     {success && (
                         <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
@@ -94,9 +94,18 @@ export default function VerifyEmailPage() {
                         disabled={isVerifying || isLoading}
                     >
                         {isVerifying || isLoading ? (
-                            <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg
+                                className="animate-spin h-5 w-5 text-white"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                                <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8v8z"
+                                ></path>
                             </svg>
                         ) : (
                             'Verify'
@@ -112,15 +121,18 @@ export default function VerifyEmailPage() {
                                     return;
                                 }
 
-                                resendVerification({email}, {
-                                    onSuccess: (res) => {
-                                        setSuccess('Verification code resent successfully');
-                                        setError('');
-                                    },
-                                    onError: (err) => {
-                                        setError(err.message || 'Failed to resend verification code');
+                                resendVerification(
+                                    { email },
+                                    {
+                                        onSuccess: () => {
+                                            setSuccess('Verification code resent successfully');
+                                            setError('');
+                                        },
+                                        onError: (err) => {
+                                            setError(err.message || 'Failed to resend verification code');
+                                        },
                                     }
-                                });
+                                );
                             }}
                             disabled={isResending}
                             className="underline mr-4 text-blue-700"
@@ -128,10 +140,12 @@ export default function VerifyEmailPage() {
                             {isResending ? 'Resending...' : 'Resend code'}
                         </button>
 
-                        <Link href="/logout" className="underline">Logout</Link>
+                        <button type="button" onClick={handleLogout} className="underline text-blue-700">
+                            Logout
+                        </button>
                     </div>
                 </div>
             </form>
         </div>
-    )
+    );
 }

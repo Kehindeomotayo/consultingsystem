@@ -22,7 +22,7 @@ const sendEmail = async ({ email, subject, template, variables }) => {
         const compiledTemplate = handlebars.compile(source);
 
         await transporter.sendMail({
-            from: `"Consultation System Health App" <${process.env.EMAIL_USERNAME}>`,
+            from: `"Med Bridge Afrik" <${process.env.EMAIL_USERNAME}>`,
             to: email,
             subject: subject,
             html: compiledTemplate(variables),

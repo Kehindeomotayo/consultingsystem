@@ -9,13 +9,14 @@ import {
   MessageSquare,
   Users,
   UserPlus,
-  Bell
+  Bell,
+  Clipboard
 } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
+export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' }) {
   const doctorLinks = [
     { name: 'Dashboard', href: '/dashboard/doctor', icon: FileText },
     { name: 'Consultations', href: '/dashboard/doctor/consultations', icon: Calendar },
@@ -34,7 +35,24 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
     { name: 'Doctor List', href: '/dashboard/patient/doctors', icon: Users },
   ];
 
-  const links = role === 'doctor' ? doctorLinks : patientLinks;
+  const labLinks = [
+    { name: 'Dashboard', href: '/dashboard/lab', icon: Users },
+    { name: 'Upcoming Samples', href: '/dashboard/lab/upcoming-samples', icon: Calendar },
+    { name: 'Test Results', href: '/dashboard/lab/test-results', icon: FileText },
+    { name: 'Sample Tracking', href: '/dashboard/lab/sample-tracking', icon: Clipboard },
+    { name: 'Notifications', href: '/dashboard/lab/notifications', icon: Bell },
+  ];
+
+  const sidebarTitle = {
+    doctor: 'Doctor Dashboard',
+    patient: 'Patient Dashboard',
+    lab: 'Lab Dashboard',
+  };
+
+  const links =
+    role === 'doctor' ? doctorLinks :
+      role === 'lab' ? labLinks :
+        patientLinks;
 
   return (
     <aside
@@ -46,29 +64,31 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role }) {
         }
       )}
     >
+      {/* Mobile Header */}
       <div className="flex justify-between items-center md:hidden">
-        <h2 className="font-bold text-white">{role === 'doctor' ? 'Doctor Dashboard' : 'Patient Dashboard'}</h2>
+        <h2 className="font-bold text-white">{sidebarTitle[role] || 'Dashboard'}</h2>
         <button onClick={() => setSidebarOpen(false)} className="text-white font-bold">
           X
         </button>
       </div>
 
+      {/* Logo */}
+      <Link
+        href="/"
+        className="flex items-center space-x-2 p-2 hover:bg-gray-800 rounded cursor-pointer text-white font-semibold text-xl"
+      >
+        <Image
+          src="/images/logo.png"
+          alt="Medbridge Afrik Logo"
+          width={80}
+          height={30}
+          priority
+        />
+      </Link>
+
+      {/* Navigation Links */}
       <nav>
         <ul className="space-y-3">
-          <li>
-            <Link
-              href="/"
-              className="flex items-center space-x-2 p-2 hover:bg-gray-800 rounded cursor-pointer text-white font-semibold text-xl"
-            >
-              <Image
-                src="/images/logo.png"
-                alt="Medbridge Afrik Logo"
-                width={80}
-                height={30}
-                priority
-              />
-            </Link>
-          </li>
           {links.map(({ name, href, icon: Icon }) => (
             <li key={name}>
               <Link
