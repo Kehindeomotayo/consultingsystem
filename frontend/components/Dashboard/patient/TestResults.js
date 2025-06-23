@@ -1,60 +1,118 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useAuthStore } from '@/stores/authStore';
+
 export default function TestResults() {
-  // Mock data; replace with fetched data from your backend
-  const testResults = [
-    {
-      id: 1,
-      testName: 'Blood Test',
-      date: '2025-05-03',
-      status: 'Completed',
-      fileUrl: '/files/blood-test-result.pdf',
-    },
-    {
-      id: 2,
-      testName: 'X-Ray Chest',
-      date: '2025-04-28',
-      status: 'Pending',
-      fileUrl: null,
-    },
-  ];
+  const user = useAuthStore((state) => state.user);
+  const patientId = user?.id;
+
+  const [testResults, setTestResults] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchTestResults = async () => {
+      if (!patientId) return;
+
+      try {
+        const res = await fetch(`/api/lab-tests/${patientId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to fetch test results');
+
+        const parsed = data.map((entry) => ({
+          ...entry,
+          tests: entry.tests.map((t) => {
+            try {
+              return JSON.parse(t);
+            } catch {
+              return { name: 'Invalid', reason: '' };
+            }
+          }),
+        }));
+
+        setTestResults(parsed);
+        console.log(parsed);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTestResults();
+  }, [patientId]);
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow">
-      <h3 className="text-lg font-semibold mb-3">Test Results</h3>
-      <table className="w-full text-sm text-left border-collapse">
-        <thead className="bg-gray-200">
-          <tr>
-            <th className="p-2">Test Name</th>
-            <th className="p-2">Date</th>
-            <th className="p-2">Status</th>
-            <th className="p-2">Result</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="bg-white rounded-lg shadow-md mt-6 max-w-5xl mx-auto">
+      <h3 className="text-2xl font-bold mb-4 text-gray-800">Your Lab Test Results</h3>
+
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading results...</p>
+      ) : error ? (
+        <p className="text-sm text-red-500">{error}</p>
+      ) : testResults.length === 0 ? (
+        <p className="text-sm text-gray-600">No test results found.</p>
+      ) : (
+        <div className="space-y-4">
           {testResults.map((test) => (
-            <tr key={test.id} className="border-t">
-              <td className="p-2">{test.testName}</td>
-              <td className="p-2">{test.date}</td>
-              <td className="p-2">{test.status}</td>
-              <td className="p-2">
+            <div key={test.id} className="border rounded-lg p-4 bg-gray-50 shadow-sm">
+              <div className="flex justify-between items-center mb-3">
+                <div>
+                  <p className="text-gray-700 font-semibold">
+                    <span className="text-gray-500">Date:</span>{' '}
+                    {new Date(test.createdAt).toLocaleDateString()}
+                  </p>
+                  <p className="text-gray-700">
+                    <span className="text-gray-500 font-medium">Status:</span>{' '}
+                    <span
+                      className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${
+                        test.status === 'Completed'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-yellow-100 text-yellow-700'
+                      }`}
+                    >
+                      {test.status}
+                    </span>
+                  </p>
+                  {/* <p><strong>Lab:</strong> {test.lab?.labName || 'Unknown'}</p> */}
+                      {/* to fix lab name */}
+                </div>
                 {test.fileUrl ? (
                   <a
                     href={test.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 underline"
+                    className="text-blue-600 underline text-sm hover:text-blue-800"
                   >
                     View Result
                   </a>
                 ) : (
-                  <span className="text-gray-500">Not Available</span>
+                  <span className="text-sm text-gray-400 italic">No file uploaded</span>
                 )}
-              </td>
-            </tr>
+              </div>
+
+              <div>
+                <p className="text-gray-600 font-medium mb-1">Tests Ordered:</p>
+                <ul className="list-disc list-inside text-gray-800 text-sm space-y-2 ml-2">
+                  {test.tests.map((t, i) => (
+                    <li key={i}>
+                        <span className="font-medium text-gray-700">Test Name:</span>{' '}
+                        {t.name || 'N/A'}
+                      {t.reason && (
+                        <>{" "}{"-"}{" "}
+                          <span className="font-medium text-gray-700">Reason:</span>{' '}
+                          <span className="text-gray-600">{t.reason}</span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+      )}
     </div>
   );
 }
