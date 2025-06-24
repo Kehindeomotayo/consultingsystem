@@ -20,30 +20,33 @@ export default function VerifyEmailPage() {
     const { mutate: resendVerification, isLoading: isResending } = useResendVerification();
     const { mutate: logout } = useLogout();
 
-    const login = useAuthStore.getState().login;
-
     const handleSubmit = (e) => {
         e.preventDefault();
         setError('');
         setSuccess('');
+        setIsVerifying(true);
 
         if (!email) {
             setError('Email address is required');
+            setIsVerifying(false);
             return;
         }
 
         verifyEmail(
             { email, code },
             {
-                onSuccess: (data) => {
-                    login(data.user, data.token);
-                    setSuccess('Email verified successfully! Redirecting...');
+                onSuccess: () => {
+                    setSuccess('Email verified successfully! Please log in again.');
                     setTimeout(() => {
-                        router.push(`/dashboard/${data.user.role}/profile`);
-                    }, 1500);
+                        logout();                // Clear auth state
+                        router.push('/login');   // Redirect to login
+                    }, 2000);
                 },
                 onError: (err) => {
                     setError(err.message || 'Verification failed');
+                },
+                onSettled: () => {
+                    setIsVerifying(false);
                 },
             }
         );
@@ -66,15 +69,14 @@ export default function VerifyEmailPage() {
                             {success}
                         </div>
                     )}
-                    <div className="text-2xl font-bold text-blue-900">Verification</div>
-                    <p className="text-sm text-blue-800">Please check your inbox and enter the code below.</p>
-                    <div className="text-4xl font-bold text-blue-900">Let&apos;s go!</div>
+                    <div className="text-2xl font-bold text-blue-900">Verify Email</div>
+                    <p className="text-sm text-blue-800">Check your inbox and enter the 6-digit code below.</p>
                     <div className="flex justify-center">
                         <Image src="/images/mail-icon.png" alt="Mail Icon" width={64} height={64} />
                     </div>
 
                     <p className="text-sm text-blue-900">
-                        Please enter the code we emailed you:
+                        Verification code sent to:
                         <br />
                         <span className="font-semibold">{email}</span>
                     </p>
@@ -86,6 +88,7 @@ export default function VerifyEmailPage() {
                         placeholder="Enter confirmation code"
                         className="w-full px-4 py-3 border border-blue-200 rounded-lg text-center font-semibold tracking-widest text-gray-700"
                         maxLength={6}
+                        required
                     />
 
                     <button
@@ -93,26 +96,22 @@ export default function VerifyEmailPage() {
                         className="w-full py-3 bg-blue-800 text-white font-bold rounded-lg flex items-center justify-center"
                         disabled={isVerifying || isLoading}
                     >
-                        {isVerifying || isLoading ? (
+                        {(isVerifying || isLoading) ? (
                             <svg
                                 className="animate-spin h-5 w-5 text-white"
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"
                                 viewBox="0 0 24 24"
                             >
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8v8z"
-                                ></path>
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                             </svg>
                         ) : (
                             'Verify'
                         )}
                     </button>
 
-                    <div className="text-sm text-blue-700">
+                    <div className="text-sm text-blue-700 mt-2">
                         <button
                             type="button"
                             onClick={() => {
