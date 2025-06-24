@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { TestTube2 } from 'lucide-react';
 
 export default function TestResultsSection() {
   const user = useAuthStore((state) => state.user);
@@ -28,13 +29,12 @@ export default function TestResultsSection() {
   const [file, setFile] = useState(null);
   const [noteOnly, setNoteOnly] = useState(false);
 
-  // Fetch tests for the current lab
   useEffect(() => {
     const fetchLabTests = async () => {
       if (!labId) return;
 
       try {
-        const res = await fetch(`/api/lab-tests/lab?labId=${labId}`);
+        const res = await fetch(`/api/lab-tests?labId=${labId}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch lab tests');
 
@@ -61,9 +61,11 @@ export default function TestResultsSection() {
   }, [labId]);
 
   const handleSubmit = async () => {
+    if (!activeTest) return;
+
     const formData = new FormData();
     if (!noteOnly) {
-      formData.append('status', status);
+      formData.append('status', status || 'pending');
       if (file) formData.append('file', file);
     }
     formData.append('notes', notes);
@@ -77,11 +79,21 @@ export default function TestResultsSection() {
       if (!res.ok) throw new Error('Failed to update test');
 
       const updated = await res.json();
-      setResults((prev) =>
-        prev.map((test) => (test.id === updated.id ? updated : test))
-      );
+      const normalized = {
+        ...updated,
+        tests: updated.tests.map((t) => {
+          try {
+            return typeof t === 'string' ? JSON.parse(t) : t;
+          } catch {
+            return { name: 'Invalid', reason: '' };
+          }
+        }),
+      };
 
+      setResults((prev) => prev.map((test) => (test.id === updated.id ? normalized : test)));
       setActiveTest(null);
+      setNotes('');
+      setFile(null);
     } catch (err) {
       alert(err.message);
     }
@@ -96,7 +108,13 @@ export default function TestResultsSection() {
       ) : error ? (
         <p className="text-sm text-red-500">{error}</p>
       ) : results.length === 0 ? (
-        <p className="text-sm text-gray-600">No lab tests found.</p>
+        <div className="flex flex-col items-center justify-center text-center text-gray-500 mt-20">
+          <TestTube2 className="w-12 h-12 mb-3 text-gray-400" />
+          <p className="text-md font-semibold">No lab tests found</p>
+          <p className="text-sm text-gray-400 max-w-sm">
+            Your lab hasn't received any test orders yet. They’ll appear here when a doctor submits one.
+          </p>
+        </div>
       ) : (
         <div className="space-y-4">
           {results.map((result) => (
@@ -120,116 +138,79 @@ export default function TestResultsSection() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${result.status === 'completed'
+                  className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${
+                    result.status === 'completed'
                       ? 'bg-green-100 text-green-700'
                       : result.status === 'in-progress'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-yellow-100 text-yellow-700'
-                    }`}
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'bg-yellow-100 text-yellow-700'
+                  }`}
                 >
                   {result.status}
                 </span>
 
-                <div className="flex gap-2">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setActiveTest(result);
-                          setStatus(result.status);
-                          setNotes(result.notes || '');
-                          setFile(null);
-                          setNoteOnly(false);
-                        }}
-                      >
-                        Update
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-white rounded-xl shadow-lg p-6">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setActiveTest(result);
+                        setStatus(result.status || 'pending');
+                        setNotes(result.notes || '');
+                        setFile(null);
+                        setNoteOnly(false);
+                      }}
+                    >
+                      Update
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-white rounded-xl shadow-lg p-6">
+                    <DialogHeader>
+                      <DialogTitle>Update Lab Test</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Status:
+                        <select
+                          className="w-full mt-1 border rounded px-3 py-2 text-sm"
+                          value={status}
+                          onChange={(e) => setStatus(e.target.value)}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="in-progress">In Progress</option>
+                          <option value="completed">Completed</option>
+                        </select>
+                      </label>
 
-                      <DialogHeader>
-                        <DialogTitle>Update Lab Test</DialogTitle>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Status:
-                          <select
-                            className="w-full mt-1 border rounded px-3 py-2 text-sm"
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value)}
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="in-progress">In Progress</option>
-                            <option value="completed">Completed</option>
-                          </select>
-                        </label>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Upload Result File:
+                        <Input
+                          type="file"
+                          className="mt-1"
+                          onChange={(e) => setFile(e.target.files[0])}
+                        />
+                      </label>
 
-                        <label className="block text-sm font-medium text-gray-700">
-                          Upload Result File:
-                          <Input
-                            type="file"
-                            className="mt-1"
-                            onChange={(e) => setFile(e.target.files[0])}
-                          />
-                        </label>
-
-                        <label className="block text-sm font-medium text-gray-700">
-                          Notes:
-                          <Textarea
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Add lab remarks..."
-                            className="mt-1"
-                          />
-                        </label>
-                      </div>
-
-                      <DialogFooter className="mt-4">
-                        <DialogClose asChild>
-                          <Button variant="ghost">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleSubmit}>Save Changes</Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          setActiveTest(result);
-                          setNotes(result.notes || '');
-                          setNoteOnly(true);
-                        }}
-                      >
-                        Add Notes
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-white rounded-xl shadow-lg p-6">
-
-                      <DialogHeader>
-                        <DialogTitle>Add Notes to Lab Test</DialogTitle>
-                      </DialogHeader>
-                      <div className="space-y-4">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Notes:
                         <Textarea
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
-                          placeholder="Write your lab notes here..."
+                          placeholder="Add lab remarks..."
+                          className="mt-1"
                         />
-                      </div>
-                      <DialogFooter className="mt-4">
-                        <DialogClose asChild>
-                          <Button variant="ghost">Cancel</Button>
-                        </DialogClose>
-                        <Button onClick={handleSubmit}>Save Note</Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
+                      </label>
+                    </div>
+
+                    <DialogFooter className="mt-4">
+                      <DialogClose asChild>
+                        <Button variant="ghost">Cancel</Button>
+                      </DialogClose>
+                      <Button onClick={handleSubmit}>Save Changes</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
           ))}

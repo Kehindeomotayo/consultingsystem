@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, Pencil, Settings, Video } from 'lucide-react';
+import { Eye, Pencil, Settings, Video, CalendarX } from 'lucide-react';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
@@ -111,7 +111,13 @@ export default function DoctorConsultationWindow() {
       ) : error ? (
         <p className="text-sm text-red-500">{error}</p>
       ) : consultations.length === 0 ? (
-        <p className="text-sm text-gray-500">No consultations scheduled.</p>
+        <div className="flex flex-col items-center justify-center text-center text-gray-500 mt-20">
+          <CalendarX className="w-12 h-12 mb-3 text-gray-400" />
+          <p className="text-md font-semibold">No consultations scheduled</p>
+          <p className="text-sm text-gray-400 max-w-sm">
+            You currently have no consultations assigned. Once a patient books with you, it will show up here.
+          </p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {consultations.map((consultation, index) => {
@@ -182,7 +188,7 @@ export default function DoctorConsultationWindow() {
                 <LabTestModal patientId={moreActionsModal.patient?.id} patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}>
                   <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Suggest Lab Test</button>
                 </LabTestModal>
-                <br/>
+                <br />
                 <button onClick={() => setViewLabTestsModal(moreActionsModal)} className="bg-gray-600 text-white px-4 py-2 rounded mt-2 hover:bg-gray-700">View Lab Tests</button>
               </>
             ) : (
@@ -190,7 +196,7 @@ export default function DoctorConsultationWindow() {
                 <PrescriptionModal patientId={moreActionsModal.patient?.id} patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}>
                   <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Create New Prescription</button>
                 </PrescriptionModal>
-                <br/>
+                <br />
                 <button onClick={() => setViewPrescriptionsModal(moreActionsModal)} className="bg-gray-600 text-white px-4 py-2 rounded mt-2 hover:bg-gray-700">View Prescriptions</button>
               </>
             )}

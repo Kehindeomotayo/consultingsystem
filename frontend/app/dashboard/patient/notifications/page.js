@@ -17,7 +17,7 @@ export default function NotificationsPage() {
         <div className="flex flex-col flex-1 w-full">
           <Navbar setSidebarOpen={setSidebarOpen} role="patient" />
           <main className="p-4 space-y-6">
-            <QuickActions />
+            {/* <QuickActions /> */}
             <Notification />
           </main>
         </div>

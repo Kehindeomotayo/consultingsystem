@@ -30,16 +30,17 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Consultations', href: '/dashboard/patient/appointments', icon: Calendar },
     { name: 'Test Results', href: '/dashboard/patient/test-results', icon: FileText },
     { name: 'Prescription', href: '/dashboard/patient/prescription', icon: PillBottle },
-    { name: 'Medical Reports', href: '/dashboard/patient/reports', icon: FolderArchive },
+    { name: 'Notifications', href: '/dashboard/patient/notifications', icon: Bell },
+    // { name: 'Medical Reports', href: '/dashboard/patient/reports', icon: FolderArchive },
     { name: 'Messages', href: '/dashboard/patient/messages', icon: MessageSquare },
     { name: 'Doctor List', href: '/dashboard/patient/doctors', icon: Users },
   ];
 
   const labLinks = [
     { name: 'Dashboard', href: '/dashboard/lab', icon: Users },
-    { name: 'Upcoming Samples', href: '/dashboard/lab/upcoming-samples', icon: Calendar },
+    // { name: 'Upcoming Samples', href: '/dashboard/lab/upcoming-samples', icon: Calendar },
     { name: 'Test Results', href: '/dashboard/lab/test-results', icon: FileText },
-    { name: 'Sample Tracking', href: '/dashboard/lab/sample-tracking', icon: Clipboard },
+    // { name: 'Sample Tracking', href: '/dashboard/lab/sample-tracking', icon: Clipboard },
     { name: 'Notifications', href: '/dashboard/lab/notifications', icon: Bell },
   ];
 

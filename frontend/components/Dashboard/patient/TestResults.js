@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
+import { TestTube2 } from 'lucide-react';
 
 export default function TestResults() {
   const user = useAuthStore((state) => state.user);
@@ -24,7 +25,7 @@ export default function TestResults() {
           ...entry,
           tests: entry.tests.map((t) => {
             try {
-              return JSON.parse(t);
+              return typeof t === 'string' ? JSON.parse(t) : t;
             } catch {
               return { name: 'Invalid', reason: '' };
             }
@@ -32,7 +33,6 @@ export default function TestResults() {
         }));
 
         setTestResults(parsed);
-        console.log(parsed);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -44,7 +44,7 @@ export default function TestResults() {
   }, [patientId]);
 
   return (
-    <div className="bg-white rounded-lg shadow-md mt-6 max-w-5xl mx-auto">
+    <div className="bg-white rounded-lg shadow-md mt-6 max-w-5xl mx-auto p-6">
       <h3 className="text-2xl font-bold mb-4 text-gray-800">Your Lab Test Results</h3>
 
       {loading ? (
@@ -52,7 +52,13 @@ export default function TestResults() {
       ) : error ? (
         <p className="text-sm text-red-500">{error}</p>
       ) : testResults.length === 0 ? (
-        <p className="text-sm text-gray-600">No test results found.</p>
+        <div className="flex flex-col items-center justify-center text-center text-gray-500 mt-20">
+          <TestTube2 className="w-12 h-12 mb-3 text-gray-400" />
+          <p className="text-md font-semibold">No lab tests available yet</p>
+          <p className="text-sm text-gray-400 max-w-sm">
+            Once your doctor requests tests, results will appear here.
+          </p>
+        </div>
       ) : (
         <div className="space-y-4">
           {testResults.map((test) => (
@@ -67,7 +73,7 @@ export default function TestResults() {
                     <span className="text-gray-500 font-medium">Status:</span>{' '}
                     <span
                       className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${
-                        test.status === 'Completed'
+                        test.status?.toLowerCase() === 'completed'
                           ? 'bg-green-100 text-green-700'
                           : 'bg-yellow-100 text-yellow-700'
                       }`}
@@ -75,9 +81,10 @@ export default function TestResults() {
                       {test.status}
                     </span>
                   </p>
+                  {/* Optional: Show lab name */}
                   {/* <p><strong>Lab:</strong> {test.lab?.labName || 'Unknown'}</p> */}
-                      {/* to fix lab name */}
                 </div>
+
                 {test.fileUrl ? (
                   <a
                     href={test.fileUrl}
@@ -97,11 +104,10 @@ export default function TestResults() {
                 <ul className="list-disc list-inside text-gray-800 text-sm space-y-2 ml-2">
                   {test.tests.map((t, i) => (
                     <li key={i}>
-                        <span className="font-medium text-gray-700">Test Name:</span>{' '}
-                        {t.name || 'N/A'}
+                      <span className="font-medium text-gray-700">Test Name:</span> {t.name || 'N/A'}
                       {t.reason && (
-                        <>{" "}{"-"}{" "}
-                          <span className="font-medium text-gray-700">Reason:</span>{' '}
+                        <>
+                          {' '} - <span className="font-medium text-gray-700">Reason:</span>{' '}
                           <span className="text-gray-600">{t.reason}</span>
                         </>
                       )}

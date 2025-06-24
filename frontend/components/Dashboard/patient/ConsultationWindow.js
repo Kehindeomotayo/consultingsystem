@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, NotebookPen, Video } from 'lucide-react';
+import { Eye, NotebookPen, Video, CalendarX } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function ConsultationWindow() {
@@ -45,7 +45,6 @@ export default function ConsultationWindow() {
     router.push(`/video-call?roomId=${roomId}&participantName=${encodeURIComponent(doctorName)}`);
   };
 
-
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h2 className="text-xl font-semibold mb-4">Scheduled Consultations</h2>
@@ -55,7 +54,13 @@ export default function ConsultationWindow() {
       ) : error ? (
         <p className="text-sm text-red-500">{error}</p>
       ) : consultations.length === 0 ? (
-        <p className="text-sm text-gray-500">No scheduled consultations found.</p>
+        <div className="flex flex-col items-center justify-center text-center text-gray-500 mt-20">
+          <CalendarX className="w-12 h-12 mb-3 text-gray-400" />
+          <p className="text-md font-semibold">No scheduled consultations</p>
+          <p className="text-sm text-gray-400 max-w-sm">
+            You don’t have any consultations booked yet. Once your doctor schedules one, it will appear here.
+          </p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {consultations.map((consultation) => {

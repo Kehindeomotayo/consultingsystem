@@ -5,6 +5,7 @@ import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { MessageCircleOff } from 'lucide-react';
 
 export default function ConsultationMessageModal({ consultation, currentDoctorId, onClose }) {
   const { socket } = useSocket();
@@ -39,7 +40,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
     return () => {
       socket.off('new-message', handleNewMessage);
     };
-  }, [consultationId, socket, consultation.messages]); // ✅ fixed: added consultation.messages
+  }, [consultationId, socket, consultation.messages]);
 
   const sendMessage = async () => {
     if (!newMessage.trim()) return;
@@ -102,6 +103,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
       <div className="bg-white rounded-lg w-full max-w-xl p-4 relative">
         <button onClick={onClose} className="absolute top-2 right-2 text-gray-500 hover:text-black">✕</button>
 
+        {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           {patient.avatar && (
             <Image
@@ -120,11 +122,18 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
           </div>
         </div>
 
+        {/* Messages Area */}
         <div className="h-64 overflow-y-auto border rounded p-2 mb-4 bg-gray-50">
           {loading ? (
             <p>Loading messages...</p>
           ) : messages.length === 0 ? (
-            <p>No messages yet.</p>
+            <div className="flex flex-col items-center justify-center h-full text-gray-500">
+              <MessageCircleOff className="w-12 h-12 mb-3 opacity-50" />
+              <p className="text-md font-semibold">No messages yet</p>
+              <p className="text-sm text-gray-400 text-center px-2">
+                When you start the conversation, messages will appear here.
+              </p>
+            </div>
           ) : (
             messages.map((msg, idx) => {
               const isMe = msg.senderId === user.userId;
@@ -148,6 +157,7 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
           <div ref={messagesEndRef} />
         </div>
 
+        {/* Input Box */}
         <div className="flex items-center gap-2">
           <input
             type="text"
