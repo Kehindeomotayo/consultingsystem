@@ -367,18 +367,18 @@ exports.getRecentConsultations = async (req, res) => {
 
     try {
         const consultations = await Consultation.findAll({
-            // include: [
-            //     {
-            //         model: User,
-            //         as: 'patientProfile',
-            //         attributes: ['id', 'firstName', 'lastName', 'avatar']
-            //     },
-            //     {
-            //         model: User,
-            //         as: 'doctorProfile',
-            //         attributes: ['id', 'nfirstName', 'lastName']
-            //     }
-            // ],
+            include: [
+                {
+                    model: User,
+                    as: 'patient',
+                    attributes: ['id', 'firstName', 'lastName']
+                },
+                {
+                    model: User,
+                    as: 'doctor',
+                    attributes: ['id', 'firstName', 'lastName']
+                }
+            ],
             order: [['createdAt', 'DESC']],
             limit: 3,
             raw: true,
@@ -397,8 +397,8 @@ exports.getRecentConsultations = async (req, res) => {
 
             return {
                 id: consultation.id,
-                patientName: consultation.patient.name,
-                doctorName: `Dr. ${consultation.doctor.name}`,
+                patientName: consultation.patient.firstName + ' ' + consultation.patient.lastName,
+                doctorName: `Dr. ${consultation.doctor.firstName} ${consultation.doctor.lastName}`,
                 date: date,
                 status: status,
                 imageUrl: consultation.patient.imageUrl || '/placeholder.svg'
