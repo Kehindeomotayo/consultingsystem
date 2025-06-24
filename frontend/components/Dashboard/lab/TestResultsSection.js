@@ -71,12 +71,21 @@ export default function TestResultsSection() {
     formData.append('notes', notes);
 
     try {
-      const res = await fetch(`/api/lab-tests/${activeTest.id}`, {
+      const res = await fetch(`/api/lab-tests/update/${activeTest.id}`, {
         method: 'PUT',
         body: formData,
+        credentials: 'include',
       });
 
-      if (!res.ok) throw new Error('Failed to update test');
+      if (res.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Please login again');
+      }
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to update test');
+      }
 
       const updated = await res.json();
       const normalized = {
@@ -138,15 +147,14 @@ export default function TestResultsSection() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${
-                    result.status === 'completed'
+                  className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${result.status === 'completed'
                       ? 'bg-green-100 text-green-700'
-                      : result.status === 'in-progress'
-                      ? 'bg-blue-100 text-blue-700'
-                      : 'bg-yellow-100 text-yellow-700'
-                  }`}
+                      : result.status === 'in_progress'
+                        ? 'bg-blue-100 text-blue-700'
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}
                 >
-                  {result.status}
+                  {result.status.replace('_', ' ')}
                 </span>
 
                 <Dialog>
@@ -178,7 +186,7 @@ export default function TestResultsSection() {
                           onChange={(e) => setStatus(e.target.value)}
                         >
                           <option value="pending">Pending</option>
-                          <option value="in-progress">In Progress</option>
+                          <option value="in_progress">In Progress</option>
                           <option value="completed">Completed</option>
                         </select>
                       </label>

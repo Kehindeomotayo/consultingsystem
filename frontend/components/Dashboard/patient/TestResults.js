@@ -72,17 +72,16 @@ export default function TestResults() {
                   <p className="text-gray-700">
                     <span className="text-gray-500 font-medium">Status:</span>{' '}
                     <span
-                      className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${
-                        test.status?.toLowerCase() === 'completed'
+                      className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${test.status?.toLowerCase() === 'completed'
                           ? 'bg-green-100 text-green-700'
-                          : 'bg-yellow-100 text-yellow-700'
-                      }`}
+                          : test.status?.toLowerCase() === 'in_progress'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}
                     >
-                      {test.status}
+                      {test.status?.replace('_', ' ') || 'Pending'}
                     </span>
                   </p>
-                  {/* Optional: Show lab name */}
-                  {/* <p><strong>Lab:</strong> {test.lab?.labName || 'Unknown'}</p> */}
                 </div>
 
                 {test.fileUrl ? (
@@ -115,6 +114,12 @@ export default function TestResults() {
                   ))}
                 </ul>
               </div>
+              {test.notes && (
+                <div className="mt-4 border-t pt-3 text-sm text-gray-700">
+                  <p className="font-medium text-gray-800">Lab Notes:</p>
+                  <p className="italic text-gray-600">{test.notes}</p>
+                </div>
+              )}
             </div>
           ))}
         </div>

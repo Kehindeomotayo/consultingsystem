@@ -54,9 +54,9 @@ exports.getLabTestsByLab = async (req, res) => {
   }
 };
 
-//still left to fix not working as expected yet
 
 exports.updateLabTest = async (req, res) => {
+  console.log('Update Lab Test Request:', req.body);
   try {
     const { testId } = req.params;
     const labTest = await LabTest.findByPk(testId);

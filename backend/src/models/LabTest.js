@@ -1,3 +1,4 @@
+// models/LabTest.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database').sequelize;
 
@@ -9,31 +10,35 @@ const LabTest = sequelize.define('LabTest', {
   },
   patientId: {
     type: DataTypes.UUID,
-    allowNull: false
+    allowNull: false,
   },
   doctorId: {
     type: DataTypes.UUID,
-    allowNull: false
+    allowNull: false,
   },
   labId: {
     type: DataTypes.UUID,
-    allowNull: false
+    allowNull: false,
   },
   tests: {
-    type: DataTypes.ARRAY(DataTypes.STRING), // e.g., ["CBC", "X-Ray"]
-    allowNull: false
+    type: DataTypes.ARRAY(DataTypes.STRING),
+    allowNull: false,
   },
   notes: {
     type: DataTypes.TEXT,
-    allowNull: true
+    allowNull: true,
   },
   status: {
-    type: DataTypes.ENUM('pending', 'in_progress', 'completed'),
-    defaultValue: 'pending'
-  }
+    type: DataTypes.ENUM('pending', 'in_progress', 'completed', 'rejected'),
+    defaultValue: 'pending',
+  },
+  resultFile: {
+    type: DataTypes.STRING,
+    allowNull: true, // file is optional
+  },
 }, {
   tableName: 'lab_tests',
-  timestamps: true
+  timestamps: true,
 });
 
 module.exports = LabTest;

@@ -20,7 +20,7 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
           ...test,
           tests: (test.tests || []).map(t => {
             try {
-              return JSON.parse(t);
+              return typeof t === 'string' ? JSON.parse(t) : t;
             } catch {
               return { name: 'Invalid', reason: '' };
             }
@@ -44,6 +44,8 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
         return <span className={clsx(base, 'bg-green-100 text-green-800')}>Completed</span>;
       case 'pending':
         return <span className={clsx(base, 'bg-yellow-100 text-yellow-800')}>Pending</span>;
+      case 'in_progress':
+        return <span className={clsx(base, 'bg-blue-100 text-blue-800')}>In Progress</span>;
       case 'rejected':
         return <span className={clsx(base, 'bg-red-100 text-red-700')}>Rejected</span>;
       default:
@@ -75,7 +77,8 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
                   <div className="flex justify-between items-center mb-2">
                     <div>
                       <p className="text-sm font-medium text-gray-700">
-                        <span className="text-gray-500">Date:</span> {new Date(test.createdAt).toLocaleDateString()}
+                        <span className="text-gray-500">Date:</span>{' '}
+                        {new Date(test.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     {statusBadge(test.status)}
@@ -87,11 +90,20 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
                       {test.tests.map((t, i) => (
                         <li key={i}>
                           <span className="font-medium">{t.name}</span>
-                          {t.reason && <span className="text-gray-500"> — {t.reason}</span>}
+                          {t.reason && (
+                            <span className="text-gray-500"> — {t.reason}</span>
+                          )}
                         </li>
                       ))}
                     </ul>
                   </div>
+
+                  {test.notes && (
+                    <div className="mt-3 text-sm text-gray-700 border-t pt-2">
+                      <p className="font-medium text-gray-800">Lab Notes:</p>
+                      <p className="italic text-gray-600">{test.notes}</p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
