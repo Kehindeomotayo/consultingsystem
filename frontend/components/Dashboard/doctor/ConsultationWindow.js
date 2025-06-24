@@ -193,7 +193,7 @@ export default function DoctorConsultationWindow() {
               </>
             ) : (
               <>
-                <PrescriptionModal patientId={moreActionsModal.patient?.id} patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}>
+                <PrescriptionModal consultationId={moreActionsModal.id} patientId={moreActionsModal.patient?.id} patientName={`${moreActionsModal.patient?.patientProfile?.firstName} ${moreActionsModal.patient?.patientProfile?.lastName}`}>
                   <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Create New Prescription</button>
                 </PrescriptionModal>
                 <br />

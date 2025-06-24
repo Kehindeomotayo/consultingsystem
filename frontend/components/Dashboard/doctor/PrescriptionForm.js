@@ -23,7 +23,7 @@ import { authFetch } from "@/lib/api";
 import { useAuthStore } from '@/stores/authStore';
 import { toast } from "@/hooks/useToast";
 
-    const PrescriptionModal = ({ patientId, patientName, children }) => {
+const PrescriptionModal = ({ consultationId, patientId, patientName, children }) => {
     const [medicines, setMedicines] = useState([
         { name: "", dosage: "", duration: "" },
     ]);
@@ -78,6 +78,7 @@ import { toast } from "@/hooks/useToast";
                         doctorId: user.id, // Assuming userId is stored in localStorage
                         pharmacyId: selectedPharmacy,
                         medicines,
+                        consultationId
                     }),
                 }
             );

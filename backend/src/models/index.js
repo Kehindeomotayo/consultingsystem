@@ -45,4 +45,6 @@ Prescription.belongsTo(User, { foreignKey: 'doctorId', as: 'doctor' });
 
 Prescription.belongsTo(User, { foreignKey: 'pharmacyId', as: 'pharmacy' });
 
+Prescription.belongsTo(Consultation, { foreignKey: 'consulationId', as: 'consultation' });
+
 module.exports = { User, Consultation, Message };

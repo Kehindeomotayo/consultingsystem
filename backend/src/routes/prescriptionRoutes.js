@@ -9,12 +9,13 @@ const { Op } = require('sequelize');
 // Doctor creates a prescription
 router.post('/', protect, async (req, res) => {
     try {
-        const { patientId, medicines, pharmacyId } = req.body;
+        const { patientId, medicines, pharmacyId, consultationId } = req.body;
         const prescription = await Prescription.create({
             pharmacyId, // Optional: can be null initially
             patientId,
             doctorId: req.user.id, // From JWT
             medicines, // Format: [{ name: "Paracetamol", dosage: "500mg", duration: "7 days" }]
+            consultationId
         });
         res.status(201).json(prescription);
     } catch (err) {
