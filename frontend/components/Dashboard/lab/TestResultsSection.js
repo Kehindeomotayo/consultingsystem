@@ -34,7 +34,7 @@ export default function TestResultsSection() {
       if (!labId) return;
 
       try {
-        const res = await fetch(`/api/lab-tests?labId=${labId}`);
+        const res = await fetch(`/api/lab-tests/lab?labId=${labId}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch lab tests');
 
