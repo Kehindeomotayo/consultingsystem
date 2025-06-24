@@ -6,14 +6,34 @@ import { authFetch } from '@/lib/api';
 
 async function fetchRecentPrescriptions() {
     const res = await authFetch('/api/prescriptions/recent');
-    console.log(res);
     return res;
 }
 
-const statusIcons = {
-    pending: <Clock className="h-4 w-4 text-yellow-500" />,
-    fulfilled: <CheckCircle2 className="h-4 w-4 text-green-500" />,
-    rejected: <AlertCircle className="h-4 w-4 text-red-500" />
+const statusBadges = {
+    pending: (
+        <Badge variant="outline" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+            <Clock className="h-3 w-3 text-amber-600" />
+            Pending
+        </Badge>
+    ),
+    ready: (
+        <Badge variant="outline" className="gap-1 border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100">
+            <Clock className="h-3 w-3 text-blue-600" />
+            Ready
+        </Badge>
+    ),
+    fulfilled: (
+        <Badge variant="outline" className="gap-1 border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+            Fulfilled
+        </Badge>
+    ),
+    rejected: (
+        <Badge variant="outline" className="gap-1 border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100">
+            <AlertCircle className="h-3 w-3 text-rose-600" />
+            Rejected
+        </Badge>
+    )
 };
 
 export function RecentPrescriptions() {
@@ -59,8 +79,8 @@ export function RecentPrescriptions() {
                                 </td>
                                 <td className="px-4 py-3 whitespace-nowrap">
                                     <div className="flex items-center gap-2">
-                                        {statusIcons[prescription.status]}
-                                        <span className="text-sm capitalize">{prescription.status}</span>
+                                        {statusBadges[prescription.status]}
+                                        {/* <span className="text-sm capitalize">{prescription.status}</span> */}
                                     </div>
                                 </td>
                                 <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">

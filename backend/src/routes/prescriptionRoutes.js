@@ -79,4 +79,58 @@ router.get('/recent', protect, async (req, res) => {
     res.json(data);
 });
 
+router.get('/patient', protect, async (req, res) => {
+    const prescriptions = await Prescription.findAll({
+        where: { patientId: req.user.id },
+        include: [{
+            model: User,
+            as: 'pharmacy',
+            attributes: ['firstName']
+        },
+        {
+            model: User,
+            as: 'doctor',
+            attributes: ['firstName', 'lastName']
+        }],
+        order: [['createdAt', 'DESC']],
+        limit: 10
+    });
+
+    const data = prescriptions.map(p => ({
+        id: p.id,
+        doctorName: p.doctor.firstName + " " + p.doctor.lastName,
+        pharmacy: p.pharmacy.firstName,
+        medicines: p.medicines,
+        status: p.status,
+        createdAt: p.createdAt
+    }));
+
+    res.json(data);
+})
+
+router.get('/doctor', protect, async (req, res) => {
+    const { consultationId } = req.body
+    const prescriptions = await Prescription.findAll({
+        where: { doctorId: req.user.id, consultationId },
+        include: [{
+            model: User,
+            as: 'pharmacy',
+            attributes: ['firstName']
+        }],
+        order: [['createdAt', 'DESC']],
+        limit: 10
+    });
+
+    const data = prescriptions.map(p => ({
+        id: p.id,
+        // doctorName: p.doctor.firstName,
+        pharmacy: p.pharmacy.firstName,
+        medicines: p.medicines,
+        status: p.status,
+        createdAt: p.createdAt
+    }));
+
+    res.json(data);
+})
+
 module.exports = router;
