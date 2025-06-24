@@ -121,7 +121,7 @@ export default function TestResultsSection() {
           <TestTube2 className="w-12 h-12 mb-3 text-gray-400" />
           <p className="text-md font-semibold">No lab tests found</p>
           <p className="text-sm text-gray-400 max-w-sm">
-            Your lab hasn't received any test orders yet. They’ll appear here when a doctor submits one.
+            Your lab hasn&rsquo;t received any test orders yet. They&rsquo;ll appear here when a doctor submits one.
           </p>
         </div>
       ) : (
