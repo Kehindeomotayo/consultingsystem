@@ -88,18 +88,35 @@ export default function DoctorConsultationWindow() {
     }
   };
 
-  const getConsultationStatusLabel = (scheduledAt) => {
-    const isPast = new Date(scheduledAt) < new Date();
-    return (
-      <span className={clsx(
-        'text-xs font-semibold inline-block px-2 py-1 rounded mt-2',
-        {
-          'bg-green-100 text-green-800': !isPast,
-          'bg-red-100 text-red-800': isPast,
-        })}>
-        {isPast ? 'Past Due' : 'Upcoming'}
-      </span>
-    );
+  const getBorderStyle = (status) => {
+    switch (status) {
+      case 'active':
+        return 'border-blue-400';
+      case 'completed':
+        return 'border-green-400';
+      case 'archived':
+        return 'border-gray-400';
+      case 'pending':
+        return 'border-yellow-400';
+      default:
+        return 'border-gray-200';
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const base = 'text-xs px-2 py-1 rounded-full font-medium inline-block';
+    switch (status) {
+      case 'active':
+        return `${base} bg-blue-100 text-blue-700`;
+      case 'completed':
+        return `${base} bg-green-100 text-green-700`;
+      case 'archived':
+        return `${base} bg-gray-100 text-gray-700`;
+      case 'pending':
+        return `${base} bg-yellow-100 text-yellow-700`;
+      default:
+        return `${base} bg-gray-100 text-gray-500`;
+    }
   };
 
   return (
@@ -120,15 +137,32 @@ export default function DoctorConsultationWindow() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {consultations.map((consultation, index) => {
+          {consultations.map((consultation) => {
             const patient = consultation.patient?.patientProfile;
             return (
-              <div key={consultation.id || index} className="border p-4 rounded shadow-sm hover:shadow-md">
-                <h4 className="font-semibold text-gray-800">{patient?.firstName} {patient?.lastName}</h4>
-                <p className="text-sm text-gray-600">{new Date(consultation.scheduledAt).toLocaleString()}</p>
+              <div
+                key={consultation.id}
+                className={`border p-4 rounded shadow-sm hover:shadow-md ${getBorderStyle(
+                  consultation.status
+                )}`}
+              >
+                <h4 className="font-semibold text-gray-800">
+                  {patient?.firstName} {patient?.lastName}
+                </h4>
+                <p className="text-sm text-gray-600">
+                  {new Date(consultation.scheduledAt).toLocaleString()}
+                </p>
                 <p className="text-sm text-gray-500 mt-1">{consultation.notes}</p>
-                {getConsultationStatusLabel(consultation.scheduledAt)}
-                <div className="flex gap-2 mt-2">
+                <div className="mt-2 flex gap-2 flex-wrap items-center">
+                  <span className={getStatusBadge(consultation.status)}>
+                    {consultation.status.toUpperCase()}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {new Date(consultation.scheduledAt) < new Date() ? 'Past Due' : 'Upcoming'}
+                  </span>
+                </div>
+
+                <div className="flex gap-2 mt-3">
                   <button onClick={() => setSelectedConsultation(consultation)} className="p-2 bg-indigo-100 rounded-full hover:bg-indigo-200" title="View Details"><Eye className="w-5 h-5 text-indigo-600" /></button>
                   <button onClick={() => openNotesModal(consultation)} className="p-2 bg-green-100 rounded-full hover:bg-green-200" title="Add Notes"><Pencil className="w-5 h-5 text-green-600" /></button>
                   <button onClick={() => { setMoreActionsModal(consultation); setActiveTab('prescribe'); }} className="p-2 bg-purple-100 rounded-full hover:bg-purple-200" title="More Actions"><Settings className="w-5 h-5 text-purple-600" /></button>
