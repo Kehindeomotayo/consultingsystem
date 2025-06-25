@@ -24,7 +24,7 @@ export default function Navbar() {
             onSuccess: () => {
                 setOpen(false);
                 setIsOpen(false);
-                router.push('/');
+                router.push('/login');
             },
         });
     };

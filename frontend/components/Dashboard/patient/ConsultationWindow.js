@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, NotebookPen, Video, CalendarX } from 'lucide-react';
+import { Eye, NotebookPen, Video, CalendarX, Edit3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function ConsultationWindow() {
@@ -10,26 +10,28 @@ export default function ConsultationWindow() {
   const [error, setError] = useState('');
   const [selectedConsultation, setSelectedConsultation] = useState(null);
   const [viewingNotes, setViewingNotes] = useState(null);
+  const [editingStatus, setEditingStatus] = useState(null);
+  const [newStatus, setNewStatus] = useState('');
+  const [statusError, setStatusError] = useState('');
   const router = useRouter();
 
+  const fetchConsultations = async () => {
+    try {
+      const res = await fetch('/api/appointmentbooking/patient/scheduled', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
+      setConsultations(Array.isArray(data) ? data : data.consultations || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchConsultations = async () => {
-      try {
-        const res = await fetch('/api/appointmentbooking/patient/scheduled', {
-          method: 'GET',
-          credentials: 'include',
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
-        setConsultations(Array.isArray(data) ? data : data.consultations || []);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchConsultations();
   }, []);
 
@@ -43,6 +45,51 @@ export default function ConsultationWindow() {
     const roomId = consultation.id;
     const doctorName = `${consultation?.doctor?.doctorProfile?.firstName} ${consultation?.doctor?.doctorProfile?.lastName}`;
     router.push(`/video-call?roomId=${roomId}&participantName=${encodeURIComponent(doctorName)}`);
+  };
+
+  const handleStatusChange = async () => {
+    if (!newStatus) {
+      setStatusError('Please select a status.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/changestatus', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          consultationId: editingStatus.id,
+          status: newStatus,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to change status');
+
+      setEditingStatus(null);
+      setNewStatus('');
+      fetchConsultations(); // Refresh list
+    } catch (err) {
+      setStatusError(err.message);
+    }
+  };
+
+  const getStatusBorderColor = (status) => {
+    switch (status) {
+      case 'active':
+        return 'border-green-500';
+      case 'completed':
+        return 'border-blue-500';
+      case 'pending':
+        return 'border-yellow-500';
+      case 'archived':
+        return 'border-gray-400';
+      default:
+        return 'border-gray-200';
+    }
   };
 
   return (
@@ -69,11 +116,12 @@ export default function ConsultationWindow() {
             const timingColor = isPastDue
               ? 'bg-red-100 text-red-700'
               : 'bg-green-100 text-green-700';
+            const borderColor = getStatusBorderColor(consultation.status);
 
             return (
               <div
                 key={consultation.id}
-                className="border border-gray-200 p-4 rounded bg-white shadow-sm hover:shadow-md transition"
+                className={`border ${borderColor} p-4 rounded bg-white shadow-sm hover:shadow-md transition`}
               >
                 <div className="flex justify-between items-start">
                   <div>
@@ -120,6 +168,18 @@ export default function ConsultationWindow() {
                         disabled={!isPastDue}
                       >
                         <Video className="w-5 h-5 text-red-600" />
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setEditingStatus(consultation);
+                          setNewStatus(consultation.status);
+                          setStatusError('');
+                        }}
+                        className="p-2 bg-yellow-100 rounded-full hover:bg-yellow-200"
+                        title="Change Status"
+                      >
+                        <Edit3 className="w-5 h-5 text-yellow-600" />
                       </button>
                     </div>
                   </div>
@@ -179,6 +239,50 @@ export default function ConsultationWindow() {
               {viewingNotes.notes
                 ? viewingNotes.notes
                 : "No notes available for this consultation."}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editingStatus && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-sm w-full relative">
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+              onClick={() => setEditingStatus(null)}
+            >
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-3">Change Status</h3>
+
+            <label className="block text-sm font-medium text-gray-700 mb-1">Select new status</label>
+            <select
+              value={newStatus}
+              onChange={(e) => setNewStatus(e.target.value)}
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+            >
+              <option value="">-- Select Status --</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+            </select>
+
+            {statusError && (
+              <p className="text-sm text-red-500 mt-1">{statusError}</p>
+            )}
+
+            <div className="flex justify-end mt-4 gap-2">
+              <button
+                className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300"
+                onClick={() => setEditingStatus(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                onClick={handleStatusChange}
+              >
+                Update
+              </button>
             </div>
           </div>
         </div>
