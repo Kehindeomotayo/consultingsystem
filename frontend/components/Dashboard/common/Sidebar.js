@@ -44,16 +44,22 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Notifications', href: '/dashboard/lab/notifications', icon: Bell },
   ];
 
+  const pharmacyLinks = [
+    { name: 'Dashboard', href: '/dashboard/pharmacy', icon: Users },
+    { name: 'Prescriptions', href: '/dashboard/pharmacy/prescriptions', icon: PillBottle },
+    { name: 'Profile', href: '/dashboard/pharmacy/profile', icon: UserPlus },
+  ];
+
   const sidebarTitle = {
     doctor: 'Doctor Dashboard',
     patient: 'Patient Dashboard',
     lab: 'Lab Dashboard',
+    pharmacy: 'Pharmacy Dashboard',
   };
 
   const links =
     role === 'doctor' ? doctorLinks :
-      role === 'lab' ? labLinks :
-        patientLinks;
+      role === 'lab' ? labLinks : role === 'pharmacy' ? pharmacyLinks : patientLinks;
 
   return (
     <aside

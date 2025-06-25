@@ -37,6 +37,16 @@ const Prescription = sequelize.define('Prescription', {
         allowNull: true, // Initially null until assigned
         field: 'pharmacy_id'
     },
+    consulationId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+            model: 'consultations',
+            key: 'id'
+        },
+        onDelete: 'SET NULL',
+        field: 'consulation_id'
+    },
     status: {
         type: DataTypes.ENUM('pending', 'ready', 'fulfilled', 'rejected'),
         defaultValue: 'pending',

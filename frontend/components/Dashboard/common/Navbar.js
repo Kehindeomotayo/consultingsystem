@@ -36,6 +36,7 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
     doctor: 'Doctor Dashboard',
     patient: 'Patient Dashboard',
     lab: 'Laboratory Dashboard',
+    pharmacy: 'Pharmacy Dashboard',
   };
 
   const notifications = notificationsMap[role] || [];
