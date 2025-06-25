@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { authFetch } from '@/lib/api';
 
 async function fetchRecentPrescriptions() {
