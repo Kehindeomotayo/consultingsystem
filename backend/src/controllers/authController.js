@@ -18,7 +18,9 @@ const signToken = user => {
 
 exports.signup = async (req, res, next) => {
     const transaction = await sequelize.transaction();
-    const { email, password, role, firstName, lastName } = req?.body;
+    // const { email, password, role, firstName, lastName } = req?.body;
+    const { email, password, role, firstName, lastName, licenceNumber, labName, pharmacyName } = req?.body;
+
 
     if (!email || !password || !role) {
         return res.status(400).json({ status: 'error', message: 'password, and role are required.' });
@@ -47,7 +49,10 @@ exports.signup = async (req, res, next) => {
             verificationCode,
             verificationCodeExpires,
             firstName,
-            lastName
+            lastName,
+            licenceNumber,
+            labName,
+            pharmacyName
         }, { transaction });
 
         await sendEmail({
@@ -122,7 +127,8 @@ exports.verifyEmail = async (req, res, next) => {
                     lastName: user.lastName,
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    licenceNumber: user.licenceNumber
                 }, { transaction });
                 break;
 
@@ -130,7 +136,8 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await LabProfile.create({
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    labName: user.labName
                 }, { transaction });
                 break;
 
@@ -138,10 +145,10 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await PharmacyProfile.create({
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    pharmacyName: user.pharmacyName
                 }, { transaction });
                 break;
-
             default:
                 throw new Error('Invalid role specified');
         }

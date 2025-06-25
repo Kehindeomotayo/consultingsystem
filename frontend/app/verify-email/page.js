@@ -36,7 +36,7 @@ export default function VerifyEmailPage() {
             { email, code },
             {
                 onSuccess: () => {
-                    setSuccess('Email verified successfully! Please log in again.');
+                    setSuccess('Email verified successfully! Please log in to continue.');
                     setTimeout(() => {
                         logout();                // Clear auth state
                         router.push('/login');   // Redirect to login
