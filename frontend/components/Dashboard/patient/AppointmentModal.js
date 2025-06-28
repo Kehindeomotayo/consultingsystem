@@ -8,6 +8,7 @@ export default function AppointmentModal({ doctor, onClose }) {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [timeSlots, setTimeSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
   const doctorName = `${doctor.firstName} ${doctor.lastName}`;
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
@@ -15,39 +16,60 @@ export default function AppointmentModal({ doctor, onClose }) {
     ? `${backendUrl}${doctor.avatar}`
     : '/images/patient2.jpg';
 
+    console.log(doctor);
+  const today = new Date().toISOString().split('T')[0];
+
   useEffect(() => {
-    if (selectedDate) {
-      const simulatedSlots = [
-        { time: '10 AM - 12 PM', disabled: Math.random() > 0.5 },
-        { time: '2 PM - 4 PM', disabled: Math.random() > 0.5 },
-        { time: '4 PM - 6 PM', disabled: Math.random() > 0.5 },
-        { time: '6 PM - 8 PM', disabled: Math.random() > 0.5 },
-      ];
-      setTimeSlots(simulatedSlots);
-      setSelectedTime('');
-    }
-  }, [selectedDate]);
+    const fetchAvailableSlots = async () => {
+      if (!selectedDate) return;
+      setLoadingSlots(true);
+      try {
+        const res = await fetch(`/api/consultations/availability/free?doctorId=${doctor.userId}&date=${selectedDate}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to fetch available slots');
+
+        // Transform e.g. '10:00' to '10 AM - 12 PM' style (optional)
+        const transformed = data.freeSlots.map((time) => ({
+          time: convertToReadableRange(time),
+          raw: time,
+          disabled: false,
+        }));
+
+        setTimeSlots(transformed);
+      } catch (err) {
+        console.error(err);
+        setTimeSlots([]);
+      } finally {
+        setLoadingSlots(false);
+      }
+    };
+
+    fetchAvailableSlots();
+  }, [selectedDate, doctor.id]);
+
+  const convertToReadableRange = (time) => {
+    // Assumes 2-hour slots starting from the given time
+    const [hourStr, minuteStr] = time.split(':');
+    let hour = parseInt(hourStr, 10);
+    const endHour = hour + 2;
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const endAmpm = endHour >= 12 ? 'PM' : 'AM';
+
+    const startHourDisplay = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+    const endHourDisplay = endHour > 12 ? endHour - 12 : endHour === 0 ? 12 : endHour;
+
+    return `${startHourDisplay} ${ampm} - ${endHourDisplay} ${endAmpm}`;
+  };
 
   const handleBook = async () => {
     if (!selectedDate || !selectedTime) return;
 
     try {
-      // Convert time slot like "10 AM - 12 PM" into a 24-hour format start time (e.g. "10:00")
-      const timeStartRaw = selectedTime.split(' - ')[0]; // "10 AM"
-      const timeParts = timeStartRaw.match(/(\d+)(?::(\d+))?\s*(AM|PM)/i);
+      // Use the raw time string (e.g., '10:00') from selected slot
+      const selectedSlot = timeSlots.find((s) => s.time === selectedTime);
+      if (!selectedSlot) throw new Error('Selected time slot not found');
 
-      if (!timeParts) throw new Error('Invalid time format');
-
-      let [_, hour, minute = '00', period] = timeParts;
-      hour = parseInt(hour, 10);
-      minute = parseInt(minute, 10);
-
-      if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
-      if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
-
-      const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-
-      const appointmentDateTime = new Date(`${selectedDate}T${formattedTime}:00`);
+      const appointmentDateTime = new Date(`${selectedDate}T${selectedSlot.raw}:00`);
 
       const payload = {
         doctorId: doctor.id,
@@ -73,9 +95,6 @@ export default function AppointmentModal({ doctor, onClose }) {
       alert('❌ Failed to book appointment');
     }
   };
-
-
-  const today = new Date().toISOString().split('T')[0];
 
   return (
     <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
@@ -119,23 +138,29 @@ export default function AppointmentModal({ doctor, onClose }) {
         {selectedDate && (
           <>
             <label className="block text-sm font-semibold mb-2">Available Time Slots</label>
-            <div className="grid grid-cols-2 gap-2 mb-4">
-              {timeSlots.map((slot, index) => (
-                <button
-                  key={index}
-                  disabled={slot.disabled}
-                  onClick={() => setSelectedTime(slot.time)}
-                  className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${slot.disabled
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    : selectedTime === slot.time
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white hover:bg-purple-100'
-                    }`}
-                >
-                  {slot.time}
-                </button>
-              ))}
-            </div>
+            {loadingSlots ? (
+              <p className="text-sm text-gray-500 mb-4">Loading slots...</p>
+            ) : timeSlots.length === 0 ? (
+              <p className="text-sm text-red-500 mb-4">No available slots for selected date</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                {timeSlots.map((slot, index) => (
+                  <button
+                    key={index}
+                    disabled={slot.disabled}
+                    onClick={() => setSelectedTime(slot.time)}
+                    className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${slot.disabled
+                      ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      : selectedTime === slot.time
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-white hover:bg-purple-100'
+                      }`}
+                  >
+                    {slot.time}
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         )}
 

@@ -22,6 +22,7 @@ const LabTestUpdateRoutes = require('./routes/labTestUpdateRoutes');
 const LabTestFetchRoutes = require('./routes/labTestFetchRoutes');
 const LabRoutes = require('./routes/labRoutes');
 const changestatusRoutes = require('./routes/changestatusRoutes');
+const availabilityRoutes = require('./routes/availabilityRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -95,5 +96,5 @@ app.use('/api/changestatus', changestatusRoutes);
 app.use('/api/lab-tests/stats', LabTestRoutes);
 app.use('/api/consultations/stats/patient', consultationRoutes);
 app.use('/api/consultations/stats/doctor', consultationRoutes);
-
+app.use('/api/consultations/availability',availabilityRoutes);
 module.exports = app;

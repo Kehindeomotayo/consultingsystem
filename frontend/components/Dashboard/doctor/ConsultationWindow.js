@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, Pencil, Settings, Video, CalendarX } from 'lucide-react';
+import { Eye, Pencil, Settings, Video, CalendarX, Clock } from 'lucide-react';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
@@ -10,6 +10,7 @@ import PrescriptionModal from './PrescriptionForm';
 import LabTestModal from './LabTestModal';
 import ViewPrescriptionsModal from './ViewPrescriptionsModal';
 import ViewLabTestsModal from './ViewLabTestsModal';
+import AvailabilityForm from './AvailabilityForm';
 
 function calculateAge(dateString) {
   const birthDate = new Date(dateString);
@@ -19,6 +20,7 @@ function calculateAge(dateString) {
 }
 
 export default function DoctorConsultationWindow() {
+  const [showAvailabilityModal, setShowAvailabilityModal] = useState(false);
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -79,8 +81,8 @@ export default function DoctorConsultationWindow() {
         body: JSON.stringify({ id: notesModal.id, notes: noteContent }),
       });
       if (!res.ok) throw new Error('Failed to update notes');
-      setConsultations(prev =>
-        prev.map(c => (c.id === notesModal.id ? { ...c, notes: noteContent } : c))
+      setConsultations((prev) =>
+        prev.map((c) => (c.id === notesModal.id ? { ...c, notes: noteContent } : c))
       );
       setNotesModal(null);
     } catch (err) {
@@ -122,7 +124,15 @@ export default function DoctorConsultationWindow() {
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h2 className="text-xl font-semibold mb-4">Your Consultations</h2>
-
+      <>
+        <button
+          onClick={() => setShowAvailabilityModal(true)}
+          className="mb-5 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 text-sm"
+        >
+          Set Availability
+        </button>
+      </>
+      <br />
       {loading ? (
         <p className="text-sm text-gray-500">Loading consultations...</p>
       ) : error ? (
@@ -253,6 +263,26 @@ export default function DoctorConsultationWindow() {
           onClose={() => setViewLabTestsModal(null)}
         />
       )}
+
+      {showAvailabilityModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
+            <button
+              onClick={() => setShowAvailabilityModal(false)}
+              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+            >
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-4">Set Availability</h3>
+
+            <AvailabilityForm
+              doctorId={user?.id}
+              onClose={() => setShowAvailabilityModal(false)}
+            />
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
