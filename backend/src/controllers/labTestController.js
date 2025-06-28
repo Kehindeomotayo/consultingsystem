@@ -1,4 +1,9 @@
+const path = require('path');
 const LabTest = require('../models/LabTest');
+const DoctorProfile = require('../models/doctorProfile');
+const PatientProfile = require('../models/patientProfile');
+const LabProfile = require('../models/labProfile');
+
 
 exports.createLabTest = async (req, res) => {
   try {
@@ -13,9 +18,6 @@ exports.createLabTest = async (req, res) => {
     });
 
     res.status(201).json(newTest);
-    // console.log(req.body);
-    // console.log('Lab test created successfully:', newTest);
-
   } catch (err) {
     console.error('Error creating lab test:', err);
     res.status(500).json({ error: 'Failed to create lab test' });
@@ -28,7 +30,24 @@ exports.getLabTestsByPatient = async (req, res) => {
 
     const tests = await LabTest.findAll({
       where: { patientId },
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: DoctorProfile,
+          as: 'doctorProfile',
+          attributes: ['firstName', 'lastName', 'avatar', 'email']
+        },
+        {
+          model: LabProfile,
+          as: 'labProfile',
+          attributes: ['labName', 'avatar', 'email']
+        },
+        {
+          model: PatientProfile,
+          as: 'patientProfile',
+          attributes: ['firstName', 'lastName', 'avatar', 'email']
+        }
+      ]
     });
 
     res.json(tests);
@@ -41,11 +60,27 @@ exports.getLabTestsByPatient = async (req, res) => {
 exports.getLabTestsByLab = async (req, res) => {
   try {
     const { labId } = req.params;
-    // console.log('Incoming labId:', labId);
 
     const tests = await LabTest.findAll({
       where: { labId },
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: DoctorProfile,
+          as: 'doctorProfile',
+          attributes: ['firstName', 'lastName', 'avatar', 'email']
+        },
+        {
+          model: PatientProfile,
+          as: 'patientProfile',
+          attributes: ['firstName', 'lastName', 'avatar', 'email']
+        },
+        {
+          model: LabProfile,
+          as: 'labProfile',
+          attributes: ['labName', 'avatar', 'email']
+        }
+      ]
     });
 
     res.json(tests);
@@ -59,7 +94,6 @@ exports.getLabTestsByLab = async (req, res) => {
   }
 };
 
-
 exports.updateLabTest = async (req, res) => {
   console.log('Update Lab Test Request:', req.body);
   try {
@@ -69,14 +103,12 @@ exports.updateLabTest = async (req, res) => {
       return res.status(404).json({ error: 'Lab test not found' });
     }
 
-    // Fallback to empty string if req.body is missing or empty
     const status = req.body?.status || labTest.status;
     const notes = req.body?.notes || labTest.notes;
 
     labTest.status = status;
     labTest.notes = notes;
 
-    // Handle file upload if present
     if (req.file) {
       const uploadPath = path.join('uploads', req.file.filename);
       labTest.resultFile = uploadPath;

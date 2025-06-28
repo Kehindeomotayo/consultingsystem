@@ -57,7 +57,9 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden relative">
         <header className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center z-10">
-          <h3 className="text-lg font-semibold">Lab Tests for {patientName}</h3>
+          <h3 className="text-lg font-semibold">
+            Lab Tests for {patientName || labTests[0]?.patientProfile?.firstName || 'Patient'}
+          </h3>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700 text-2xl">
             <X />
           </button>
@@ -73,13 +75,28 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
           ) : (
             <div className="space-y-4">
               {labTests.map((test, idx) => (
-                <div key={test.id || idx} className="border rounded-lg p-4 bg-gray-50 shadow-sm">
-                  <div className="flex justify-between items-center mb-2">
-                    <div>
+                <div
+                  key={test.id || idx}
+                  className="border rounded-lg p-4 bg-gray-50 shadow-sm space-y-3"
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="space-y-1">
                       <p className="text-sm font-medium text-gray-700">
                         <span className="text-gray-500">Date:</span>{' '}
                         {new Date(test.createdAt).toLocaleDateString()}
                       </p>
+                      {test.labProfile && (
+                        <p className="text-sm text-gray-700">
+                          <span className="text-gray-500 font-medium">Lab:</span>{' '}
+                          {test.labProfile.labName}
+                        </p>
+                      )}
+                      {test.patientProfile && (
+                        <p className="text-sm text-gray-700">
+                          <span className="text-gray-500 font-medium">Patient:</span>{' '}
+                          {test.patientProfile.firstName} {test.patientProfile.lastName}
+                        </p>
+                      )}
                     </div>
                     {statusBadge(test.status)}
                   </div>
@@ -99,9 +116,22 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
                   </div>
 
                   {test.notes && (
-                    <div className="mt-3 text-sm text-gray-700 border-t pt-2">
+                    <div className="mt-2 text-sm text-gray-700 border-t pt-2">
                       <p className="font-medium text-gray-800">Lab Notes:</p>
-                      <p className="italic text-gray-600">{test.notes}</p>
+                      <p className="italic text-gray-600 whitespace-pre-line">{test.notes}</p>
+                    </div>
+                  )}
+
+                  {test.resultFile && (
+                    <div className="mt-2">
+                      <a
+                        href={`/${test.resultFile}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-blue-600 underline hover:text-blue-800"
+                      >
+                        View Result File
+                      </a>
                     </div>
                   )}
                 </div>

@@ -63,38 +63,54 @@ export default function TestResults() {
         <div className="space-y-4">
           {testResults.map((test) => (
             <div key={test.id} className="border rounded-lg p-4 bg-gray-50 shadow-sm">
-              <div className="flex justify-between items-center mb-3">
-                <div>
+              <div className="flex justify-between items-start mb-3">
+                <div className="space-y-1">
                   <p className="text-gray-700 font-semibold">
                     <span className="text-gray-500">Date:</span>{' '}
                     {new Date(test.createdAt).toLocaleDateString()}
                   </p>
+
                   <p className="text-gray-700">
                     <span className="text-gray-500 font-medium">Status:</span>{' '}
                     <span
-                      className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${test.status?.toLowerCase() === 'completed'
+                      className={`inline-block px-2 py-1 rounded text-xs font-semibold uppercase ${
+                        test.status?.toLowerCase() === 'completed'
                           ? 'bg-green-100 text-green-700'
                           : test.status?.toLowerCase() === 'in_progress'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-yellow-100 text-yellow-700'
+                      }`}
                     >
                       {test.status?.replace('_', ' ') || 'Pending'}
                     </span>
                   </p>
+
+                  {test.doctorProfile && (
+                    <p className="text-gray-700 text-sm">
+                      <span className="text-gray-500 font-medium">Doctor:</span>{' '}
+                      {`${test.doctorProfile.firstName} ${test.doctorProfile.lastName}`}
+                    </p>
+                  )}
+
+                  {test.labProfile && (
+                    <p className="text-gray-700 text-sm">
+                      <span className="text-gray-500 font-medium">Lab:</span>{' '}
+                      {test.labProfile.labName}
+                    </p>
+                  )}
                 </div>
 
-                {test.fileUrl ? (
+                {test.resultFile ? (
                   <a
-                    href={test.fileUrl}
+                    href={`/${test.resultFile}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 underline text-sm hover:text-blue-800"
+                    className="text-blue-600 underline text-sm hover:text-blue-800 mt-1"
                   >
-                    View Result
+                    View Result File
                   </a>
                 ) : (
-                  <span className="text-sm text-gray-400 italic">No file uploaded</span>
+                  <span className="text-sm text-gray-400 italic mt-1">No file uploaded</span>
                 )}
               </div>
 
@@ -114,10 +130,11 @@ export default function TestResults() {
                   ))}
                 </ul>
               </div>
+
               {test.notes && (
                 <div className="mt-4 border-t pt-3 text-sm text-gray-700">
                   <p className="font-medium text-gray-800">Lab Notes:</p>
-                  <p className="italic text-gray-600">{test.notes}</p>
+                  <p className="italic text-gray-600 whitespace-pre-line">{test.notes}</p>
                 </div>
               )}
             </div>
