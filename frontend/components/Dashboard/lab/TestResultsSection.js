@@ -28,6 +28,7 @@ export default function TestResultsSection() {
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState(null);
   const [noteOnly, setNoteOnly] = useState(false);
+  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     const fetchLabTests = async () => {
@@ -103,8 +104,9 @@ export default function TestResultsSection() {
       setActiveTest(null);
       setNotes('');
       setFile(null);
+      setFeedback('Test updated successfully');
     } catch (err) {
-      alert(err.message);
+      setFeedback(`Error: ${err.message}`);
     }
   };
 
@@ -170,15 +172,30 @@ export default function TestResultsSection() {
                     <p className="text-sm text-gray-700 whitespace-pre-line">{result.notes}</p>
                   </div>
                 )}
+
+                {result.resultFile && (
+                  <div>
+                    <p className="text-sm text-gray-500 font-semibold uppercase">Result File</p>
+                    <a
+                      href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/results/${result.resultFile.split('/').pop()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-blue-600 hover:underline"
+                    >
+                      View Result
+                    </a>
+                  </div>
+                )}
+
               </div>
 
               <div className="flex flex-col items-end gap-2">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${result.status === 'completed'
-                      ? 'bg-green-100 text-green-700'
-                      : result.status === 'in_progress'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-yellow-100 text-yellow-700'
+                    ? 'bg-green-100 text-green-700'
+                    : result.status === 'in_progress'
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'bg-yellow-100 text-yellow-700'
                     }`}
                 >
                   {result.status.replace('_', ' ')}
@@ -195,6 +212,7 @@ export default function TestResultsSection() {
                         setNotes(result.notes || '');
                         setFile(null);
                         setNoteOnly(false);
+                        setFeedback('');
                       }}
                     >
                       Update
@@ -236,6 +254,10 @@ export default function TestResultsSection() {
                           className="mt-1"
                         />
                       </label>
+
+                      {feedback && (
+                        <p className={`text-sm mt-2 ${feedback.startsWith('Error') ? 'text-red-600' : 'text-green-600'}`}>{feedback}</p>
+                      )}
                     </div>
 
                     <DialogFooter className="mt-4">

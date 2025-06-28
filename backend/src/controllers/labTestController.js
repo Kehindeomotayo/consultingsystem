@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const LabTest = require('../models/LabTest');
 const DoctorProfile = require('../models/doctorProfile');
 const PatientProfile = require('../models/patientProfile');
@@ -95,10 +96,10 @@ exports.getLabTestsByLab = async (req, res) => {
 };
 
 exports.updateLabTest = async (req, res) => {
-  console.log('Update Lab Test Request:', req.body);
   try {
     const { testId } = req.params;
     const labTest = await LabTest.findByPk(testId);
+
     if (!labTest) {
       return res.status(404).json({ error: 'Lab test not found' });
     }
@@ -110,8 +111,29 @@ exports.updateLabTest = async (req, res) => {
     labTest.notes = notes;
 
     if (req.file) {
-      const uploadPath = path.join('uploads', req.file.filename);
-      labTest.resultFile = uploadPath;
+      const resultDir = path.join(__dirname, '../uploads/results');
+      if (!fs.existsSync(resultDir)) {
+        fs.mkdirSync(resultDir, { recursive: true });
+      }
+
+      if (labTest.resultFile) {
+        const oldPath = path.join(__dirname, '../', labTest.resultFile);
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+
+      // Move file to results directory
+      const fileName = req.file.filename;
+      const destPath = path.join(resultDir, fileName);
+      const tempPath = req.file.path || path.join(__dirname, '../uploads', fileName);
+
+      if (fs.existsSync(tempPath)) {
+        fs.renameSync(tempPath, destPath);
+      }
+
+      // Save relative path to serve to frontend
+      labTest.resultFile = `/uploads/results/${fileName}`;
     }
 
     await labTest.save();
@@ -119,5 +141,56 @@ exports.updateLabTest = async (req, res) => {
   } catch (err) {
     console.error('Error updating lab test:', err);
     res.status(500).json({ error: 'Failed to update lab test' });
+  }
+};
+
+// Count stats for lab
+exports.getLabTestStatsByLab = async (req, res) => {
+  const { labId } = req.params;
+
+  try {
+    const total = await LabTest.count({ where: { labId } });
+    const pending = await LabTest.count({ where: { labId, status: 'pending' } });
+    const inProgress = await LabTest.count({ where: { labId, status: 'in_progress' } });
+    const completed = await LabTest.count({ where: { labId, status: 'completed' } });
+
+    res.json({ total, pending, inProgress, completed });
+  } catch (err) {
+    console.error('Error fetching lab stats:', err);
+    res.status(500).json({ error: 'Failed to fetch lab test stats for lab' });
+  }
+};
+
+// Count stats for doctor
+exports.getLabTestStatsByDoctor = async (req, res) => {
+  const { doctorId } = req.params;
+
+  try {
+    const total = await LabTest.count({ where: { doctorId } });
+    const pending = await LabTest.count({ where: { doctorId, status: 'pending' } });
+    const inProgress = await LabTest.count({ where: { doctorId, status: 'in_progress' } });
+    const completed = await LabTest.count({ where: { doctorId, status: 'completed' } });
+
+    res.json({ total, pending, inProgress, completed });
+  } catch (err) {
+    console.error('Error fetching doctor stats:', err);
+    res.status(500).json({ error: 'Failed to fetch lab test stats for doctor' });
+  }
+};
+
+// Count stats for patient
+exports.getLabTestStatsByPatient = async (req, res) => {
+  const { patientId } = req.params;
+
+  try {
+    const total = await LabTest.count({ where: { patientId } });
+    const pending = await LabTest.count({ where: { patientId, status: 'pending' } });
+    const inProgress = await LabTest.count({ where: { patientId, status: 'in_progress' } });
+    const completed = await LabTest.count({ where: { patientId, status: 'completed' } });
+
+    res.json({ total, pending, inProgress, completed });
+  } catch (err) {
+    console.error('Error fetching patient stats:', err);
+    res.status(500).json({ error: 'Failed to fetch lab test stats for patient' });
   }
 };

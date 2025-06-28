@@ -4,7 +4,9 @@ const {
     createLabTest,
     getLabTestsByPatient,
     getLabTestsByLab,
-    updateLabTest
+    getLabTestStatsByLab,
+    getLabTestStatsByDoctor,
+    getLabTestStatsByPatient
 } = require('../controllers/labTestController');
 
 // POST /api/lab-tests
@@ -15,6 +17,11 @@ router.get('/:patientId', getLabTestsByPatient);
 
 // GET /api/lab-tests/lab/:labId
 router.get('/lab/:labId', getLabTestsByLab);
+
+router.get('/stats/lab/:labId', getLabTestStatsByLab);
+router.get('/stats/doctor/:doctorId', getLabTestStatsByDoctor);
+router.get('/stats/patient/:patientId', getLabTestStatsByPatient);
+
 
 
 module.exports = router;
