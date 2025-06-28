@@ -30,7 +30,6 @@ export default function PatientSummaryCards() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch patient lab stats');
 
-        // Fetch doctors consulted count (replace with real endpoint later)
         const consultRes = await fetch(`/api/consultations/stats/patient/${patientId}`);
         const consultData = await consultRes.json();
         if (!consultRes.ok) throw new Error(consultData.error || 'Failed to fetch consultations');

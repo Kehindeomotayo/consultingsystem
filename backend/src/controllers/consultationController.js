@@ -235,33 +235,62 @@ exports.updatePatientNotes = async (req, res) => {
 
 
 exports.getPatientConsultationStats = async (req, res) => {
-  const { patientId } = req.params;
+    const { patientId } = req.params;
 
-  try {
-    // 1. Total unique doctors consulted
-    const doctors = await Consultation.findAll({
-      where: {
-        patientId,
-        doctorId: { [Op.ne]: null },
-      },
-      attributes: ['doctorId'],
-      group: ['doctorId'],
-    });
+    try {
+        // 1. Total unique doctors consulted
+        const doctors = await Consultation.findAll({
+            where: {
+                patientId,
+                doctorId: { [Op.ne]: null },
+            },
+            attributes: ['doctorId'],
+            group: ['doctorId'],
+        });
 
-    const totalDoctors = doctors.length;
+        const totalDoctors = doctors.length;
 
-    // 2. Upcoming appointments (assuming `scheduledAt` is a future datetime field)
-    const upcoming = await Consultation.count({
-      where: {
-        patientId,
-        scheduledAt: { [Op.gte]: new Date() },
-        status: { [Op.not]: 'completed' },
-      },
-    });
+        // 2. Upcoming appointments (assuming `scheduledAt` is a future datetime field)
+        const upcoming = await Consultation.count({
+            where: {
+                patientId,
+                scheduledAt: { [Op.gte]: new Date() },
+                status: { [Op.not]: 'completed' },
+            },
+        });
 
-    res.json({ totalDoctors, upcoming });
-  } catch (err) {
-    console.error('Error fetching consultation stats:', err);
-    res.status(500).json({ error: 'Failed to fetch consultation stats' });
-  }
+        res.json({ totalDoctors, upcoming });
+    } catch (err) {
+        console.error('Error fetching consultation stats:', err);
+        res.status(500).json({ error: 'Failed to fetch consultation stats' });
+    }
+};
+
+exports.getDoctorStats = async (req, res) => {
+    const { doctorId } = req.params;
+    console.log('Fetching stats for doctor:', doctorId);
+
+    try {
+        const totalConsultations = await Consultation.count({ where: { doctorId } });
+
+        // Assuming "upcoming" means scheduled in the future
+        const upcomingAppointments = await Consultation.count({
+            where: {
+                doctorId,
+                scheduledAt: { [Op.gt]: new Date() },
+                status: { [Op.notIn]: ['completed', 'archived'] } // Optional filter
+            }
+        });
+
+        const totalPatients = await Consultation.count({
+            where: { doctorId },
+            distinct: true,
+            col: 'patient_id' // use actual DB field name due to alias
+        });
+
+        res.json({ totalConsultations, upcomingAppointments, totalPatients });
+    } catch (err) {
+        console.error('Error fetching doctor stats:', err);
+        res.status(500).json({ error: 'Failed to fetch stats' });
+    }
 };

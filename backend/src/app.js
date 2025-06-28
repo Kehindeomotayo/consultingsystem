@@ -94,4 +94,6 @@ app.use('/api/lab-tests/update', LabTestUpdateRoutes);
 app.use('/api/changestatus', changestatusRoutes);
 app.use('/api/lab-tests/stats', LabTestRoutes);
 app.use('/api/consultations/stats/patient', consultationRoutes);
+app.use('/api/consultations/stats/doctor', consultationRoutes);
+
 module.exports = app;
