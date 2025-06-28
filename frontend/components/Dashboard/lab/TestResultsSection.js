@@ -129,22 +129,49 @@ export default function TestResultsSection() {
           {results.map((result) => (
             <div
               key={result.id}
-              className="p-4 bg-gray-50 rounded-xl border shadow-sm flex justify-between items-start"
+              className="p-4 bg-gray-50 rounded-xl border shadow-sm flex justify-between items-start gap-6"
             >
-              <div>
-                <p className="font-medium text-gray-800">
-                  <span className="text-gray-500">Patient ID:</span> {result.patientId}
-                </p>
-                <p className="text-sm text-gray-700 mt-1">
-                  <span className="font-medium">Tests:</span>{' '}
-                  {result.tests.map((t) => t.name).join(', ')}
-                </p>
-                {result.notes && (
-                  <p className="text-sm mt-1 text-gray-600 italic">
-                    <span className="font-medium">Notes:</span> {result.notes}
+              <div className="space-y-2">
+                <div>
+                  <p className="text-sm text-gray-500 font-semibold uppercase">Patient</p>
+                  <p className="text-base text-gray-800">
+                    {result.patientProfile
+                      ? `${result.patientProfile.firstName} ${result.patientProfile.lastName}`
+                      : result.patientId}
                   </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-gray-500 font-semibold uppercase">Doctor</p>
+                  <p className="text-base text-gray-800">
+                    {result.doctorProfile
+                      ? `${result.doctorProfile.firstName} ${result.doctorProfile.lastName}`
+                      : result.doctorId}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-gray-500 font-semibold uppercase">Lab</p>
+                  <p className="text-base text-gray-800">
+                    {result.labProfile?.labName || result.labId}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-gray-500 font-semibold uppercase">Tests</p>
+                  <p className="text-base text-gray-800">
+                    {result.tests.map((t) => t.name).join(', ')}
+                  </p>
+                </div>
+
+                {result.notes && (
+                  <div>
+                    <p className="text-sm text-gray-500 font-semibold uppercase">Notes</p>
+                    <p className="text-sm text-gray-700 whitespace-pre-line">{result.notes}</p>
+                  </div>
                 )}
               </div>
+
               <div className="flex flex-col items-end gap-2">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${result.status === 'completed'
