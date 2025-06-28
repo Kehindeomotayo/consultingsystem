@@ -43,7 +43,7 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
 
   const handleLogout = () => {
     if (logoutUser) logoutUser();
-    router.push('/');
+    router.push('/login');
   };
 
   return (

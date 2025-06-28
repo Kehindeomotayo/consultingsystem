@@ -13,21 +13,15 @@ export default function Navbar() {
     const [open, setOpen] = useState(false);         // Dropdown menu
 
     const router = useRouter();
-    const { mutate: logoutUser } = useLogout();
+    const { mutate: logoutUser } = useLogout?.() || {};
 
     const userData = useAuthStore((state) => state.user);
     const user = userData?.profile || null;
 
-    const handleLogout = (e) => {
-        e.preventDefault();
-        logoutUser(null, {
-            onSuccess: () => {
-                setOpen(false);
-                setIsOpen(false);
-                router.push('/login');
-            },
-        });
-    };
+    const handleLogout = () => {
+    if (logoutUser) logoutUser();
+    router.push('/login');
+  };
 
 
     return (
