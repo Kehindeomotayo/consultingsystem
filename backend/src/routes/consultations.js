@@ -14,4 +14,7 @@ router.patch('/:consultationId/assign-doctor', protect, consultationController.a
 // router.patch('/:consultationId/respond', protect, consultationController.respondToConsultation);
 // router.patch('/:consultationId/complete', protect, restrictTo('doctor'), consultationController.completeConsultation);
 
+router.get('/stats/patient/:patientId', protect, consultationController.getPatientConsultationStats);
+
+
 module.exports = router;

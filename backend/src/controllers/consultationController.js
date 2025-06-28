@@ -2,6 +2,9 @@ const { Op } = require('sequelize');
 
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
+const DoctorProfile = require('../models/doctorProfile');
+const { startOfToday } = require('date-fns');
+
 
 exports.create = async (req, res) => {
     try {
@@ -228,4 +231,37 @@ exports.updatePatientNotes = async (req, res) => {
         console.error('Error updating patient notes:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
+};
+
+
+exports.getPatientConsultationStats = async (req, res) => {
+  const { patientId } = req.params;
+
+  try {
+    // 1. Total unique doctors consulted
+    const doctors = await Consultation.findAll({
+      where: {
+        patientId,
+        doctorId: { [Op.ne]: null },
+      },
+      attributes: ['doctorId'],
+      group: ['doctorId'],
+    });
+
+    const totalDoctors = doctors.length;
+
+    // 2. Upcoming appointments (assuming `scheduledAt` is a future datetime field)
+    const upcoming = await Consultation.count({
+      where: {
+        patientId,
+        scheduledAt: { [Op.gte]: new Date() },
+        status: { [Op.not]: 'completed' },
+      },
+    });
+
+    res.json({ totalDoctors, upcoming });
+  } catch (err) {
+    console.error('Error fetching consultation stats:', err);
+    res.status(500).json({ error: 'Failed to fetch consultation stats' });
+  }
 };

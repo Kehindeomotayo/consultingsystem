@@ -1,26 +1,95 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 import { Stethoscope, CalendarClock, FileText, Bell } from 'lucide-react';
 
 export default function PatientSummaryCards() {
-  const stats = [
-    { label: 'Doctors Consulted', count: 4, icon: Stethoscope },
-    { label: 'Upcoming Appointments', count: 2, icon: CalendarClock },
-    { label: 'Medical Reports', count: 10, icon: FileText },
-    { label: 'New Notifications', count: 3, icon: Bell },
+  const user = useAuthStore((state) => state.user);
+  const patientId = user?.id;
+
+  const [stats, setStats] = useState({
+    doctorsConsulted: 0,
+    upcomingAppointments: 0,
+    completedReports: 0,
+    pendingTests: 0,
+    inProgressTests: 0,
+    completedTests: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!patientId) return;
+
+      try {
+        // Lab test stats for patient
+        const res = await fetch(`/api/lab-tests/stats/patient/${patientId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to fetch patient lab stats');
+
+        // Fetch doctors consulted count (replace with real endpoint later)
+        const consultRes = await fetch(`/api/consultations/stats/patient/${patientId}`);
+        const consultData = await consultRes.json();
+        if (!consultRes.ok) throw new Error(consultData.error || 'Failed to fetch consultations');
+
+        setStats({
+          doctorsConsulted: consultData.totalDoctors || 0,
+          upcomingAppointments: consultData.upcoming || 0,
+          completedReports: data.completed || 0,
+          pendingTests: data.pending || 0,
+          inProgressTests: data.inProgress || 0,
+          completedTests: data.completed || 0,
+          
+        });
+      } catch (err) {
+        console.error('Error fetching patient stats:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [patientId]);
+
+  const cardData = [
+    { label: 'Doctors Consulted', key: 'doctorsConsulted', icon: Stethoscope },
+    { label: 'Upcoming Appointments', key: 'upcomingAppointments', icon: CalendarClock },
+    { label: 'Pending Lab Tests', key: 'pendingTests', icon: FileText },
+    { label: 'In Progress Lab Tests', key: 'inProgressTests', icon: FileText },
+    { label: 'Completed Lab Tests', key: 'completedTests', icon: FileText },
+    { label: 'Medical Reports', key: 'completedReports', icon: FileText }
   ];
 
-  const colors = ['bg-blue-500', 'bg-yellow-500', 'bg-green-500', 'bg-red-500'];
+  const colors = [
+    'bg-blue-500',
+    'bg-yellow-500',
+    'bg-orange-500',
+    'bg-indigo-500',
+    'bg-green-500',
+    'bg-purple-500'
+  ];
+
+  if (loading) return <p className="text-sm text-gray-500">Loading patient stats...</p>;
+  if (error) return <p className="text-sm text-red-500">Error: {error}</p>;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {stats.map((stat, index) => {
-        const Icon = stat.icon;
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {cardData.map((item, index) => {
+        const Icon = item.icon;
         return (
-          <div key={stat.label} className={`text-white rounded-lg shadow p-4 ${colors[index % colors.length]}`}>
+          <div
+            key={item.key}
+            className={`text-white rounded-lg shadow p-4 ${colors[index % colors.length]}`}
+          >
             <div className="flex items-center gap-2 mb-2">
               <Icon className="w-5 h-5 opacity-90" />
-              <h3 className="text-sm opacity-80">{stat.label}</h3>
+              <h3 className="text-sm opacity-80">{item.label}</h3>
             </div>
-            <p className="text-2xl font-bold">{stat.count}</p>
+            <p className="text-2xl font-bold">{stats[item.key]}</p>
           </div>
         );
       })}
