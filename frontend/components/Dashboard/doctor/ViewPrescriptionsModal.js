@@ -11,7 +11,7 @@ export default function ViewPrescriptionsModal({ patientId, patientName, onClose
   useEffect(() => {
     const fetchPrescriptions = async () => {
       try {
-        const res = await fetch(`/api/prescriptions/${patientId}`);
+        const res = await fetch(`/api/prescriptions/patient/${patientId}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch prescriptions');
         setPrescriptions(data.prescriptions || []);

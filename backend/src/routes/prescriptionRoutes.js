@@ -108,6 +108,39 @@ router.get('/patient', protect, async (req, res) => {
     res.json(data);
 })
 
+router.get('/patient/:patientId', protect, async (req, res) => {
+    const { patientId } = req.params;
+
+    const prescriptions = await Prescription.findAll({
+        where: { patientId },
+        include: [
+            {
+                model: User,
+                as: 'pharmacy',
+                attributes: ['firstName']
+            },
+            {
+                model: User,
+                as: 'doctor',
+                attributes: ['firstName', 'lastName']
+            }
+        ],
+        order: [['createdAt', 'DESC']],
+        limit: 10
+    });
+
+    const data = prescriptions.map(p => ({
+        id: p.id,
+        doctorName: p.doctor.firstName + " " + p.doctor.lastName,
+        pharmacy: p.pharmacy.firstName,
+        medicines: p.medicines,
+        status: p.status,
+        createdAt: p.createdAt
+    }));
+
+    res.json(data);
+});
+
 router.get('/doctor', protect, async (req, res) => {
     const { consultationId } = req.body
     const prescriptions = await Prescription.findAll({
