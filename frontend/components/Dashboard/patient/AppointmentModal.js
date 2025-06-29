@@ -45,7 +45,7 @@ export default function AppointmentModal({ doctor, onClose }) {
     };
 
     fetchAvailableSlots();
-  }, [selectedDate, doctor.id]);
+  }, [selectedDate, doctor.userId]);
 
   const convertToReadableRange = (time) => {
     // Assumes 2-hour slots starting from the given time
