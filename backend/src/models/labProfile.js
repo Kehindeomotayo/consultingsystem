@@ -65,13 +65,18 @@ const LabProfile = sequelize.define('LabProfile', {
         type: DataTypes.TEXT,
         allowNull: true
     },
-    location: { 
+    location: {
         type: DataTypes.STRING,
         allowNull: true
     },
     established: {
         type: DataTypes.STRING,
         allowNull: true
+    },
+    isVerified: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_verified'
     }
 }, {
     tableName: 'lab_profiles',
