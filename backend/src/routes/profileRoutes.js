@@ -37,7 +37,6 @@ router.post('/uploads/sign-url', protect, async (req, res) => {
     const params = {
         Bucket: process.env.AWS_S3_BUCKET,
         Key: key,
-        Expires: 60, // URL valid for 1 minute
         ContentType: fileType,
         ACL: 'public-read'
     };
