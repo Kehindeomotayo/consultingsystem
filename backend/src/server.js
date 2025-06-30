@@ -89,15 +89,15 @@ io.on('connection', (socket) => {
             });
 
             // Create associated consultation
-            const consultation = await Consultation.create({
-                patientId: socket.user.id,
-                type: 'support',
-                status: 'pending',
-                supportTicketId: ticket.id
-            });
+            // const consultation = await Consultation.create({
+            //     patientId: socket.user.id,
+            //     type: 'support',
+            //     status: 'pending',
+            //     supportTicketId: ticket.id
+            // });
 
-            // Update ticket with consultation ID
-            await ticket.update({ consultationId: consultation.id });
+            // // Update ticket with consultation ID
+            // await ticket.update({ consultationId: consultation.id });
 
             // Join support room
             const supportRoom = `support_ticket_${ticket.id}`;
