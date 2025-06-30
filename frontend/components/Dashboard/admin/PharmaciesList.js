@@ -1,55 +1,75 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus } from "lucide-react";
+import { authFetch } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 
-const pharmaciesList = [
-  {
-    id: "1",
-    name: "HealthPlus Pharmacy",
-    location: "New York",
-    inventory: 1250,
-    orders: 56,
-    status: "Active"
-  },
-  {
-    id: "2",
-    name: "MediCare Drugs",
-    location: "Los Angeles",
-    inventory: 980,
-    orders: 42,
-    status: "Active"
-  },
-  {
-    id: "3",
-    name: "City Pharmacy",
-    location: "Chicago",
-    inventory: 1430,
-    orders: 61,
-    status: "Active"
-  },
-  {
-    id: "4",
-    name: "QuickMeds",
-    location: "Houston",
-    inventory: 870,
-    orders: 35,
-    status: "Inventory Check"
-  },
-  {
-    id: "5",
-    name: "PharmaFirst",
-    location: "Phoenix",
-    inventory: 1180,
-    orders: 48,
-    status: "Active"
-  },
-];
+// const pharmaciesList = [
+//   {
+//     id: "1",
+//     name: "HealthPlus Pharmacy",
+//     location: "New York",
+//     inventory: 1250,
+//     orders: 56,
+//     status: "Active"
+//   },
+//   {
+//     id: "2",
+//     name: "MediCare Drugs",
+//     location: "Los Angeles",
+//     inventory: 980,
+//     orders: 42,
+//     status: "Active"
+//   },
+//   {
+//     id: "3",
+//     name: "City Pharmacy",
+//     location: "Chicago",
+//     inventory: 1430,
+//     orders: 61,
+//     status: "Active"
+//   },
+//   {
+//     id: "4",
+//     name: "QuickMeds",
+//     location: "Houston",
+//     inventory: 870,
+//     orders: 35,
+//     status: "Inventory Check"
+//   },
+//   {
+//     id: "5",
+//     name: "PharmaFirst",
+//     location: "Phoenix",
+//     inventory: 1180,
+//     orders: 48,
+//     status: "Active"
+//   },
+// ];
+
+
+async function fetchPharmacies(searchTerm = '') {
+  const url = searchTerm
+    ? `/api/admin/pharmacies?search=${encodeURIComponent(searchTerm)}`
+    : '/api/admin/pharmacies';
+  return authFetch(url);
+}
 
 const Pharmacies = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const { data: pharmaciesList = [], isLoading, isError } = useQuery({
+    queryKey: ['pharmacies', searchTerm],
+    queryFn: () => fetchPharmacies(searchTerm),
+  });
+
+  const handleSearch = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between sm:items-center space-y-2 sm:space-y-0">
@@ -75,8 +95,8 @@ const Pharmacies = () => {
             <TableRow className="border-gray-200">
               <TableHead>Name</TableHead>
               <TableHead className="hidden md:table-cell">Location</TableHead>
-              <TableHead className="hidden md:table-cell">Inventory Items</TableHead>
-              <TableHead className="hidden md:table-cell">Orders (Today)</TableHead>
+              {/* <TableHead className="hidden md:table-cell">Inventory Items</TableHead> */}
+              {/* <TableHead className="hidden md:table-cell">Orders (Today)</TableHead> */}
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -89,9 +109,9 @@ const Pharmacies = () => {
                     <span className="font-medium">{pharmacy.name}</span>
                   </div>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{pharmacy.location}</TableCell>
-                <TableCell className="hidden md:table-cell">{pharmacy.inventory}</TableCell>
-                <TableCell className="hidden md:table-cell">{pharmacy.orders}</TableCell>
+                <TableCell className="hidden md:table-cell">{pharmacy.address}</TableCell>
+                {/* <TableCell className="hidden md:table-cell">{pharmacy.inventory}</TableCell> */}
+                {/* <TableCell className="hidden md:table-cell">{pharmacy.orders}</TableCell> */}
                 <TableCell>
                   <Badge
                     variant="outline"

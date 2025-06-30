@@ -7,6 +7,8 @@ const jwt = require('jsonwebtoken');
 const Consultation = require('../models/consultation');
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
+const PatientProfile = require('../models/patientProfile');
+const PharmacyProfile = require('../models/pharmacyProfile');
 
 exports.registerAdmin = async (req, res) => {
     // Verify current user is admin
@@ -415,6 +417,80 @@ exports.getRecentConsultations = async (req, res) => {
     }
 };
 
+exports.getAllConsultations = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    try {
+        const { search, status } = req.query;
+        const whereClause = {};
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { '$patient.first_name$': { [Sequelize.Op.iLike]: `%${search}%` } },
+                { '$doctor.first_name$': { [Sequelize.Op.iLike]: `%${search}%` } },
+                { '$patient.last_name$': { [Sequelize.Op.iLike]: `%${search}%` } },
+                { '$doctor.last_name$': { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        } else {
+            whereClause[Sequelize.Op.or] = [
+                { '$patient.first_name$': { [Sequelize.Op.ne]: null } },
+                { '$doctor.first_name$': { [Sequelize.Op.ne]: null } }
+            ];
+        }
+        if (status) {
+            whereClause.status = status;
+        } else {
+            whereClause.status = {
+                [Sequelize.Op.in]: ['active', 'archived', 'pending', 'completed']
+            };
+        }
+        const consultations = await Consultation.findAll({
+            where: whereClause,
+            include: [
+                {
+                    model: User,
+                    as: 'patient',
+                    attributes: ['id', 'firstName', 'lastName']
+                },
+                {
+                    model: User,
+                    as: 'doctor',
+                    attributes: ['id', 'firstName', 'lastName']
+                }
+            ],
+            order: [['createdAt', 'DESC']],
+            raw: true,
+            nest: true
+        });
+        const formattedConsultations = consultations.map(consultation => {
+            const status = consultation.status.toLowerCase().replace(' ', '-');
+            const date = new Date(consultation.createdAt).toLocaleString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            return {
+                id: consultation.id,
+                patientName: consultation.patient.firstName + ' ' + consultation.patient.lastName,
+                doctorName: `Dr. ${consultation.doctor.firstName} ${consultation.doctor.lastName}`,
+                type: consultation.type,
+                date: date,
+                status: status,
+                imageUrl: consultation.patient.imageUrl || '/placeholder.svg'
+            };
+        });
+        return res.status(200).json(formattedConsultations);
+    } catch (error) {
+        console.error('Error fetching consultations:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch consultations',
+            message: error.message
+        });
+    }
+};
+
 exports.getAllDoctors = async (req, res) => {
     if (!req.user.isAdmin) {
         return res.status(403).json({ error: 'Unauthorized' });
@@ -456,6 +532,56 @@ exports.getAllDoctors = async (req, res) => {
         console.error('Error fetching doctors:', error);
         return res.status(500).json({
             error: 'Failed to fetch doctors',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllPatients = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    try {
+        const { search } = req.query;
+
+        const whereClause = {
+            role: 'patient'
+        };
+
+        if (search) {
+            whereClause[Sequelize.Op.or] = [
+                { firstName: { [Sequelize.Op.iLike]: `%${search}%` } },
+                { lastName: { [Sequelize.Op.iLike]: `%${search}%` } }
+            ];
+        }
+
+        const patients = await PatientProfile.findAll({
+            where: whereClause,
+            attributes: ['id', 'firstName', 'lastName', 'email', 'avatar', 'dateOfBirth'],
+            order: [['firstName', 'ASC']],
+            raw: true
+        });
+
+        const formattedPatients = patients.map(patient => {
+            const age = patient.dateOfBirth
+                ? Math.floor((new Date() - new Date(patient.dateOfBirth)) / (1000 * 60 * 60 * 24 * 365.25))
+                : null;
+            return {
+                id: patient.id,
+                name: `${patient.firstName} ${patient.lastName}`,
+                email: patient.email,
+                age: age ? Math.floor(age) : 'N/A',
+                lastVisit: 'N/A', // Placeholder, as we don't have last visit data in this context
+                status: 'Active', // Placeholder, as we don't have status data in this
+                imageUrl: patient.imageUrl || '/placeholder.svg',
+            }
+        });
+
+        return res.status(200).json(formattedPatients);
+    } catch (error) {
+        console.error('Error fetching patients:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch patients',
             message: error.message
         });
     }
@@ -518,6 +644,36 @@ exports.getAllLabs = async (req, res) => {
         console.error('Error fetching labs:', error);
         return res.status(500).json({
             error: 'Failed to fetch labs',
+            message: error.message
+        });
+    }
+};
+
+exports.getAllPharmacies = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    try {
+        const pharmacies = await PharmacyProfile.findAll({
+            attributes: ['id', 'userId', 'address', 'avatar', 'pharmacyName', 'contact'], // Adjust attributes as needed
+            order: [['createdAt', 'DESC']] // Optional: order by creation date
+        });
+
+        const formattedPharmacies = pharmacies.map(pharmacy => ({
+            id: pharmacy.id,
+            name: pharmacy.pharmacyName || 'Unknown Pharmacy',
+            email: pharmacy.email || 'N/A',
+            contact: pharmacy.contact || 'N/A',
+            address: pharmacy.address || 'Unknown Address',
+            status: pharmacy.status || 'Active',
+            imageUrl: pharmacy.avatar || '/placeholder-pharmacy.svg'
+        }));
+
+        return res.status(200).json(formattedPharmacies);
+    } catch (error) {
+        console.error('Error fetching pharmacies:', error);
+        return res.status(500).json({
+            error: 'Failed to fetch pharmacies',
             message: error.message
         });
     }
