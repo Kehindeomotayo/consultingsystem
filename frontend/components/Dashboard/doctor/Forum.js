@@ -1,0 +1,183 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { MessageCircle, Send, Inbox } from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
+
+export default function Forum() {
+  const user = useAuthStore((state) => state.user);
+  const [posts, setPosts] = useState([]);
+  const [newPost, setNewPost] = useState('');
+  const [newResponses, setNewResponses] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState('');
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem('token');
+    if (storedToken) setToken(storedToken);
+
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/forum/posts');
+      const data = await res.json();
+      setPosts(data);
+    } catch (error) {
+      console.error('Failed to fetch posts:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePostSubmit = async () => {
+    if (!newPost.trim()) return;
+    try {
+      const res = await fetch('/api/forum/posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ content: newPost }),
+      });
+      if (!res.ok) throw new Error('Post creation failed');
+      const created = await res.json();
+      setPosts([created, ...posts]);
+      setNewPost('');
+    } catch (err) {
+      console.error(err.message);
+    }
+  };
+
+  const handleResponseSubmit = async (postId) => {
+    const responseText = newResponses[postId];
+    if (!responseText?.trim()) return;
+    try {
+      const res = await fetch(`/api/forum/posts/${postId}/responses`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ content: responseText }),
+      });
+
+      if (!res.ok) throw new Error('Failed to add response');
+
+      const response = await res.json();
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                responses: [...post.responses, response],
+              }
+            : post
+        )
+      );
+      setNewResponses((prev) => ({ ...prev, [postId]: '' }));
+    } catch (err) {
+      console.error(err.message);
+    }
+  };
+
+  const renderAuthorName = (author) => {
+    if (!author) return 'Unknown Doctor';
+    if (user && user.id === author.id) return 'You';
+    return `${author.firstName || ''} ${author.last_name || ''}`.trim();
+  };
+
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="bg-white p-6 rounded-lg shadow-md text-center">
+        <h2 className="text-3xl font-bold text-gray-800 mb-1">Doctor Forum</h2>
+        <p className="text-sm text-gray-500">
+          Post and respond to medical topics shared by fellow Nigerian doctors.
+        </p>
+      </div>
+
+      {/* New Post */}
+      <div className="bg-white p-4 rounded-lg shadow-md">
+        <textarea
+          rows={3}
+          className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring text-sm"
+          placeholder="Share a tip, ask a question, or start a discussion..."
+          value={newPost}
+          onChange={(e) => setNewPost(e.target.value)}
+        />
+        <button
+          onClick={handlePostSubmit}
+          className="mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 flex items-center gap-2"
+        >
+          <Send className="w-4 h-4" /> Post
+        </button>
+      </div>
+
+      {/* Posts */}
+      {loading ? (
+        <div className="flex justify-center items-center text-gray-500">Loading posts...</div>
+      ) : posts.length === 0 ? (
+        <div className="bg-white p-6 rounded-lg shadow text-center flex flex-col items-center gap-3">
+          <Inbox className="w-12 h-12 text-blue-400" />
+          <p className="text-lg font-semibold text-gray-700">No forum posts yet</p>
+          <p className="text-sm text-gray-500">
+            Be the first to share your experience, raise a question, or offer guidance.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {posts.map((post) => (
+            <div key={post.id} className="bg-white p-4 rounded-lg shadow-sm">
+              <p className="font-semibold text-gray-800">
+                {renderAuthorName(post.author)}
+              </p>
+              <p className="text-gray-700 mt-1">{post.content}</p>
+
+              {/* Responses */}
+              {post.responses?.length > 0 && (
+                <div className="mt-4 space-y-2 border-t pt-2 border-gray-200">
+                  {post.responses.map((res) => (
+                    <div key={res.id} className="pl-2 border-l-2 border-blue-400">
+                      <p className="text-sm text-gray-800">
+                        <span className="font-semibold">
+                          {renderAuthorName(res.author)}:
+                        </span>{' '}
+                        {res.content}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Response Input */}
+              <div className="mt-3">
+                <textarea
+                  rows={2}
+                  className="w-full p-2 border border-gray-300 rounded text-sm"
+                  placeholder="Write a response..."
+                  value={newResponses[post.id] || ''}
+                  onChange={(e) =>
+                    setNewResponses((prev) => ({
+                      ...prev,
+                      [post.id]: e.target.value,
+                    }))
+                  }
+                />
+                <button
+                  onClick={() => handleResponseSubmit(post.id)}
+                  className="mt-1 px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 flex items-center gap-1"
+                >
+                  <MessageCircle className="w-4 h-4" /> Respond
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
