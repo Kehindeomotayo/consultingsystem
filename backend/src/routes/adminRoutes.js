@@ -3,6 +3,7 @@ const router = express.Router();
 const adminController = require('../controllers/adminController');
 const { protect, restrictTo } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminMiddleware');
+const { route } = require('./authRoutes');
 
 router.post('/register', protect, requireAdmin(requiredPrivilege = ['manage_users']), adminController.registerAdmin);
 router.get('/users', protect, restrictTo('admin'), adminController.getAllUsers);
@@ -13,7 +14,10 @@ router.get('/stats', protect, restrictTo('admin'), adminController.getUserStats)
 router.get('/consultations', protect, restrictTo('admin'), adminController.getConsultationStats);
 router.get('/users-distribution', protect, restrictTo('admin'), adminController.getUserDistribution);
 router.get('/recent-consultations', protect, restrictTo('admin'), adminController.getRecentConsultations);
+router.get('/all-consultations', protect, restrictTo('admin'), adminController.getAllConsultations);
+router.get('/patients', protect, restrictTo('admin'), adminController.getAllPatients);
 router.get('/doctors', protect, restrictTo('admin'), adminController.getAllDoctors);
 router.get('/labs', protect, restrictTo('admin'), adminController.getAllLabs);
+router.get('/pharmacies', protect, restrictTo('admin'), adminController.getAllPharmacies);
 
 module.exports = router;
