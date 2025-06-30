@@ -91,7 +91,7 @@ router.get('/tickets/:id/messages', protect, async (req, res) => {
         const ticket = await SupportTicket.findByPk(id);
 
         const messages = await Message.findAll({
-            where: { consultationId: ticket.consultationId },
+            where: { ticketId: id },
             order: [['createdAt', 'ASC']]
         });
 
@@ -115,15 +115,12 @@ router.post('/tickets/:id/messages', protect, async (req, res) => {
     }
 
     try {
-        const consultation = await Consultation.findOne({
-            where: { supportTicketId: id }
-        });
 
         // Create new message
         const newMessage = {
             content,
             senderId: req.user.id,
-            consultationId: consultation ? consultation.id : null,
+            ticketId: id,
             createdAt: new Date()
         };
 

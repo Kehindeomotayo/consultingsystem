@@ -23,6 +23,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Messages', href: '/dashboard/doctor/messages', icon: MessageSquare },
     { name: 'Notifications', href: '/dashboard/doctor/notifications', icon: Bell },
     { name: 'Patient List', href: '/dashboard/doctor/patients', icon: UserPlus },
+    { name: 'Support', href: '/dashboard/doctor/support', icon: Users },
   ];
 
   const patientLinks = [
@@ -34,6 +35,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     // { name: 'Medical Reports', href: '/dashboard/patient/reports', icon: FolderArchive },
     { name: 'Messages', href: '/dashboard/patient/messages', icon: MessageSquare },
     { name: 'Doctor List', href: '/dashboard/patient/doctors', icon: Users },
+    { name: 'Support', href: '/dashboard/patient/support', icon: Users },
   ];
 
   const labLinks = [
@@ -42,12 +44,15 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Test Results', href: '/dashboard/lab/test-results', icon: FileText },
     // { name: 'Sample Tracking', href: '/dashboard/lab/sample-tracking', icon: Clipboard },
     { name: 'Notifications', href: '/dashboard/lab/notifications', icon: Bell },
+    { name: 'Support', href: '/dashboard/lab/support', icon: Users },
   ];
 
   const pharmacyLinks = [
     { name: 'Dashboard', href: '/dashboard/pharmacy', icon: Users },
     { name: 'Prescriptions', href: '/dashboard/pharmacy/prescriptions', icon: PillBottle },
     { name: 'Profile', href: '/dashboard/pharmacy/profile', icon: UserPlus },
+    { name: 'Support', href: '/dashboard/pharmacy/support', icon: Users },
+    // { name: 'Notifications', href: '/dashboard/pharmacy/notifications', icon: Bell },
   ];
 
   const sidebarTitle = {

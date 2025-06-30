@@ -13,13 +13,23 @@ const Message = sequelize.define('Message', {
     },
     consultationId: {
         type: DataTypes.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
             model: 'consultations',
             key: 'id'
         },
         onDelete: 'CASCADE',
         field: 'consultation_id'
+    },
+    ticketId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+            model: 'support_tickets',
+            key: 'id'
+        },
+        onDelete: 'CASCADE',
+        field: 'ticket_id'
     },
     senderId: {
         type: DataTypes.UUID,
