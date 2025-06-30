@@ -28,7 +28,7 @@ const Consultation = sequelize.define('Consultation', {
         field: 'doctor_id'
     },
     type: {
-        type: DataTypes.ENUM('text', 'video', 'support'),
+        type: DataTypes.ENUM('text', 'video', 'support', 'referal'),
         allowNull: false,
     },
     status: {
@@ -43,7 +43,7 @@ const Consultation = sequelize.define('Consultation', {
         type: DataTypes.DATE,
         field: 'started_at'
     },
-    supportTicketId: { 
+    supportTicketId: {
         type: DataTypes.UUID,
         allowNull: true,
         references: {
