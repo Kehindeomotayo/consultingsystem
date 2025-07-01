@@ -8,6 +8,7 @@ export default function Forum() {
   const user = useAuthStore((state) => state.user);
   const [posts, setPosts] = useState([]);
   const [newPost, setNewPost] = useState('');
+  const [newTags, setNewTags] = useState('');
   const [newResponses, setNewResponses] = useState({});
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
@@ -15,7 +16,6 @@ export default function Forum() {
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
     if (storedToken) setToken(storedToken);
-
     fetchPosts();
   }, []);
 
@@ -24,7 +24,11 @@ export default function Forum() {
     try {
       const res = await fetch('/api/forum/posts');
       const data = await res.json();
-      setPosts(data);
+      const enriched = data.map((post) => ({
+        ...post,
+        tags: post.tags || [],
+      }));
+      setPosts(enriched);
     } catch (error) {
       console.error('Failed to fetch posts:', error);
     } finally {
@@ -34,6 +38,10 @@ export default function Forum() {
 
   const handlePostSubmit = async () => {
     if (!newPost.trim()) return;
+    const tagList = newTags
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter((tag) => tag !== '');
     try {
       const res = await fetch('/api/forum/posts', {
         method: 'POST',
@@ -45,8 +53,15 @@ export default function Forum() {
       });
       if (!res.ok) throw new Error('Post creation failed');
       const created = await res.json();
-      setPosts([created, ...posts]);
+      const enrichedPost = {
+        ...created,
+        tags: tagList,
+        author: created.author || user,
+        responses: [],
+      };
+      setPosts([enrichedPost, ...posts]);
       setNewPost('');
+      setNewTags('');
     } catch (err) {
       console.error(err.message);
     }
@@ -64,17 +79,19 @@ export default function Forum() {
         },
         body: JSON.stringify({ content: responseText }),
       });
-
       if (!res.ok) throw new Error('Failed to add response');
-
       const response = await res.json();
+      const enrichedResponse = {
+        ...response,
+        author: response.author || user,
+      };
       setPosts((prev) =>
         prev.map((post) =>
           post.id === postId
             ? {
-                ...post,
-                responses: [...post.responses, response],
-              }
+              ...post,
+              responses: [...post.responses, enrichedResponse],
+            }
             : post
         )
       );
@@ -85,9 +102,9 @@ export default function Forum() {
   };
 
   const renderAuthorName = (author) => {
-    if (!author) return 'Unknown Doctor';
+    if (!author || !author.id) return 'Unknown Doctor';
     if (user && user.id === author.id) return 'You';
-    return `${author.firstName || ''} ${author.last_name || ''}`.trim();
+    return `${author.firstName || ''} ${author.last_name || ''}`.trim() || 'Doctor';
   };
 
   return (
@@ -108,6 +125,13 @@ export default function Forum() {
           placeholder="Share a tip, ask a question, or start a discussion..."
           value={newPost}
           onChange={(e) => setNewPost(e.target.value)}
+        />
+        <input
+          type="text"
+          className="mt-2 w-full p-2 border border-gray-300 rounded text-sm"
+          placeholder="Add tags (comma-separated e.g. surgery, pediatrics)"
+          value={newTags}
+          onChange={(e) => setNewTags(e.target.value)}
         />
         <button
           onClick={handlePostSubmit}
@@ -132,24 +156,38 @@ export default function Forum() {
         <div className="space-y-6">
           {posts.map((post) => (
             <div key={post.id} className="bg-white p-4 rounded-lg shadow-sm">
-              <p className="font-semibold text-gray-800">
-                {renderAuthorName(post.author)}
-              </p>
+              <p className="font-semibold text-gray-800">{renderAuthorName(post.author)}</p>
               <p className="text-gray-700 mt-1">{post.content}</p>
 
-              {/* Responses */}
+              {/* Tags */}
+              {post.tags?.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {post.tags.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Responses (Sorted by createdAt ASC) */}
               {post.responses?.length > 0 && (
                 <div className="mt-4 space-y-2 border-t pt-2 border-gray-200">
-                  {post.responses.map((res) => (
-                    <div key={res.id} className="pl-2 border-l-2 border-blue-400">
-                      <p className="text-sm text-gray-800">
-                        <span className="font-semibold">
-                          {renderAuthorName(res.author)}:
-                        </span>{' '}
-                        {res.content}
-                      </p>
-                    </div>
-                  ))}
+                  {[...post.responses]
+                    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+                    .map((res) => (
+                      <div key={res.id} className="pl-2 border-l-2 border-blue-400">
+                        <p className="text-sm text-gray-800">
+                          <span className="font-semibold">
+                            {renderAuthorName(res.author)}:
+                          </span>{' '}
+                          {res.content}
+                        </p>
+                      </div>
+                    ))}
                 </div>
               )}
 
