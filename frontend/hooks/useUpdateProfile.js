@@ -60,7 +60,8 @@ export const useUpdateAvatar = () => {
                     fileName: file.name,
                     fileType: file.type,
                     folder: 'avatars'
-                })
+                }),
+                credentials: 'include'
             })
 
             if (!presignedResponse.ok) {
@@ -76,7 +77,8 @@ export const useUpdateAvatar = () => {
                 body: file,
                 headers: {
                     'Content-Type': file.type
-                }
+                },
+                credentials: 'include'
             })
 
             if (!s3Response.ok) {
@@ -91,7 +93,8 @@ export const useUpdateAvatar = () => {
                 },
                 body: JSON.stringify({
                     avatarUrl: fileUrl
-                })
+                }),
+                credentials: 'include'
             });
 
             console.log(dbResponse);
