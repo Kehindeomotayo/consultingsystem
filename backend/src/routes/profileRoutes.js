@@ -39,7 +39,6 @@ router.post('/uploads/sign-url', protect, async (req, res) => {
         Bucket: process.env.AWS_S3_BUCKET,
         Key: key,
         ContentType: fileType,
-        ACL: 'public-read' // Optional — may remove if Bucket Owner Enforced
     };
 
     const command = new PutObjectCommand(params);
