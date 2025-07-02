@@ -11,6 +11,10 @@ const ForumPost = sequelize.define('ForumPost', {
     type: DataTypes.TEXT,
     allowNull: false
   },
+  tags: {
+    type: DataTypes.ARRAY(DataTypes.STRING),
+    allowNull: true
+  },
   createdBy: {
     type: DataTypes.UUID,
     allowNull: false,

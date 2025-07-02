@@ -3,21 +3,38 @@
 import { useState, useEffect } from 'react';
 import { MessageCircle, Send, Inbox } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import { format } from 'date-fns';
 
 export default function Forum() {
   const user = useAuthStore((state) => state.user);
   const [posts, setPosts] = useState([]);
+  const [filteredPosts, setFilteredPosts] = useState([]);
   const [newPost, setNewPost] = useState('');
   const [newTags, setNewTags] = useState('');
   const [newResponses, setNewResponses] = useState({});
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
+  const [selectedTag, setSelectedTag] = useState('');
+  const [availableTags, setAvailableTags] = useState([]);
+
+  const formatDate = (iso) => {
+    if (!iso) return '';
+    return format(new Date(iso), 'dd MMM yyyy, HH:mm');
+  };
 
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
     if (storedToken) setToken(storedToken);
     fetchPosts();
   }, []);
+
+  useEffect(() => {
+    if (selectedTag === '') {
+      setFilteredPosts(posts);
+    } else {
+      setFilteredPosts(posts.filter(post => post.tags?.includes(selectedTag)));
+    }
+  }, [selectedTag, posts]);
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -29,6 +46,13 @@ export default function Forum() {
         tags: post.tags || [],
       }));
       setPosts(enriched);
+      setFilteredPosts(enriched);
+
+      const tagSet = new Set();
+      enriched.forEach((post) => {
+        post.tags.forEach((tag) => tagSet.add(tag));
+      });
+      setAvailableTags(Array.from(tagSet).sort());
     } catch (error) {
       console.error('Failed to fetch posts:', error);
     } finally {
@@ -38,10 +62,12 @@ export default function Forum() {
 
   const handlePostSubmit = async () => {
     if (!newPost.trim()) return;
+
     const tagList = newTags
       .split(',')
       .map((tag) => tag.trim())
       .filter((tag) => tag !== '');
+
     try {
       const res = await fetch('/api/forum/posts', {
         method: 'POST',
@@ -49,8 +75,12 @@ export default function Forum() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ content: newPost }),
+        body: JSON.stringify({
+          content: newPost,
+          tags: tagList,
+        }),
       });
+
       if (!res.ok) throw new Error('Post creation failed');
       const created = await res.json();
       const enrichedPost = {
@@ -59,9 +89,13 @@ export default function Forum() {
         author: created.author || user,
         responses: [],
       };
-      setPosts([enrichedPost, ...posts]);
+      const updatedPosts = [enrichedPost, ...posts];
+      setPosts(updatedPosts);
       setNewPost('');
       setNewTags('');
+
+      const newTagSet = new Set(tagList.concat(...availableTags));
+      setAvailableTags(Array.from(newTagSet).sort());
     } catch (err) {
       console.error(err.message);
     }
@@ -89,9 +123,9 @@ export default function Forum() {
         prev.map((post) =>
           post.id === postId
             ? {
-              ...post,
-              responses: [...post.responses, enrichedResponse],
-            }
+                ...post,
+                responses: [...post.responses, enrichedResponse],
+              }
             : post
         )
       );
@@ -141,10 +175,31 @@ export default function Forum() {
         </button>
       </div>
 
+      {/* Tag Filters */}
+      {availableTags.length > 0 && (
+        <div className="flex flex-wrap gap-2 mt-4">
+          <button
+            className={`px-3 py-1 text-sm rounded-full border ${selectedTag === '' ? 'bg-blue-600 text-white' : 'text-blue-600'}`}
+            onClick={() => setSelectedTag('')}
+          >
+            All
+          </button>
+          {availableTags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`px-3 py-1 text-sm rounded-full border ${selectedTag === tag ? 'bg-blue-600 text-white' : 'text-blue-600'}`}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Posts */}
       {loading ? (
         <div className="flex justify-center items-center text-gray-500">Loading posts...</div>
-      ) : posts.length === 0 ? (
+      ) : filteredPosts.length === 0 ? (
         <div className="bg-white p-6 rounded-lg shadow text-center flex flex-col items-center gap-3">
           <Inbox className="w-12 h-12 text-blue-400" />
           <p className="text-lg font-semibold text-gray-700">No forum posts yet</p>
@@ -154,9 +209,14 @@ export default function Forum() {
         </div>
       ) : (
         <div className="space-y-6">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <div key={post.id} className="bg-white p-4 rounded-lg shadow-sm">
-              <p className="font-semibold text-gray-800">{renderAuthorName(post.author)}</p>
+              <p className="font-semibold text-gray-800">
+                {renderAuthorName(post.author)}{' '}
+                <span className="text-gray-400 text-xs font-normal">
+                  • {formatDate(post.createdAt)}
+                </span>
+              </p>
               <p className="text-gray-700 mt-1">{post.content}</p>
 
               {/* Tags */}
@@ -173,7 +233,7 @@ export default function Forum() {
                 </div>
               )}
 
-              {/* Responses (Sorted by createdAt ASC) */}
+              {/* Responses */}
               {post.responses?.length > 0 && (
                 <div className="mt-4 space-y-2 border-t pt-2 border-gray-200">
                   {[...post.responses]
@@ -186,6 +246,7 @@ export default function Forum() {
                           </span>{' '}
                           {res.content}
                         </p>
+                        <p className="text-xs text-gray-400 ml-2">{formatDate(res.createdAt)}</p>
                       </div>
                     ))}
                 </div>

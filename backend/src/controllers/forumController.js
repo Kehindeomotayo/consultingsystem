@@ -36,7 +36,7 @@ exports.getPosts = async (req, res) => {
 // POST /api/forum/posts
 exports.createPost = async (req, res) => {
   try {
-    const { content } = req.body;
+    const { content, tags } = req.body;
     const createdBy = req.user.id;
 
     if (!content || !content.trim()) {
@@ -45,6 +45,7 @@ exports.createPost = async (req, res) => {
 
     const post = await ForumPost.create({
       content: content.trim(),
+      tags: Array.isArray(tags) ? tags : [], // <-- SAVE TAGS HERE
       createdBy
     });
 
