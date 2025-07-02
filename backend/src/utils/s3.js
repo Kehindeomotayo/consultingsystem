@@ -1,7 +1,7 @@
 const { S3Client } = require('@aws-sdk/client-s3');
 
 const s3 = new S3Client({
-    region: 'eu-west-1'
+    region: process.env.AWS_REGION || 'eu-west-1'
 });
 
 module.exports = s3;
