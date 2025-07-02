@@ -2,13 +2,20 @@
 "use client";
 
 import { useState } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 import { useNotifications } from '../hooks/useNotifications';
+import { useNotificationStore } from '@/stores/useNotificationStore';
 
 export default function NotificationBell({ userId }) {
     const [isOpen, setIsOpen] = useState(false);
-    const { notifications, markAsRead } = useNotifications(userId);
-    const unreadCount = notifications?.filter(n => !n.read).length;
-    console.log('Notifications:', notifications.filter(n => !n.read));
+    const userData = useAuthStore((state) => state.user);
+
+    const { notifications, markAsRead } = useNotifications(userData.id);
+
+    const unreadNotifications = notifications?.filter(n => !n.read) || [];
+
+    const unreadCount = unreadNotifications.length;
+
 
     const handleMarkAsRead = (id) => {
         markAsRead([id]);
@@ -27,7 +34,7 @@ export default function NotificationBell({ userId }) {
         <div className="relative">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-full hover:bg-gray-100 relative"
+                className="p-2 rounded-full hover:bg-gray-100 relative cursor-pointer"
             >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
@@ -52,12 +59,12 @@ export default function NotificationBell({ userId }) {
                         </button>
                     </div>
                     <div className="max-h-96 overflow-y-auto">
-                        {notifications.length === 0 ? (
+                        {unreadNotifications.length === 0 ? (
                             <div className="p-4 text-center text-gray-500">
                                 No notifications
                             </div>
                         ) : (
-                            notifications?.map(notification => (
+                            unreadNotifications?.map(notification => (
                                 <div
                                     key={notification.id}
                                     className={`p-3 border-b hover:bg-gray-50 cursor-pointer ${!notification.read ? 'bg-blue-50' : ''}`}
