@@ -1,48 +1,88 @@
+// app/notifications/page.jsx
 'use client';
 
+import { useNotificationStore } from '@/stores/useNotificationStore';
+import { useNotifications } from '@/hooks/useNotifications';
+import { useAuthStore } from '@/stores/authStore';
+import { useState } from 'react';
+
 export default function Notification() {
-  const notifications = [
-    {
-      id: 1,
-      title: 'New Sample Request',
-      message: 'You have received a new blood test sample from Dr. Kofi.',
-      date: 'May 8, 2025',
-    },
-    {
-      id: 2,
-      title: 'Test Result Uploaded',
-      message: 'You successfully uploaded test results for Patient #12456.',
-      date: 'May 7, 2025',
-    },
-    {
-      id: 3,
-      title: 'Equipment Maintenance Due',
-      message: 'Routine maintenance for centrifuge machine is scheduled this week.',
-      date: 'May 6, 2025',
-    },
-    {
-      id: 4,
-      title: 'New Message from Doctor',
-      message: 'Dr. Amina Mburu has sent a note regarding a pending report.',
-      date: 'May 6, 2025',
-    },
-    {
-      id: 5,
-      title: 'Sample Pickup Reminder',
-      message: 'Courier pickup scheduled for collected samples at 4:00 PM.',
-      date: 'May 5, 2025',
-    },
-  ];
+  const userData = useAuthStore((state) => state.user);
+
+  const { notifications, markAsRead } = useNotifications(userData.id);
+  // const { markAsRead } = useNotifications('user'); // Replace with actual userId
+
+  const [filter, setFilter] = useState('all');
+
+  const filtered = notifications.filter(n => {
+    if (filter === 'unread') return !n.read;
+    if (filter === 'read') return n.read;
+    return true;
+  });
+
+  const handleMarkAsRead = () => {
+    const unreadIds = filtered.filter(n => !n.read).map(n => n.id);
+    if (unreadIds.length > 0) {
+      markAsRead(unreadIds);
+    }
+  };
 
   return (
-    <div className="bg-white shadow rounded-lg p-4 space-y-4">
-      {notifications.map((note) => (
-        <div key={note.id} className="border-b pb-3 last:border-b-0">
-          <h3 className="font-medium text-blue-600">{note.title}</h3>
-          <p className="text-gray-700 text-sm">{note.message}</p>
-          <p className="text-xs text-gray-500 mt-1">{note.date}</p>
-        </div>
-      ))}
+    <div className="max-w-3xl mx-auto p-6">
+      <h1 className="text-2xl font-bold mb-4">Notifications</h1>
+
+      <div className="flex gap-4 mb-4">
+        <button
+          onClick={() => setFilter('all')}
+          className={`px-3 py-1 rounded ${filter === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-200'
+            }`}
+        >
+          All
+        </button>
+        <button
+          onClick={() => setFilter('unread')}
+          className={`px-3 py-1 rounded ${filter === 'unread' ? 'bg-blue-500 text-white' : 'bg-gray-200'
+            }`}
+        >
+          Unread
+        </button>
+        <button
+          onClick={() => setFilter('read')}
+          className={`px-3 py-1 rounded ${filter === 'read' ? 'bg-blue-500 text-white' : 'bg-gray-200'
+            }`}
+        >
+          Read
+        </button>
+        <button
+          onClick={handleMarkAsRead}
+          className="ml-auto px-3 py-1 rounded bg-green-500 text-white"
+        >
+          Mark All As Read
+        </button>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="text-gray-500">No notifications</div>
+      ) : (
+        <ul className="space-y-2">
+          {filtered
+            .slice()
+            .reverse()
+            .map((n) => (
+              <li
+                key={n.id}
+                className={`p-4 rounded border ${!n.read ? 'bg-blue-50' : 'bg-white'
+                  }`}
+              >
+                <div className="font-semibold">{n.title}</div>
+                <div className="text-sm text-gray-600">{n.message}</div>
+                <div className="text-xs text-gray-400">
+                  {new Date(n.createdAt).toLocaleString()}
+                </div>
+              </li>
+            ))}
+        </ul>
+      )}
     </div>
   );
 }

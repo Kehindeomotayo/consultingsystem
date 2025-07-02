@@ -51,6 +51,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Dashboard', href: '/dashboard/pharmacy', icon: Users },
     { name: 'Prescriptions', href: '/dashboard/pharmacy/prescriptions', icon: PillBottle },
     { name: 'Profile', href: '/dashboard/pharmacy/profile', icon: UserPlus },
+    { name: 'Notifications', href: '/dashboard/pharmacy/notifications', icon: Bell },
     { name: 'Support', href: '/dashboard/pharmacy/support', icon: Users },
     // { name: 'Notifications', href: '/dashboard/pharmacy/notifications', icon: Bell },
   ];

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useLogout } from '@/hooks/useAuth';
+import NotificationBell from '@/components/notificationBell';
 
 export default function Navbar({ setSidebarOpen, role = 'patient' }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -56,21 +57,21 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
 
       <div className="flex items-center space-x-4 relative">
         {/* Notification Bell */}
-        <div
+        {/* <div
           className="relative cursor-pointer"
           onClick={() => {
             setNotifOpen(!notifOpen);
             setDropdownOpen(false);
           }}
-        >
-          <Bell className="h-6 w-6 text-gray-700" />
-          {notifications.length > 0 && (
+        > */}
+          {/* <Bell className="h-6 w-6 text-gray-700" /> */}
+          {/* {notifications.length > 0 && (
             <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
               {notifications.length}
             </span>
-          )}
+          )} */}
 
-          {notifOpen && (
+          {/* {notifOpen && (
             <div className="absolute right-0 mt-3 w-64 bg-white rounded-md shadow-lg z-50">
               <div className="max-h-60 overflow-y-auto">
                 {notifications.map((notif) => (
@@ -88,8 +89,9 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
                 </div>
               </Link>
             </div>
-          )}
-        </div>
+          )} */}
+        {/* </div> */}
+        <NotificationBell userId={1} />
 
         {/* Profile Avatar and Dropdown */}
         <div className="relative">
