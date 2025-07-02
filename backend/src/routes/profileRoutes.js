@@ -29,16 +29,17 @@ router.post('/uploads/sign-url', protect, async (req, res) => {
     if (!fileName || !fileType) {
         return res.status(400).json({ error: 'File name and type are required' });
     }
+
     const fileExt = fileName.split('.').pop();
     const safeFolder = folder ? `${folder}/` : '';
 
-    const key = `${safeFolder}/${req.user.id}/${Date.now()}.${fileExt}`;
+    const key = `${safeFolder}${req.user.id}/${Date.now()}.${fileExt}`;
 
     const params = {
         Bucket: process.env.AWS_S3_BUCKET,
         Key: key,
         ContentType: fileType,
-        ACL: 'public-read'
+        ACL: 'public-read' // Optional — may remove if Bucket Owner Enforced
     };
 
     const command = new PutObjectCommand(params);
@@ -52,10 +53,11 @@ router.post('/uploads/sign-url', protect, async (req, res) => {
             fileUrl: `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`
         });
     } catch (err) {
-        console.error(err);
+        console.error('Error generating signed URL:', err);
         return res.status(500).json({ error: 'Error generating signed URL' });
     }
 });
+
 
 router.patch('/avatar', protect, uploadAvatar);
 router.patch('/uploads/cv', protect, upload.single('cvUrl'), uploadCv);
