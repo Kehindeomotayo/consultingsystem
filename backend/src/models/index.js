@@ -8,6 +8,8 @@ const PharmacyProfile = require('./pharmacyProfile');
 const AdminProfile = require('./adminProfile');
 const SupportTicket = require('./supportTicket');
 const Prescription = require('./prescription');
+const ForumPost = require('./ForumPost');
+const ForumResponse = require('./ForumResponse');
 
 PatientProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasOne(PatientProfile, { foreignKey: 'userId', as: 'patientProfile' });
@@ -46,5 +48,15 @@ Prescription.belongsTo(User, { foreignKey: 'doctorId', as: 'doctor' });
 Prescription.belongsTo(User, { foreignKey: 'pharmacyId', as: 'pharmacy' });
 
 Prescription.belongsTo(Consultation, { foreignKey: 'consulationId', as: 'consultation' });
+
+ForumPost.belongsTo(User, { foreignKey: 'created_by', as: 'author' });
+ForumPost.hasMany(ForumResponse, { foreignKey: 'post_id', as: 'responses' });
+
+ForumResponse.belongsTo(User, { foreignKey: 'created_by', as: 'author' });
+ForumResponse.belongsTo(ForumPost, { foreignKey: 'post_id' });
+
+User.hasMany(ForumPost, { foreignKey: 'created_by' });
+User.hasMany(ForumResponse, { foreignKey: 'created_by' });
+
 
 module.exports = { User, Consultation, Message };

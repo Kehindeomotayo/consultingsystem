@@ -10,7 +10,8 @@ import {
   Users,
   UserPlus,
   Bell,
-  Clipboard
+  Clipboard,
+  Mic
 } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
@@ -22,6 +23,16 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Consultations', href: '/dashboard/doctor/consultations', icon: Calendar },
     { name: 'Messages', href: '/dashboard/doctor/messages', icon: MessageSquare },
     { name: 'Notifications', href: '/dashboard/doctor/notifications', icon: Bell },
+    {
+      name: 'Forum',
+      href: '/dashboard/doctor/forum',
+      icon: () => (
+        <div className="relative w-5 h-5">
+          <Mic className="absolute text-white opacity-80 w-4 h-4" />
+          <Users className="absolute left-2 top-2 text-white opacity-40 w-3 h-3" />
+        </div>
+      ),
+    },
     { name: 'Patient List', href: '/dashboard/doctor/patients', icon: UserPlus },
     { name: 'Support', href: '/dashboard/doctor/support', icon: Users },
   ];
