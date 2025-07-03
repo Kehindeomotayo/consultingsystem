@@ -4,7 +4,7 @@ const LabTest = require('../models/LabTest');
 const DoctorProfile = require('../models/doctorProfile');
 const PatientProfile = require('../models/patientProfile');
 const LabProfile = require('../models/labProfile');
-
+const { sendNotification } = require('./notificationController');
 
 exports.createLabTest = async (req, res) => {
   try {
@@ -16,6 +16,22 @@ exports.createLabTest = async (req, res) => {
       labId,
       tests,
       notes,
+    });
+
+    await sendNotification(doctorId, {
+      type: 'message',
+      title: 'New Lab Test Created',
+      message: `A new lab test has been created for patient ID ${patientId}.`
+    });
+    await sendNotification(labId, {
+      type: 'message',
+      title: 'New Lab Test Assigned',
+      message: `A new lab test has been assigned to your lab for patient ID ${patientId}.`
+    });
+    await sendNotification(patientId, {
+      type: 'message',
+      title: 'Lab Test Created',
+      message: `Your lab test has been created and assigned to the lab. You will be notified once the results are ready.`
     });
 
     res.status(201).json(newTest);
@@ -128,6 +144,7 @@ exports.updateLabTest = async (req, res) => {
       const destPath = path.join(resultDir, fileName);
       const tempPath = req.file.path || path.join(__dirname, '../uploads', fileName);
 
+
       if (fs.existsSync(tempPath)) {
         fs.renameSync(tempPath, destPath);
       }
@@ -137,6 +154,17 @@ exports.updateLabTest = async (req, res) => {
     }
 
     await labTest.save();
+
+    await sendNotification(labTest.doctorId, {
+      type: 'message',
+      title: 'Lab Test Updated',
+      message: `The lab test for patient ID ${labTest.patientId} has been updated.`
+    });
+    await sendNotification(labTest.patientId, {
+      type: 'message',
+      title: 'Lab Test Result Updated',
+      message: `The lab test result for your test has been updated. You can check the results in your profile.`
+    });
     res.json(labTest);
   } catch (err) {
     console.error('Error updating lab test:', err);

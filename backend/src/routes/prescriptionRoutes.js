@@ -5,6 +5,7 @@ const User = require('../models/user');
 const { protect } = require('../middleware/auth');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
+const { sendNotification } = require('../controllers/notificationController');
 
 // Doctor creates a prescription
 router.post('/', protect, async (req, res) => {
@@ -16,6 +17,27 @@ router.post('/', protect, async (req, res) => {
             doctorId: req.user.id, // From JWT
             medicines, // Format: [{ name: "Paracetamol", dosage: "500mg", duration: "7 days" }]
             consultationId
+        });
+
+        // Notify the patient about the new prescription
+        await sendNotification(patientId, {
+            type: 'prescription',
+            title: 'New Prescription Created',
+            message: `You have a new prescription from Dr. ${req.user.firstName}. Please check your dashboard for details.`,
+        });
+        // Notify the pharmacy about the new prescription
+        if (pharmacyId) {
+            await sendNotification(pharmacyId, {
+                type: 'prescription',
+                title: 'New Prescription Assigned',
+                message: `A new prescription has been assigned to your pharmacy by Dr. ${req.user.firstName}. Please check your dashboard for details.`,
+            });
+        }
+        // Notify the doctor about the prescription creation
+        await sendNotification(req.user.id, {
+            type: 'prescription',
+            title: 'Prescription Created',
+            message: `You have successfully created a prescription for patient ID ${patientId}.`,
         });
         res.status(201).json(prescription);
     } catch (err) {
@@ -37,6 +59,37 @@ router.patch('/:id/status', protect, async (req, res) => {
         { status: req.body.status },
         { where: { id: req.params.id } }
     );
+
+    await sendNotification(req.user.id, {
+        type: 'prescription',
+        title: 'Prescription Status Updated',
+        message: `The status of your prescription ID ${req.params.id} has been updated to ${req.body.status}.`,
+    });
+    // Notify the patient about the status update
+    const prescription = await Prescription.findByPk(req.params.id);
+    if (prescription && prescription.patientId) {
+        await sendNotification(prescription.patientId, {
+            type: 'prescription',
+            title: 'Prescription Status Updated',
+            message: `The status of your prescription ID ${req.params.id} has been updated to ${req.body.status}. Please check your dashboard for details.`,
+        });
+    }
+    // Notify the pharmacy about the status update
+    if (prescription && prescription.pharmacyId) {
+        await sendNotification(prescription.pharmacyId, {
+            type: 'prescription',
+            title: 'Prescription Status Updated',
+            message: `The status of prescription ID ${req.params.id} has been updated to ${req.body.status}. Please check your dashboard for details.`,
+        });
+    }
+    // Notify the doctor about the status update
+    await sendNotification(prescription.doctorId, {
+        type: 'prescription',
+        title: 'Prescription Status Updated',
+        message: `The status of your prescription ID ${req.params.id} has been updated to ${req.body.status}. Please check your dashboard for details.`,
+    }); 
+
+    
     res.sendStatus(200);
 });
 

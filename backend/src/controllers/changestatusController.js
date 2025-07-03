@@ -1,5 +1,5 @@
 const Consultation = require('../models/consultation');
-
+const { sendNotification } = require('./notificationController');
 // POST /api/changestatus
 exports.changeStatus = async (req, res) => {
   const { consultationId, status } = req.body;
@@ -30,6 +30,21 @@ exports.changeStatus = async (req, res) => {
     }
 
     await consultation.save();
+
+
+    // Send notification to the doctor about the status change
+    await sendNotification(consultation.doctorId, {
+      type: 'message',  
+      title: 'Consultation Status Updated',
+      message: `The consultation with patient ID ${consultation.patientId} has been updated to ${status}. Please check your dashboard for details.`,
+    });
+    // Send notification to the patient about the status change
+    await sendNotification(consultation.patientId, {
+      type: 'message',  
+      title: 'Consultation Status Updated',
+      message: `Your consultation with Doctor ID. ${consultation.doctorId} has been updated to ${status}. Please check your dashboard for details.`,
+    });
+    
 
     return res.status(200).json({
       message: 'Consultation status updated successfully',

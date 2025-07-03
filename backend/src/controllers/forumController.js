@@ -1,6 +1,7 @@
 const ForumPost = require('../models/ForumPost');
 const ForumResponse = require('../models/ForumResponse');
 const User = require('../models/user');
+const {sendNotification} = require('./notificationController');
 
 // GET /api/forum/posts
 exports.getPosts = async (req, res) => {
@@ -77,6 +78,36 @@ exports.addResponse = async (req, res) => {
       postId,
       createdBy
     });
+
+    // Send notification to the post author
+    await sendNotification(post.createdBy, {
+      type: 'message',
+      title: 'New Response to Your Post',
+      message: `Your post has received a new response from ${req.user.firstName}.`,
+    });
+    // Send notification to the user who added the response
+    await sendNotification(createdBy, {
+      type: 'message',
+      title: 'Response Added',
+      message: `Your response has been added to the post successfully.`,
+    });
+    // Send notification to all users who have interacted with the post
+    const postResponses = await ForumResponse.findAll({
+      where: { postId },
+      attributes: ['createdBy']
+    });
+    const userIds = postResponses.map(response => response.createdBy);
+    userIds.push(post.createdBy); 
+    const uniqueUserIds = [...new Set(userIds)]; 
+    for (const userId of uniqueUserIds) {
+      if (userId !== createdBy) { 
+        await sendNotification(userId, {
+          type: 'message',
+          title: 'New Response to Post You Interacted With',
+          message: `A new response has been added to a post you interacted with.`,
+        });
+      }
+    }
 
     res.status(201).json(response);
   } catch (err) {

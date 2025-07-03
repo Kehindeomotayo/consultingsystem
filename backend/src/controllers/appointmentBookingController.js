@@ -1,17 +1,18 @@
 const { v4: uuidv4 } = require('uuid');
 const Consultation = require('../models/consultation');
+const { sendNotification } = require('./notificationController');
 
 exports.bookAppointment = async (req, res) => {
   try {
     const {
       doctorId,
       doctorUserId,
-      doctorName, 
+      doctorName,
       appointmentDateTime,
       timeRange,
     } = req.body;
 
-    const user = req.user; 
+    const user = req.user;
 
     if (!user || !user.id) {
       return res.status(401).json({ error: 'Unauthorized' });
@@ -29,6 +30,22 @@ exports.bookAppointment = async (req, res) => {
       scheduledAt: new Date(appointmentDateTime),
       notes: `Scheduled time range: ${timeRange}`
     });
+
+    // Send notification to the doctor
+
+    await sendNotification(doctorUserId, {
+      type: 'message',
+      title: 'New Appointment Booking',
+      message: `You have a new appointment booked with ${user.email} on ${newConsultation.scheduledAt.toLocaleString()}.`
+    });
+    // Send notification to the patient
+    const userpatient = user.id;
+    await sendNotification(userpatient, {
+      type: 'message',
+      title: 'Appointment Confirmation',
+      message: `Your appointment with Dr. ${doctorName} has been successfully booked for ${newConsultation.scheduledAt.toLocaleString()}.`
+    });
+
 
     return res.status(201).json({
       message: '✅ Appointment booked successfully',
