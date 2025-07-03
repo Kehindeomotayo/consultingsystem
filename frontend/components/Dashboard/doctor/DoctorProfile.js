@@ -1,13 +1,13 @@
 'use client';
+
 import Image from 'next/image';
-import { FileText, Book, Stethoscope, User, GraduationCap, Briefcase, Hospital } from 'lucide-react';
+import { FileText, Book, Stethoscope, User, GraduationCap, Briefcase, Hospital, Phone, Mail, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 
 export default function DoctorProfile() {
     const userData = useAuthStore((state) => state.user);
     const user = userData?.profile ? userData.profile : userData;
-
 
     if (!user) {
         return <div className="p-6 text-red-500">User not authenticated.</div>;
@@ -40,25 +40,10 @@ export default function DoctorProfile() {
                         <p className="text-sm opacity-90">Doctor ID: #{user.id?.slice(0, 6) || "N/A"}</p>
                     </div>
                 </div>
-                <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Consultations</p>
-                        <p className="text-lg font-semibold text-gray-800">230</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Appointments</p>
-                        <p className="text-lg font-semibold text-gray-800">58</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Patients</p>
-                        <p className="text-lg font-semibold text-gray-800">120</p>
-                    </div>
-                </div>
             </div>
 
-            {/* Main Content Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left Sidebar */}
+                {/* Left Column */}
                 <div className="space-y-6">
                     {/* Bio */}
                     <div className="bg-white rounded-xl shadow-md p-5">
@@ -74,7 +59,6 @@ export default function DoctorProfile() {
                             <p className="text-gray-500">No bio information provided</p>
                         )}
                     </div>
-
 
                     {/* Specialization */}
                     <div className="bg-white rounded-xl shadow-md p-5">
@@ -93,7 +77,7 @@ export default function DoctorProfile() {
                         </ul>
                     </div>
 
-                    {/* Years of Experience */}
+                    {/* Experience */}
                     <div className="bg-white rounded-xl shadow-md p-5">
                         <div className="flex items-center mb-3">
                             <Briefcase className="mr-2 text-blue-600" size={20} />
@@ -107,7 +91,8 @@ export default function DoctorProfile() {
                             )}
                         </div>
                     </div>
-                    {/* Education Card */}
+
+                    {/* Education */}
                     <div className="bg-white rounded-xl shadow-md p-6">
                         <div className="flex items-center mb-4">
                             <GraduationCap className="mr-2 text-blue-600" size={20} />
@@ -121,12 +106,11 @@ export default function DoctorProfile() {
                             <p className="text-gray-500">No education information provided</p>
                         )}
                     </div>
-
                 </div>
 
-                {/* Right Panel */}
+                {/* Right Column */}
                 <div className="lg:col-span-2 space-y-6">
-                    {/* Professional Information Card */}
+                    {/* Professional Info */}
                     <div className="bg-white rounded-xl shadow-md p-6">
                         <h4 className="text-xl font-semibold text-gray-800 mb-4">Professional Information</h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
@@ -136,7 +120,7 @@ export default function DoctorProfile() {
                                     height={112}
                                     src={avatarUrl}
                                     alt="Doctor Avatar"
-                                    className="w-30 h-30 rounded-full border-4 border-white shadow-md object-cover"
+                                    className="w-28 h-28 rounded-full border-4 border-white shadow-md object-cover"
                                 />
                             </div>
                             <div>
@@ -170,9 +154,7 @@ export default function DoctorProfile() {
                         </div>
                     </div>
 
-
-
-                    {/* Hospital Affiliation Card */}
+                    {/* Hospital Affiliation */}
                     <div className="bg-white rounded-xl shadow-md p-6">
                         <div className="flex items-center mb-4">
                             <Hospital className="mr-2 text-blue-600" size={20} />
@@ -187,8 +169,33 @@ export default function DoctorProfile() {
                         )}
                     </div>
 
+                    {/* Reference Contacts */}
+                    <div className="bg-white rounded-xl shadow-md p-6">
+                        <div className="flex items-center mb-4">
+                            <UserRound className="mr-2 text-blue-600" size={20} />
+                            <h4 className="text-xl font-semibold text-gray-800">References</h4>
+                        </div>
+                        {[1, 2].map((i) => {
+                            const name = user[`referenceName${i}`];
+                            const email = user[`referenceEmail${i}`];
+                            const phone = user[`referencePhone${i}`];
+                            const hospital = user[`referenceHospital${i}`];
 
-                    {/* Edit Profile Button */}
+                            return (
+                                <div key={i} className="mb-4">
+                                    <h5 className="text-md font-semibold text-gray-700">Reference {i}</h5>
+                                    <ul className="text-gray-700 text-sm space-y-1 ml-4">
+                                        <li><strong>Name:</strong> {name || 'N/A'}</li>
+                                        <li><strong>Email:</strong> {email || 'N/A'}</li>
+                                        <li><strong>Phone:</strong> {phone || 'N/A'}</li>
+                                        <li><strong>Hospital:</strong> {hospital || 'N/A'}</li>
+                                    </ul>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Edit Button */}
                     <div className="text-center">
                         <Link
                             href="/dashboard/doctor/profile"
