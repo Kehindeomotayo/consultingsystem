@@ -4,7 +4,7 @@ const Consultation = require('../models/consultation');
 const Message = require('../models/message');
 const DoctorProfile = require('../models/doctorProfile');
 const { startOfToday } = require('date-fns');
-
+const { sendNotification } = require('./notificationController');
 
 exports.create = async (req, res) => {
     try {
@@ -38,6 +38,21 @@ exports.create = async (req, res) => {
             senderId: patientId,
             content: issue,
             type,
+        });
+
+        // sendNotification to the doctor if assigned
+        if (doctorId) {
+            await sendNotification(doctorId, {
+                type: 'message',
+                title: 'New Consultation Message',
+                message: `You have a new message from patient ID ${patientId} regarding consultation ID ${consultation.id}. Please check your dashboard for details.`,
+            });
+        }   
+        // sendNotification to the patient
+        await sendNotification(patientId, {
+            type: 'message',
+            title: 'Consultation Created',
+            message: `Your consultation has been created successfully. You can now send messages to your doctor.`,
         });
 
         res.status(201).json({
@@ -226,6 +241,19 @@ exports.updatePatientNotes = async (req, res) => {
         consultation.notes = notes;
         await consultation.save();
 
+        // Notify the patient about the updated notes
+        await sendNotification(consultation.patientId, {
+            type: 'message',
+            title: 'Consultation Notes Updated',
+            message: `Your consultation notes have been updated by Dr. ${req.user.doctorProfile.firstName} ${req.user.doctorProfile.lastName}. Please check your dashboard for details.`,
+        });
+        // Notify the doctor about the update
+        await sendNotification(req.user.id, {
+            type: 'message',
+            title: 'Notes Updated',
+            message: `You have successfully updated the notes for consultation ID ${consultation.id}.`,
+        });
+        
         res.status(200).json({ message: 'Notes updated successfully', consultation });
     } catch (error) {
         console.error('Error updating patient notes:', error);

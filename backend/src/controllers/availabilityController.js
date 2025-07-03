@@ -1,6 +1,7 @@
 const { Availability } = require('../models/availability');
 const Consultation  = require('../models/consultation');
 const { Op } = require('sequelize');
+const { sendNotification } = require('./notificationController');
 
 exports.setAvailability = async (req, res) => {
     const { doctorId, date, timeSlots } = req.body;
@@ -19,6 +20,12 @@ exports.setAvailability = async (req, res) => {
         const records = timeSlots.map((time) => ({ doctorId, date, time }));
         await Availability.bulkCreate(records);
 
+        await sendNotification(doctorId, {
+            type: 'message',
+            title: 'Availability Updated',
+            message: `Your availability for ${date} has been updated.`
+        });
+        
         return res.status(201).json({ success: true, message: 'Availability saved' });
     } catch (error) {
         console.error('Error saving availability:', error);
