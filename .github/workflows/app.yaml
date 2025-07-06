@@ -148,7 +148,7 @@ jobs:
     needs: [hurl-api-tests]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
-    environment: dev
+    environment: stage
     env:
       ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
       ECR_REPO_BACKEND: ${{ secrets.ECR_REPO_BACKEND }}
@@ -252,7 +252,7 @@ jobs:
     needs: [docker-build]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
-    environment: dev
+    environment: stage
     env:
       ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
       ECR_REPO_BACKEND: ${{ secrets.ECR_REPO_BACKEND }}
@@ -346,7 +346,7 @@ jobs:
     needs: [deploy-dev-stage]
     if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
-    environment: dev
+    environment: stage
     env:
       ECR_REPO_FRONTEND: ${{ secrets.DEV_FRONTEND_ALB_URL }}
       ECR_REPO_BACKEND: ${{ secrets.DEV_BACKEND_ALB_URL }}
@@ -536,5 +536,3 @@ jobs:
           aws ecs wait services-stable \
             --cluster ${{ secrets.ECS_CLUSTER }} \
             --services ${{ secrets.ECS_SERVICE_BACKEND }}
-
-#
