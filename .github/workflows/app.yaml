@@ -146,7 +146,7 @@ jobs:
     name: Build-Push & Scan Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: startsWith(github.event.ref, 'refs/heads/dev')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
     env:
@@ -246,13 +246,211 @@ jobs:
           docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
-  deploy-dev-stage:
-    name: Deploy to Dev/Stage
+  docker-build:
+    name: Build-Push & Scan Docker Images
+    runs-on: ubuntu-latest
+    needs: [hurl-api-tests]
+    if: startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: stage
+    env:
+      ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ secrets.ECR_REPO_BACKEND }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Images
+        run: |
+          echo "Building frontend Docker image..."
+          docker build -t frontend:${GITHUB_SHA::8} -f frontend/Dockerfile frontend/
+          
+          echo "Building backend Docker image..."
+          docker build -t backend:${GITHUB_SHA::8} -f backend/Dockerfile backend/
+          
+          # Verify images were created
+          docker images | grep -E "(frontend|backend)"
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+          sudo mv ./bin/trivy /usr/local/bin/
+ 
+      - name: Run Trivy Container Image Scan
+        run: |
+          echo "Scanning Frontend Image..." > trivy-scan-results.txt
+          trivy image --severity HIGH,CRITICAL --format table --output trivy-frontend-results.txt frontend:${GITHUB_SHA::8}
+          cat trivy-frontend-results.txt >> trivy-scan-results.txt
+          
+          echo -e "\n\nScanning Backend Image..." >> trivy-scan-results.txt
+          trivy image --severity HIGH,CRITICAL --format table --output trivy-backend-results.txt backend:${GITHUB_SHA::8}
+          cat trivy-backend-results.txt >> trivy-scan-results.txt
+          
+          # Display results in console
+          echo "=== FRONTEND IMAGE SCAN RESULTS ==="
+          cat trivy-frontend-results.txt
+          echo "=== BACKEND IMAGE SCAN RESULTS ==="
+          cat trivy-backend-results.txt
+
+      - name: Upload Trivy scan results as artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-container-scans
+          path: |
+            trivy-scan-results.txt
+            trivy-frontend-results.txt
+            trivy-backend-results.txt
+          
+      - name: Run Snyk to check Docker images for vulnerabilities
+        if: env.SNYK_TOKEN != ''
+        run: |
+          if [ -n "${{ secrets.SNYK_TOKEN }}" ]; then
+            echo "Running Snyk scans..." > snyk-results.txt
+            
+            echo "Frontend Snyk Results:" >> snyk-results.txt
+            docker run --rm -v $(pwd):/project -w /project \
+              -e SNYK_TOKEN=${{ secrets.SNYK_TOKEN }} \
+              snyk/snyk:docker test --docker frontend:${GITHUB_SHA::8} --severity-threshold=high >> snyk-results.txt || true
+              
+            echo -e "\n\nBackend Snyk Results:" >> snyk-results.txt
+            docker run --rm -v $(pwd):/project -w /project \
+              -e SNYK_TOKEN=${{ secrets.SNYK_TOKEN }} \
+              snyk/snyk:docker test --docker backend:${GITHUB_SHA::8} --severity-threshold=high >> snyk-results.txt || true
+          else
+            echo "SNYK_TOKEN not set, skipping Snyk scan"
+          fi
+
+      - name: Upload Snyk results
+        uses: actions/upload-artifact@v4
+        if: always() && env.SNYK_TOKEN != ''
+        with:
+          name: snyk-scan-results
+          path: snyk-results.txt
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+         
+      - name: Push Docker Images to ECR
+        run: |
+          # Push frontend image
+          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}
+          echo "frontend image pushed"
+          
+          # Push backend image
+          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
+          echo "backend image pushed"
+
+  deploy-dev:
+    name: Deploy to Dev
     runs-on: ubuntu-latest
     needs: [docker-build]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    if: startsWith(github.event.ref, 'refs/heads/dev')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
+      ECR_REPO_BACKEND: ${{ secrets.ECR_REPO_BACKEND }}
+      ECS_TASK_DEFINITION_FRONTEND: ${{ secrets.ECS_TASK_DEFINITION_FRONTEND }}
+      ECS_TASK_DEFINITION_BACKEND: ${{ secrets.ECS_TASK_DEFINITION_BACKEND }}
+      ECS_CLUSTER: ${{ secrets.ECS_CLUSTER }}
+      ECS_SERVICE_FRONTEND: ${{ secrets.ECS_SERVICE_FRONTEND }}
+      ECS_SERVICE_BACKEND: ${{ secrets.ECS_SERVICE_BACKEND }}
+      TASK_EXECUTION_ROLE: ${{ secrets.TASK_EXECUTION_ROLE }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.ASSUME_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Update Frontend ECS Task Definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            > frontend-task-definition.json
+
+          CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' frontend-task-definition.json)
+
+          UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
+            jq --arg IMAGE "${{ env.ECR_REPO_FRONTEND }}:${GITHUB_SHA::8}" \
+            'map(if .name == "frontend" then .image = $IMAGE else . end)')
+
+          NEW_TASK_DEF=$(aws ecs register-task-definition \
+            --family ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+            --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
+            --requires-compatibilities FARGATE \
+            --network-mode awsvpc \
+            --cpu 1024 \
+            --memory 2048 \
+            --execution-role-arn ${{ env.TASK_EXECUTION_ROLE }})
+
+          NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
+
+          aws ecs update-service \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE_FRONTEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }}:$NEW_REVISION \
+            --desired-count 1
+
+      - name: Update Backend ECS Task Definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            > backend-task-definition.json
+
+          CONTAINER_DEFINITIONS=$(jq '.taskDefinition.containerDefinitions' backend-task-definition.json)
+
+          UPDATED_CONTAINER_DEFINITIONS=$(echo "$CONTAINER_DEFINITIONS" | \
+            jq --arg IMAGE "${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}" \
+            'map(if .name == "backend" then .image = $IMAGE else . end)')
+
+          NEW_TASK_DEF=$(aws ecs register-task-definition \
+            --family ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+            --container-definitions "$UPDATED_CONTAINER_DEFINITIONS" \
+            --requires-compatibilities FARGATE \
+            --network-mode awsvpc \
+            --cpu 1024 \
+            --memory 2048 \
+            --execution-role-arn ${{ env.TASK_EXECUTION_ROLE }})
+
+          NEW_REVISION=$(echo "$NEW_TASK_DEF" | jq -r '.taskDefinition.revision')
+
+          aws ecs update-service \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE_BACKEND }} \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }}:$NEW_REVISION \
+            --desired-count 1
+
+      - name: Wait for deployments
+        run: |
+          aws ecs wait services-stable \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE_FRONTEND }}
+          
+          aws ecs wait services-stable \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE_BACKEND }}
+
+  deploy-stage:
+    name: Deploy to Stage
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    if: startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: stage
     env:
       ECR_REPO_FRONTEND: ${{ secrets.ECR_REPO_FRONTEND }}
       ECR_REPO_BACKEND: ${{ secrets.ECR_REPO_BACKEND }}
@@ -343,10 +541,63 @@ jobs:
   post-deployment-security:
     name: Post-Deployment Security Tests
     runs-on: ubuntu-latest
-    needs: [deploy-dev-stage]
-    if: startsWith(github.event.ref, 'refs/heads/dev') || startsWith(github.event.ref, 'refs/heads/stage')
+    needs: [deploy-dev]
+    if: startsWith(github.event.ref, 'refs/heads/dev')
     #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
     environment: dev
+    env:
+      ECR_REPO_FRONTEND: ${{ secrets.DEV_FRONTEND_ALB_URL }}
+      ECR_REPO_BACKEND: ${{ secrets.DEV_BACKEND_ALB_URL }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Hurl via dpkg
+        run: |
+          sudo dpkg -i hurl.deb || sudo apt-get install -f -y
+
+      - name: Determine target URLs
+        id: target
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/dev" ]]; then
+            echo "frontend_url=${{ secrets.DEV_FRONTEND_ALB_URL }}" >> $GITHUB_OUTPUT
+            echo "backend_url=${{ secrets.DEV_BACKEND_ALB_URL }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/stage" ]]; then
+            echo "frontend_url=${{ secrets.DEV_FRONTEND_ALB_URL }}" >> $GITHUB_OUTPUT
+            echo "backend_url=${{ secrets.DEV_BACKEND_ALB_URL }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Post-deployment smoke tests
+        run: |
+          # Test frontend
+          curl -f ${{ steps.target.outputs.frontend_url }}/ || curl -f ${{ steps.target.outputs.frontend_url }} || echo "Frontend is accessible"
+          
+          # Test backend
+          curl -f ${{ steps.target.outputs.backend_url }}/health || curl -f ${{ steps.target.outputs.backend_url }} || echo "Backend is accessible"
+
+      - name: Post-deployment security scan (Frontend)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ steps.target.outputs.frontend_url }}
+          cmd_options: '-a -I'
+          artifact_name: 'zap-frontend-scan-${{ github.run_number }}'
+        continue-on-error: true
+
+      - name: Post-deployment security scan (Backend)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ steps.target.outputs.backend_url }}
+          cmd_options: '-a -I'
+          artifact_name: 'zap-backend-scan-${{ github.run_number }}'
+        continue-on-error: true
+
+  post-deployment-security:
+    name: Post-Deployment Security Tests
+    runs-on: ubuntu-latest
+    needs: [deploy-stage]
+    if: startsWith(github.event.ref, 'refs/heads/stage')
+    #if: github.event_name == 'pull_request' && (startsWith(github.base_ref, 'dev') || startsWith(github.base_ref, 'stage'))
+    environment: stage
     env:
       ECR_REPO_FRONTEND: ${{ secrets.DEV_FRONTEND_ALB_URL }}
       ECR_REPO_BACKEND: ${{ secrets.DEV_BACKEND_ALB_URL }}
