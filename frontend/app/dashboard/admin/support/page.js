@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/useToast';
 import { authFetch } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const STATUS_MAP = {
     open: { label: 'Open', color: 'bg-orange-100 text-orange-800' },
@@ -282,7 +283,7 @@ export default function SupportDashboard() {
                                                     asChild
                                                     className="cursor-pointer"
                                                 >
-                                                    <a href={`/dashboard/admin/support/tickets/${ticket.id}`}>View</a>
+                                                    <Link href={`/dashboard/admin/support/tickets/${ticket.id}`}>View</Link>
                                                 </Button>
                                             </div>
                                         </TableCell>

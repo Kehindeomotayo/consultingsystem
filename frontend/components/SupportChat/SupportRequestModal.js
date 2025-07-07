@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/useToast';
+import { useAuthStore } from '@/stores/authStore';
+
 
 const SUPPORT_CATEGORIES = [
     { label: 'Technical Issue', value: 'technical' },
@@ -27,6 +29,8 @@ export default function SupportRequestModal({ isOpen, onClose }) {
         description: ''
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const user = useAuthStore((state) => state.user);
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -46,7 +50,18 @@ export default function SupportRequestModal({ isOpen, onClose }) {
                         variant: 'default'
                     });
                     onClose();
-                    router.push(`/support/tickets/${response.ticketId}`);
+                    let routePrefix = '/support'; // default
+
+                    if (user?.role === 'pharmacy') {
+                        routePrefix = '/dashboard/pharmacy/support';
+                    } else if (user?.role === 'lab') {
+                        routePrefix = '/dashboard/lab/support';
+                    } else if (user?.role === 'doctor') {
+                        routePrefix = '/dashboard/doctor/support';
+                    } else if (user?.role === 'patient') {
+                        routePrefix = '/dashboard/patient/support';
+                    }
+                    router.push(`${routePrefix}/tickets/${response.ticketId}`);
                 } else {
                     toast({
                         title: 'Error',
