@@ -142,7 +142,7 @@ jobs:
             kill $(cat app.pid) || true
           fi
 
-  docker-build:
+  docker-build-dev:
     name: Build-Push & Scan Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
@@ -246,7 +246,7 @@ jobs:
           docker push ${{ env.ECR_REPO_BACKEND }}:${GITHUB_SHA::8}
           echo "backend image pushed"
 
-  docker-build:
+  docker-build-stage:
     name: Build-Push & Scan Docker Images
     runs-on: ubuntu-latest
     needs: [hurl-api-tests]
