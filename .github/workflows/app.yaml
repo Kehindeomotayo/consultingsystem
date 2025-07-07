@@ -713,11 +713,11 @@ jobs:
       - name: Push Docker Images to ECR for Prod
         run: |
           # Push frontend image
-          docker tag frontend:${{ github.ref_name }} ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
+          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
           docker push ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
           
           # Push backend image
-          docker tag backend:${{ github.ref_name }} ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
+          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
           docker push ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
  
       - name: Update Frontend ECS Task Definition for Prod
