@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 3001
 
 # Start the server
-CMD ["sh", "-c", "npx sequelize-cli db:migrate:status | grep 'down' && npx sequelize-cli db:migrate && npx sequelize-cli db:seed:all || echo 'No new migrations' && node src/server.js"]
+CMD ["sh", "-c", "npx sequelize-cli db:migrate && npx sequelize-cli db:seed:all && node src/server.js"]
