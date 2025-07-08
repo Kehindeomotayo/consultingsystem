@@ -11,11 +11,22 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'http',
-        hostname: process.env.BACKEND_IMAGE_HOST || 'localhost',
-        port: process.env.BACKEND_IMAGE_PORT || '3001',
-        pathname: '/uploads/avatars/**',
+        protocol: 'https',
+        hostname: 'docs-cv-uploads.s3.eu-west-1.amazonaws.com',
+        pathname: '/**',
       },
+      ...(
+        process.env.NODE_ENV === 'development'
+          ? [
+            {
+              protocol: 'http',
+              hostname: 'localhost',
+              port: '3001',
+              pathname: '/uploads/avatars/**',
+            },
+          ]
+          : []
+      ),
     ],
   },
 };
