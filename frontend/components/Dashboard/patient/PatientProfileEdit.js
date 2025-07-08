@@ -50,7 +50,7 @@ export default function PatientProfileEdit() {
 
     const getAvatarUrl = (avatarPath) => {
         if (!avatarPath) return '/images/patient1.jpg';
-        if (avatarPath.startsWith('http')) return avatarPath;
+        if (avatarPath.startsWith('https')) return avatarPath;
         return `${process.env.NEXT_PUBLIC_BACKEND_URL}${avatarPath}`;
     };
 

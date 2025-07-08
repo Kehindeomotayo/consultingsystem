@@ -16,6 +16,11 @@ const nextConfig = {
         port: process.env.BACKEND_IMAGE_PORT || '3001',
         pathname: '/uploads/avatars/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'docs-cv-uploads.s3.eu-west-1.amazonaws.com',
+        pathname: '/**',
+      }
     ],
   },
 };
