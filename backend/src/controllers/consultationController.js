@@ -245,7 +245,7 @@ exports.updatePatientNotes = async (req, res) => {
         await sendNotification(consultation.patientId, {
             type: 'message',
             title: 'Consultation Notes Updated',
-            message: `Your consultation notes have been updated by Dr. ${req.user.doctorProfile.firstName} ${req.user.doctorProfile.lastName}. Please check your dashboard for details.`,
+            message: `Your consultation notes have been updated. Please check your dashboard for details.`,
         });
         // Notify the doctor about the update
         await sendNotification(req.user.id, {

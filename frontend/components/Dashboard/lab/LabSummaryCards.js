@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
+import { FileText, Clock, CheckCircle } from 'lucide-react';
 
 export default function LabSummaryCards() {
   const user = useAuthStore((state) => state.user);
@@ -43,9 +45,9 @@ export default function LabSummaryCards() {
 
   const colors = ['bg-blue-500', 'bg-yellow-500', 'bg-green-500'];
   const labels = [
-    { key: 'total', label: 'Total Tests' },
-    { key: 'pending', label: 'Pending Results' },
-    { key: 'completed', label: 'Completed Tests' },
+    { key: 'total', label: 'Total Tests', name: 'test-results', icon: FileText },
+    { key: 'pending', label: 'Pending Results', name: 'test-results', icon: Clock },
+    { key: 'completed', label: 'Completed Tests', name: 'test-results', icon: CheckCircle },
   ];
 
   if (loading) {
@@ -58,15 +60,22 @@ export default function LabSummaryCards() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {labels.map((item, index) => (
-        <div
-          key={item.key}
-          className={`text-white rounded-lg shadow p-4 ${colors[index % colors.length]}`}
-        >
-          <h3 className="text-sm opacity-80">{item.label}</h3>
-          <p className="text-2xl font-bold">{stats[item.key]}</p>
-        </div>
-      ))}
+      {labels.map((item, index) => {
+        const Icon = item.icon;
+        return (
+          <Link href={`/dashboard/lab/${item.name}`} key={item.key}>
+            <div
+              className={`text-white rounded-lg shadow p-4 cursor-pointer transition hover:scale-105 ${colors[index % colors.length]}`}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Icon className="w-5 h-5 opacity-90" />
+                <h3 className="text-sm opacity-80">{item.label}</h3>
+              </div>
+              <p className="text-2xl font-bold">{stats[item.key]}</p>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

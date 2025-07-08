@@ -25,6 +25,7 @@ export default function DoctorConsultationWindow() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedConsultation, setSelectedConsultation] = useState(null);
+  const [message, setMessage] = useState(null);
   const [notesModal, setNotesModal] = useState(null);
   const [moreActionsModal, setMoreActionsModal] = useState(null);
   const [noteContent, setNoteContent] = useState('');
@@ -80,15 +81,26 @@ export default function DoctorConsultationWindow() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: notesModal.id, notes: noteContent }),
       });
-      if (!res.ok) throw new Error('Failed to update notes');
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Failed to update notes');
+
+      // Update notes in the local state
       setConsultations((prev) =>
         prev.map((c) => (c.id === notesModal.id ? { ...c, notes: noteContent } : c))
       );
-      setNotesModal(null);
+
+      setMessage('Notes saved successfully.');
+      setTimeout(() => {
+        setNotesModal(null);
+        setMessage(null);
+      }, 1500);
     } catch (err) {
-      console.error('Error saving notes:', err);
+      setMessage(err.message || 'Failed to save notes.');
+      setTimeout(() => setMessage(null), 3000);
     }
   };
+
 
   const getBorderStyle = (status) => {
     switch (status) {
@@ -210,6 +222,14 @@ export default function DoctorConsultationWindow() {
             <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setNotesModal(null)}>&times;</button>
             <h3 className="text-lg font-semibold mb-4">Add Notes</h3>
             <textarea value={noteContent} onChange={(e) => setNoteContent(e.target.value)} rows={6} className="w-full border p-2 rounded text-sm" />
+            {message && (
+              <p
+                className={`text-sm mt-2 ${message.toLowerCase().includes('success') ? 'text-green-600' : 'text-red-600'
+                  }`}
+              >
+                {message}
+              </p>
+            )}
             <div className="mt-4 flex justify-end">
               <button onClick={saveNotes} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Save Notes</button>
             </div>
