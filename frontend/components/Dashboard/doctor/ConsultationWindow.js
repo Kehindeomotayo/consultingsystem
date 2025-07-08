@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, Pencil, Settings, Video, CalendarX, Clock } from 'lucide-react';
+import { Eye, Pencil, Settings, Video, CalendarX, Clock, PhoneCall } from 'lucide-react';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
@@ -32,6 +32,9 @@ export default function DoctorConsultationWindow() {
   const [activeTab, setActiveTab] = useState('prescribe');
   const [viewPrescriptionsModal, setViewPrescriptionsModal] = useState(null);
   const [viewLabTestsModal, setViewLabTestsModal] = useState(null);
+  const [callOutModal, setCallOutModal] = useState(null);
+  const [callOutMessage, setCallOutMessage] = useState('');
+
 
   const { socket } = useSocket();
   const user = useAuthStore((state) => state.user);
@@ -133,6 +136,29 @@ export default function DoctorConsultationWindow() {
     }
   };
 
+  const handleDoctorCallOut = async () => {
+    try {
+      const res = await fetch('/api/callouts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          consultationId: callOutModal.id,
+          message: callOutMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send call out');
+
+      alert('Call out sent to patient successfully.');
+      setCallOutModal(null);
+      setCallOutMessage('');
+    } catch (err) {
+      alert(err.message || 'Something went wrong while sending the call out.');
+    }
+  };
+
+
   return (
     <div className="bg-white p-4 rounded shadow-md">
       <h2 className="text-xl font-semibold mb-4">Your Consultations</h2>
@@ -186,6 +212,17 @@ export default function DoctorConsultationWindow() {
 
                 <div className="flex gap-2 mt-3">
                   <button onClick={() => setSelectedConsultation(consultation)} className="p-2 bg-indigo-100 rounded-full hover:bg-indigo-200" title="View Details"><Eye className="w-5 h-5 text-indigo-600" /></button>
+                  <button
+                    onClick={() => {
+                      setCallOutModal(consultation);
+                      setCallOutMessage('');
+                    }}
+                    className="p-2 bg-orange-100 rounded-full hover:bg-orange-200"
+                    title="Send Call Out"
+                  >
+                    <PhoneCall className="w-5 h-5 text-orange-600" />
+                  </button>
+
                   <button onClick={() => openNotesModal(consultation)} className="p-2 bg-green-100 rounded-full hover:bg-green-200" title="Add Notes"><Pencil className="w-5 h-5 text-green-600" /></button>
                   <button onClick={() => { setMoreActionsModal(consultation); setActiveTab('prescribe'); }} className="p-2 bg-purple-100 rounded-full hover:bg-purple-200" title="More Actions"><Settings className="w-5 h-5 text-purple-600" /></button>
                   <button onClick={() => startVideoCall(consultation)} className="p-2 bg-blue-100 rounded-full hover:bg-blue-200" title="Start Video Call"><Video className="w-5 h-5 text-blue-600" /></button>
@@ -302,6 +339,45 @@ export default function DoctorConsultationWindow() {
           </div>
         </div>
       )}
+
+      {callOutModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+              onClick={() => setCallOutModal(null)}
+            >
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-3">Send Doctor Call Out</h3>
+            <p className="text-sm text-gray-600 mb-2">
+              Send a notification to the patient requesting a call out.
+            </p>
+            <textarea
+              value={callOutMessage}
+              onChange={(e) => setCallOutMessage(e.target.value)}
+              placeholder="Optional message or instructions for the patient..."
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
+              rows={4}
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300"
+                onClick={() => setCallOutModal(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 text-sm bg-orange-600 text-white rounded hover:bg-orange-700"
+                onClick={handleDoctorCallOut}
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
     </div>
   );
