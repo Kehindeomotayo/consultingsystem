@@ -117,7 +117,7 @@ export default function LabProfile() {
             <h4 className="text-xl font-semibold text-gray-800 mb-4">Lab Information</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
               <div className="relative left-6">
-                <Image
+                <img
                   width={112}
                   height={112}
                   src={user.avatar || "/images/lab-default.png"}

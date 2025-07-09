@@ -97,12 +97,12 @@ export const useUpdateAvatar = () => {
                 credentials: 'include'
             });
 
-            console.log(dbResponse);
-
             if (!dbResponse.ok) {
                 const error = await dbResponse.json()
                 throw new Error(error.message || 'Avatar update failed')
             }
+
+            console.log(dbResponse.json());
 
             const data = await dbResponse.json();
             return data;

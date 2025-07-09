@@ -71,7 +71,7 @@ export default function PharmacyProfile() {
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Pharmacy Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
-              <Image
+              <img
                 width={112}
                 height={112}
                 src="/images/patient3.jpg"
@@ -96,7 +96,7 @@ export default function PharmacyProfile() {
               <p className="font-medium text-gray-600">Location</p>
               <p>{address || "N/A"}</p>
             </div>
-           
+
             <div>
               <p className="font-medium text-gray-600">License No.</p>
               <p>{licenseNumber || "N/A"}</p>
@@ -108,7 +108,7 @@ export default function PharmacyProfile() {
             >
               <User className="inline mr-2" /> Edit Profile
             </Link>
-            
+
           </div>
         </div>
       </div>
