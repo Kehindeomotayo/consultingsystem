@@ -1,0 +1,15 @@
+const express = require('express');
+const router = express.Router();
+const { protect } = require('../middleware/auth');
+const consultationController = require('../controllers/consultationController');
+
+// Send a callout (either doctor or patient)
+router.post('/:consultationId/callout', protect, consultationController.sendCallout);
+
+// Get callout details for a consultation
+router.get('/:consultationId/callout', protect, consultationController.getCallout);
+
+// Respond to a callout (accept/decline) — only the recipient
+router.patch('/:consultationId/callout/status', protect, consultationController.respondToCallout);
+
+module.exports = router;

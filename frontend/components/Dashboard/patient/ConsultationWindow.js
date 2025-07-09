@@ -15,6 +15,11 @@ export default function ConsultationWindow() {
   const [statusError, setStatusError] = useState('');
   const [callingOutConsultation, setCallingOutConsultation] = useState(null);
   const [callOutMessage, setCallOutMessage] = useState('');
+  const [callouts, setCallouts] = useState({});
+  const [respondingToCallout, setRespondingToCallout] = useState(null);
+  const [responseStatus, setResponseStatus] = useState('');
+  const [responseError, setResponseError] = useState('');
+
   const router = useRouter();
 
   const fetchConsultations = async () => {
@@ -25,7 +30,12 @@ export default function ConsultationWindow() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
-      setConsultations(Array.isArray(data) ? data : data.consultations || []);
+
+      const consultationsArray = Array.isArray(data) ? data : data.consultations || [];
+      // Fetch callouts in parallel
+      await Promise.all(consultationsArray.map(c => fetchCallout(c.id)));
+
+      setConsultations(consultationsArray);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -79,24 +89,45 @@ export default function ConsultationWindow() {
 
   const handleRequestCallOut = async () => {
     try {
-      const res = await fetch('/api/callouts', {
+      const res = await fetch(`/api/callouts/${callingOutConsultation.id}/callout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          consultationId: callingOutConsultation.id,
           message: callOutMessage,
         }),
       });
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to request call out');
+
       alert('Call out request sent successfully');
       setCallingOutConsultation(null);
       setCallOutMessage('');
     } catch (err) {
-      alert(err.message);
+      alert(err.message || 'Error sending call out request.');
     }
   };
+
+
+  const fetchCallout = async (consultationId) => {
+    try {
+      const res = await fetch(`/api/callouts/${consultationId}/callout`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      const data = await res.json();
+
+      if (res.ok && (data.calloutMessage || data.calloutStatus)) {
+        setCallouts(prev => ({ ...prev, [consultationId]: data }));
+      }
+    } catch (err) {
+      console.error(`Error fetching callout for ${consultationId}:`, err.message);
+    }
+  };
+
+
 
   const getStatusBorderColor = (status) => {
     switch (status) {
@@ -149,6 +180,13 @@ export default function ConsultationWindow() {
                     <p className="text-sm text-gray-500 mt-1">
                       Status: {consultation.status}
                     </p>
+                    {callouts[consultation.id]?.calloutMessage && (
+                      <div className="mt-2 text-sm text-purple-700 bg-purple-50 p-2 rounded">
+                        <p><strong>Callout:</strong> {callouts[consultation.id].calloutMessage}</p>
+                        <p><strong>Status:</strong> {callouts[consultation.id].calloutStatus}</p>
+                      </div>
+                    )}
+
                     <span
                       className={`inline-block text-xs px-2 py-1 mt-1 rounded-full font-medium ${timingColor}`}
                     >
@@ -191,6 +229,16 @@ export default function ConsultationWindow() {
                       >
                         <Home className="w-5 h-5 text-purple-600" />
                       </button>
+                      {/* to update so that patient will not respond to his/ her own */}
+                      {callouts[consultation.id].calloutMessage && callouts[consultation.id].createdBy !== 'patient' && (
+                        <button
+                          onClick={() => setRespondingToCallout(consultation)}
+                          className="p-2 bg-indigo-100 rounded-full hover:bg-indigo-200"
+                          title="Respond to Callout"
+                        >
+                          <NotebookPen className="w-5 h-5 text-indigo-600" />
+                        </button>
+                      )}
 
                       <button
                         onClick={() => {
@@ -292,6 +340,60 @@ export default function ConsultationWindow() {
           </div>
         </div>
       )}
+
+      {respondingToCallout && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setRespondingToCallout(null)}>
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-3">Respond to Callout</h3>
+            <p className="text-sm text-gray-600 mb-2">Choose how you want to respond:</p>
+            <select
+              value={responseStatus}
+              onChange={(e) => setResponseStatus(e.target.value)}
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
+            >
+              <option value="">-- Select Response --</option>
+              <option value="accepted">Accept Callout</option>
+              <option value="declined">Decline Callout</option>
+            </select>
+            {responseError && <p className="text-sm text-red-500 mb-2">{responseError}</p>}
+            <div className="flex justify-end gap-2">
+              <button className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300" onClick={() => setRespondingToCallout(null)}>Cancel</button>
+              <button
+                className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                onClick={async () => {
+                  if (!responseStatus) {
+                    setResponseError('Please select a response.');
+                    return;
+                  }
+
+                  try {
+                    const res = await fetch(`/api/callouts/${respondingToCallout.id}/callout/status`, {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ status: responseStatus }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to update callout status');
+                    alert('Response sent.');
+                    setRespondingToCallout(null);
+                    setResponseStatus('');
+                    fetchCallout(respondingToCallout.id);
+                  } catch (err) {
+                    setResponseError(err.message);
+                  }
+                }}
+              >
+                Submit Response
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
