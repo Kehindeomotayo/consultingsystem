@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 export default function AvailabilityForm({ doctorId, onClose }) {
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(null); // Now using Date object
   const [selectedSlots, setSelectedSlots] = useState([]);
-  const today = new Date().toISOString().split('T')[0];
-
   const slots = ['10:00', '12:00', '14:00', '16:00', '18:00'];
 
   const toggleSlot = (slot) => {
@@ -24,10 +24,12 @@ export default function AvailabilityForm({ doctorId, onClose }) {
         return;
       }
 
+      const formattedDate = date.toISOString().split('T')[0];
+
       const res = await fetch('/api/consultations/availability/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ doctorId, date, timeSlots: selectedSlots }),
+        body: JSON.stringify({ doctorId, date: formattedDate, timeSlots: selectedSlots }),
       });
 
       if (!res.ok) throw new Error('Failed to set availability');
@@ -43,12 +45,13 @@ export default function AvailabilityForm({ doctorId, onClose }) {
   return (
     <div>
       <label className="block text-sm font-medium mb-1">Select Date</label>
-      <input
-        type="date"
-        min={today}
-        value={date}
-        onChange={(e) => setDate(e.target.value)}
+      <DatePicker
+        selected={date}
+        onChange={(d) => setDate(d)}
+        minDate={new Date()}
+        placeholderText="Choose a date"
         className="w-full border px-3 py-2 rounded mb-4"
+        withPortal // improves mobile/iOS UX
       />
 
       <label className="block text-sm font-medium mb-2">Select Time Slots</label>
