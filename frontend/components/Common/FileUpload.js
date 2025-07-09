@@ -22,7 +22,7 @@ export default function FileUpload({
             setError('');
 
             // Step 1: Get signed URL
-            const signUrlRes = await authFetch('/api/profiles/uploads/sign-url', {
+            const signUrlRes = await fetch('/api/profiles/uploads/sign-url', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -30,6 +30,7 @@ export default function FileUpload({
                     fileType: file.type,
                     folder: name === 'cvUrl' ? 'cvs' : 'degrees'
                 }),
+                credentials: 'include'
             });
 
             if (!signUrlRes.ok) throw new Error('Failed to get signed URL');
@@ -42,12 +43,13 @@ export default function FileUpload({
                 headers: {
                     'Content-Type': file.type,
                 },
+                credentials: 'include'
             });
 
             if (!s3Res.ok) throw new Error('Failed to upload file to S3');
 
             // Step 3: Update profile in DB
-            const patchRes = await authFetch('/api/profiles/me', {
+            const patchRes = await fetch('/api/profiles/me', {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -55,6 +57,7 @@ export default function FileUpload({
                 body: JSON.stringify({
                     [name]: fileUrl
                 }),
+                credentials: 'include'
             });
 
             if (!patchRes.ok) throw new Error('Failed to save file URL');
