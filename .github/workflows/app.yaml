@@ -676,10 +676,10 @@ jobs:
       - name: Build Docker Images for Production
         run: |
           echo "Building frontend Docker image..."
-          docker build -t frontend:${GITHUB_SHA::8} -f frontend/Dockerfile frontend/
+          docker build -t frontend:${{ github.ref_name }} -f frontend/Dockerfile frontend/
           
           echo "Building backend Docker image..."
-          docker build -t backend:${GITHUB_SHA::8} -f backend/Dockerfile backend/
+          docker build -t backend:${{ github.ref_name }} -f backend/Dockerfile backend/
           
           # Verify images were created
           docker images | grep -E "(frontend|backend)"
@@ -713,11 +713,11 @@ jobs:
       - name: Push Docker Images to ECR for Prod
         run: |
           # Push frontend image
-          docker tag frontend:${GITHUB_SHA::8} ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
+          docker tag frontend:${{ github.ref_name }} ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
           docker push ${{ env.ECR_REPO_FRONTEND }}:${{ github.ref_name }}
           
           # Push backend image
-          docker tag backend:${GITHUB_SHA::8} ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
+          docker tag backend:${{ github.ref_name }} ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
           docker push ${{ env.ECR_REPO_BACKEND }}:${{ github.ref_name }}
  
       - name: Update Frontend ECS Task Definition for Prod
