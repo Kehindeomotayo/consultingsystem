@@ -30,7 +30,7 @@ const PRIORITY_MAP = {
     urgent: { label: 'Urgent', color: 'bg-red-100 text-red-800' }
 };
 
-export default function SupportDashboard() {
+export default function DoctorSupportDashboard() {
     const { toast } = useToast();
     const [tickets, setTickets] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
