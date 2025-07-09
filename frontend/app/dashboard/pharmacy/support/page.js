@@ -30,7 +30,7 @@ const PRIORITY_MAP = {
     urgent: { label: 'Urgent', color: 'bg-red-100 text-red-800' }
 };
 
-export default function SupportDashboard() {
+export default function PharmacySupportDashboard() {
     const { toast } = useToast();
     const [tickets, setTickets] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -150,7 +150,7 @@ export default function SupportDashboard() {
                                                     asChild
                                                     className="cursor-pointer"
                                                 >
-                                                    <Link href={`/dashboard/patient/support/tickets/${ticket.id}`}>View</Link>
+                                                    <Link href={`/dashboard/pharmacy/support/tickets/${ticket.id}`}>View</Link>
                                                 </Button>
                                             </div>
                                         </TableCell>

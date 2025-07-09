@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
-import { Stethoscope, CalendarClock, FileText, Bell } from 'lucide-react';
+import { Stethoscope, CalendarClock, FileText } from 'lucide-react';
 
 export default function PatientSummaryCards() {
   const user = useAuthStore((state) => state.user);
@@ -41,7 +42,6 @@ export default function PatientSummaryCards() {
           pendingTests: data.pending || 0,
           inProgressTests: data.inProgress || 0,
           completedTests: data.completed || 0,
-          
         });
       } catch (err) {
         console.error('Error fetching patient stats:', err);
@@ -55,12 +55,12 @@ export default function PatientSummaryCards() {
   }, [patientId]);
 
   const cardData = [
-    { label: 'Doctors Consulted', key: 'doctorsConsulted', icon: Stethoscope },
-    { label: 'Upcoming Appointments', key: 'upcomingAppointments', icon: CalendarClock },
-    { label: 'Pending Lab Tests', key: 'pendingTests', icon: FileText },
-    { label: 'In Progress Lab Tests', key: 'inProgressTests', icon: FileText },
-    { label: 'Completed Lab Tests', key: 'completedTests', icon: FileText },
-    { label: 'Medical Reports', key: 'completedReports', icon: FileText }
+    { name: 'doctors', label: 'Doctors Consulted', key: 'doctorsConsulted', icon: Stethoscope },
+    { name: 'appointments', label: 'Upcoming Appointments', key: 'upcomingAppointments', icon: CalendarClock },
+    { name: 'test-results', label: 'Pending Lab Tests', key: 'pendingTests', icon: FileText },
+    { name: 'test-results', label: 'In Progress Lab Tests', key: 'inProgressTests', icon: FileText },
+    { name: 'test-results', label: 'Completed Lab Tests', key: 'completedTests', icon: FileText },
+    { name: 'test-results', label: 'Medical Reports', key: 'completedReports', icon: FileText },
   ];
 
   const colors = [
@@ -69,7 +69,7 @@ export default function PatientSummaryCards() {
     'bg-orange-500',
     'bg-indigo-500',
     'bg-green-500',
-    'bg-purple-500'
+    'bg-purple-500',
   ];
 
   if (loading) return <p className="text-sm text-gray-500">Loading patient stats...</p>;
@@ -80,16 +80,17 @@ export default function PatientSummaryCards() {
       {cardData.map((item, index) => {
         const Icon = item.icon;
         return (
-          <div
-            key={item.key}
-            className={`text-white rounded-lg shadow p-4 ${colors[index % colors.length]}`}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <Icon className="w-5 h-5 opacity-90" />
-              <h3 className="text-sm opacity-80">{item.label}</h3>
+          <Link href={`/dashboard/patient/${item.name}`} key={item.key}>
+            <div
+              className={`text-white rounded-lg shadow p-4 cursor-pointer transition hover:scale-105 ${colors[index % colors.length]}`}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Icon className="w-5 h-5 opacity-90" />
+                <h3 className="text-sm opacity-80">{item.label}</h3>
+              </div>
+              <p className="text-2xl font-bold">{stats[item.key]}</p>
             </div>
-            <p className="text-2xl font-bold">{stats[item.key]}</p>
-          </div>
+          </Link>
         );
       })}
     </div>

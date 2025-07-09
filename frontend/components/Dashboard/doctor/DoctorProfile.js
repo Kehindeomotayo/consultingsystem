@@ -169,31 +169,7 @@ export default function DoctorProfile() {
                         )}
                     </div>
 
-                    {/* Reference Contacts */}
-                    <div className="bg-white rounded-xl shadow-md p-6">
-                        <div className="flex items-center mb-4">
-                            <UserRound className="mr-2 text-blue-600" size={20} />
-                            <h4 className="text-xl font-semibold text-gray-800">References</h4>
-                        </div>
-                        {[1, 2].map((i) => {
-                            const name = user[`referenceName${i}`];
-                            const email = user[`referenceEmail${i}`];
-                            const phone = user[`referencePhone${i}`];
-                            const hospital = user[`referenceHospital${i}`];
-
-                            return (
-                                <div key={i} className="mb-4">
-                                    <h5 className="text-md font-semibold text-gray-700">Reference {i}</h5>
-                                    <ul className="text-gray-700 text-sm space-y-1 ml-4">
-                                        <li><strong>Name:</strong> {name || 'N/A'}</li>
-                                        <li><strong>Email:</strong> {email || 'N/A'}</li>
-                                        <li><strong>Phone:</strong> {phone || 'N/A'}</li>
-                                        <li><strong>Hospital:</strong> {hospital || 'N/A'}</li>
-                                    </ul>
-                                </div>
-                            );
-                        })}
-                    </div>
+                    
 
                     {/* Edit Button */}
                     <div className="text-center">
