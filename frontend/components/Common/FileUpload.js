@@ -1,4 +1,3 @@
-// components/Common/FileUpload.tsx
 'use client';
 
 import { useState, useCallback } from 'react';
@@ -18,37 +17,59 @@ export default function FileUpload({
         const file = e.target.files?.[0];
         if (!file) return;
 
-        console.log(e.target)
-
         try {
             setIsUploading(true);
             setError('');
 
-            const formData = new FormData();
-            formData.append(name, file);
-
-            const route = name === 'cvUrl' ? '/api/profiles/uploads/cv' : '/api/profiles/uploads/degree';
-
-            const response = await authFetch(route, {
+            // Step 1: Get signed URL
+            const signUrlRes = await fetch('/api/profiles/uploads/sign-url', {
                 method: 'POST',
-                body: formData
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fileName: file.name,
+                    fileType: file.type,
+                    folder: name === 'cvUrl' ? 'cvs' : 'degrees'
+                }),
+                credentials: 'include'
             });
 
-            console.log('File upload response:', response);
+            if (!signUrlRes.ok) throw new Error('Failed to get signed URL');
+            const { uploadUrl, fileUrl } = await signUrlRes.json();
 
-            // if (!response.ok) {
-            //     throw new Error(await response.text());
-            // }
+            // Step 2: Upload to S3
+            const s3Res = await fetch(uploadUrl, {
+                method: 'PUT',
+                body: file,
+                headers: {
+                    'Content-Type': file.type,
+                },
+                credentials: 'include'
+            });
 
-            const { url } = await response.json();
-            onChange(url);
+            if (!s3Res.ok) throw new Error('Failed to upload file to S3');
+
+            // Step 3: Update profile in DB
+            const patchRes = await fetch('/api/profiles/me', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    [name]: fileUrl
+                }),
+                credentials: 'include'
+            });
+
+            if (!patchRes.ok) throw new Error('Failed to save file URL');
+
+            onChange(fileUrl);
         } catch (err) {
             console.error('Upload error:', err);
             setError(err.message || 'Failed to upload file');
         } finally {
             setIsUploading(false);
         }
-    }, [onChange, name]);
+    }, [name, onChange]);
 
     return (
         <div className="space-y-2">

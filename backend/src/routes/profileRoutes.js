@@ -59,7 +59,6 @@ router.post('/uploads/sign-url', protect, async (req, res) => {
 
 
 router.patch('/avatar', protect, uploadAvatar);
-router.patch('/uploads/cv', protect, upload.single('cvUrl'), uploadCv);
-router.patch('/uploads/degree', protect, upload.single('degreeCertificateUrl'), uploadDegree);
+router.patch('/me', protect, updateProfile);
 
 module.exports = router;
