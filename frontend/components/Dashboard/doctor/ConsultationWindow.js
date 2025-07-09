@@ -317,7 +317,7 @@ export default function DoctorConsultationWindow() {
               &times;
             </button>
 
-            <h3 className="text-lg font-semibold mb-3">Callout Request</h3>
+            <h3 className="text-lg font-semibold mb-3">Doctor Call Out Request</h3>
             <p className="text-sm text-gray-600 mb-2">Message:</p>
 
             <div className="bg-gray-100 p-3 rounded text-sm text-gray-800 mb-4">
