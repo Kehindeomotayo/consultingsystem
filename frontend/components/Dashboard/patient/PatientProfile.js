@@ -101,7 +101,7 @@ export default function PatientProfile() {
                     <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
-                            <Image
+                            <img
                                 src={avatarUrl}
                                 alt="Patient Avatar"
                                 width={120}

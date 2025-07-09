@@ -137,7 +137,7 @@ export default function PharmacyProfileEdit() {
       {/* Avatar */}
       <div className="mb-6 relative left-2">
         <div className="relative w-32 h-32">
-          <Image
+          <img
             src={avatar}
             alt="Pharmacy Avatar"
             fill
