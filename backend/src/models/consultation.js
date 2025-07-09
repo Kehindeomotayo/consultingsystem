@@ -56,6 +56,20 @@ const Consultation = sequelize.define('Consultation', {
         field: 'ended_at'
     },
     notes: DataTypes.TEXT,
+
+    // Doctor Call Out
+    calloutMessage: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        field: 'callout_message',
+    },
+    calloutStatus: {
+        type: DataTypes.ENUM('pending', 'accepted', 'declined'),
+        allowNull: true,
+        defaultValue: 'pending',
+        field: 'callout_status',
+    }
+
 }, {
     tableName: 'consultations',
     timestamps: true,

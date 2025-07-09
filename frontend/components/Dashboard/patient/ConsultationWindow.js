@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, NotebookPen, Video, CalendarX, Edit3 } from 'lucide-react';
+import { Eye, NotebookPen, Video, CalendarX, Edit3, Home } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function ConsultationWindow() {
@@ -13,6 +13,13 @@ export default function ConsultationWindow() {
   const [editingStatus, setEditingStatus] = useState(null);
   const [newStatus, setNewStatus] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [callingOutConsultation, setCallingOutConsultation] = useState(null);
+  const [callOutMessage, setCallOutMessage] = useState('');
+  const [callouts, setCallouts] = useState({});
+  const [respondingToCallout, setRespondingToCallout] = useState(null);
+  const [responseStatus, setResponseStatus] = useState('');
+  const [responseError, setResponseError] = useState('');
+
   const router = useRouter();
 
   const fetchConsultations = async () => {
@@ -23,7 +30,12 @@ export default function ConsultationWindow() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch consultations');
-      setConsultations(Array.isArray(data) ? data : data.consultations || []);
+
+      const consultationsArray = Array.isArray(data) ? data : data.consultations || [];
+      // Fetch callouts in parallel
+      await Promise.all(consultationsArray.map(c => fetchCallout(c.id)));
+
+      setConsultations(consultationsArray);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,9 +68,7 @@ export default function ConsultationWindow() {
     try {
       const res = await fetch('/api/changestatus', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
           consultationId: editingStatus.id,
@@ -71,24 +81,61 @@ export default function ConsultationWindow() {
 
       setEditingStatus(null);
       setNewStatus('');
-      fetchConsultations(); // Refresh list
+      fetchConsultations();
     } catch (err) {
       setStatusError(err.message);
     }
   };
 
+  const handleRequestCallOut = async () => {
+    try {
+      const res = await fetch(`/api/callouts/${callingOutConsultation.id}/callout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          message: callOutMessage,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to request call out');
+
+      alert('Call out request sent successfully');
+      setCallingOutConsultation(null);
+      setCallOutMessage('');
+    } catch (err) {
+      alert(err.message || 'Error sending call out request.');
+    }
+  };
+
+
+  const fetchCallout = async (consultationId) => {
+    try {
+      const res = await fetch(`/api/callouts/${consultationId}/callout`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      const data = await res.json();
+
+      if (res.ok && (data.calloutMessage || data.calloutStatus)) {
+        setCallouts(prev => ({ ...prev, [consultationId]: data }));
+      }
+    } catch (err) {
+      console.error(`Error fetching callout for ${consultationId}:`, err.message);
+    }
+  };
+
+
+
   const getStatusBorderColor = (status) => {
     switch (status) {
-      case 'active':
-        return 'border-green-500';
-      case 'completed':
-        return 'border-blue-500';
-      case 'pending':
-        return 'border-yellow-500';
-      case 'archived':
-        return 'border-gray-400';
-      default:
-        return 'border-gray-200';
+      case 'active': return 'border-green-500';
+      case 'completed': return 'border-blue-500';
+      case 'pending': return 'border-yellow-500';
+      case 'archived': return 'border-gray-400';
+      default: return 'border-gray-200';
     }
   };
 
@@ -113,9 +160,7 @@ export default function ConsultationWindow() {
           {consultations.map((consultation) => {
             const timing = getConsultationTiming(consultation.scheduledAt);
             const isPastDue = timing === 'Past Due';
-            const timingColor = isPastDue
-              ? 'bg-red-100 text-red-700'
-              : 'bg-green-100 text-green-700';
+            const timingColor = isPastDue ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700';
             const borderColor = getStatusBorderColor(consultation.status);
 
             return (
@@ -135,13 +180,20 @@ export default function ConsultationWindow() {
                     <p className="text-sm text-gray-500 mt-1">
                       Status: {consultation.status}
                     </p>
+                    {callouts[consultation.id]?.calloutMessage && (
+                      <div className="mt-2 text-sm text-purple-700 bg-purple-50 p-2 rounded">
+                        <p><strong>Callout:</strong> {callouts[consultation.id].calloutMessage}</p>
+                        <p><strong>Status:</strong> {callouts[consultation.id].calloutStatus}</p>
+                      </div>
+                    )}
+
                     <span
                       className={`inline-block text-xs px-2 py-1 mt-1 rounded-full font-medium ${timingColor}`}
                     >
                       {timing}
                     </span>
 
-                    <div className="flex gap-2 mt-3">
+                    <div className="flex gap-2 mt-3 flex-wrap">
                       <button
                         onClick={() => setSelectedConsultation(consultation)}
                         className="p-2 bg-blue-100 rounded-full hover:bg-blue-200"
@@ -160,15 +212,33 @@ export default function ConsultationWindow() {
 
                       <button
                         onClick={() => handleStartCall(consultation)}
-                        className={`p-2 rounded-full transition ${isPastDue
-                          ? 'bg-red-100 hover:bg-red-200'
-                          : 'bg-gray-100 cursor-not-allowed opacity-50'
-                          }`}
+                        className={`p-2 rounded-full transition ${isPastDue ? 'bg-red-100 hover:bg-red-200' : 'bg-gray-100 cursor-not-allowed opacity-50'}`}
                         title={isPastDue ? 'Start Video Call' : 'Available after scheduled time'}
                         disabled={!isPastDue}
                       >
                         <Video className="w-5 h-5 text-red-600" />
                       </button>
+
+                      <button
+                        onClick={() => {
+                          setCallingOutConsultation(consultation);
+                          setCallOutMessage('');
+                        }}
+                        className="p-2 bg-purple-100 rounded-full hover:bg-purple-200"
+                        title="Request Call Out"
+                      >
+                        <Home className="w-5 h-5 text-purple-600" />
+                      </button>
+                      {/* to update so that patient will not respond to his/ her own */}
+                      {callouts[consultation.id].calloutMessage && callouts[consultation.id].createdBy !== 'patient' && (
+                        <button
+                          onClick={() => setRespondingToCallout(consultation)}
+                          className="p-2 bg-indigo-100 rounded-full hover:bg-indigo-200"
+                          title="Respond to Callout"
+                        >
+                          <NotebookPen className="w-5 h-5 text-indigo-600" />
+                        </button>
+                      )}
 
                       <button
                         onClick={() => {
@@ -190,36 +260,19 @@ export default function ConsultationWindow() {
         </div>
       )}
 
-      {/* Modals */}
       {selectedConsultation && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
           <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
-            <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
-              onClick={() => setSelectedConsultation(null)}
-            >
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setSelectedConsultation(null)}>
               &times;
             </button>
             <h3 className="text-lg font-semibold mb-2">Consultation Details</h3>
             <div className="space-y-1 text-sm text-gray-700">
-              <p>
-                <strong>Doctor:</strong>{' '}
-                {selectedConsultation.doctor?.doctorProfile?.firstName}{' '}
-                {selectedConsultation.doctor?.doctorProfile?.lastName}
-              </p>
-              <p>
-                <strong>Email:</strong> {selectedConsultation.doctor?.email}
-              </p>
-              <p>
-                <strong>Date:</strong>{' '}
-                {new Date(selectedConsultation.scheduledAt).toLocaleString()}
-              </p>
-              <p>
-                <strong>Status:</strong> {selectedConsultation.status}
-              </p>
-              <p>
-                <strong>Type:</strong> {selectedConsultation.type}
-              </p>
+              <p><strong>Doctor:</strong> {selectedConsultation.doctor?.doctorProfile?.firstName} {selectedConsultation.doctor?.doctorProfile?.lastName}</p>
+              <p><strong>Email:</strong> {selectedConsultation.doctor?.email}</p>
+              <p><strong>Date:</strong> {new Date(selectedConsultation.scheduledAt).toLocaleString()}</p>
+              <p><strong>Status:</strong> {selectedConsultation.status}</p>
+              <p><strong>Type:</strong> {selectedConsultation.type}</p>
             </div>
           </div>
         </div>
@@ -228,17 +281,12 @@ export default function ConsultationWindow() {
       {viewingNotes && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
           <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
-            <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
-              onClick={() => setViewingNotes(null)}
-            >
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setViewingNotes(null)}>
               &times;
             </button>
             <h3 className="text-lg font-semibold mb-2">Doctor&apos;s Notes</h3>
             <div className="text-sm text-gray-700 whitespace-pre-wrap">
-              {viewingNotes.notes
-                ? viewingNotes.notes
-                : "No notes available for this consultation."}
+              {viewingNotes.notes ? viewingNotes.notes : "No notes available for this consultation."}
             </div>
           </div>
         </div>
@@ -247,14 +295,10 @@ export default function ConsultationWindow() {
       {editingStatus && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
           <div className="bg-white p-6 rounded shadow-lg max-w-sm w-full relative">
-            <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
-              onClick={() => setEditingStatus(null)}
-            >
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setEditingStatus(null)}>
               &times;
             </button>
             <h3 className="text-lg font-semibold mb-3">Change Status</h3>
-
             <label className="block text-sm font-medium text-gray-700 mb-1">Select new status</label>
             <select
               value={newStatus}
@@ -265,28 +309,91 @@ export default function ConsultationWindow() {
               <option value="active">Active</option>
               <option value="completed">Completed</option>
             </select>
-
-            {statusError && (
-              <p className="text-sm text-red-500 mt-1">{statusError}</p>
-            )}
-
+            {statusError && <p className="text-sm text-red-500 mt-1">{statusError}</p>}
             <div className="flex justify-end mt-4 gap-2">
-              <button
-                className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300"
-                onClick={() => setEditingStatus(null)}
-              >
-                Cancel
-              </button>
+              <button className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300" onClick={() => setEditingStatus(null)}>Cancel</button>
+              <button className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700" onClick={handleStatusChange}>Update</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {callingOutConsultation && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setCallingOutConsultation(null)}>
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-3">Request Doctor Call Out</h3>
+            <p className="text-sm text-gray-600 mb-2">You are requesting a doctor to visit your location in person.</p>
+            <textarea
+              value={callOutMessage}
+              onChange={(e) => setCallOutMessage(e.target.value)}
+              placeholder="Add any details or instructions for the doctor (optional)..."
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
+              rows={4}
+            />
+            <div className="flex justify-end gap-2">
+              <button className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300" onClick={() => setCallingOutConsultation(null)}>Cancel</button>
+              <button className="px-4 py-2 text-sm bg-purple-600 text-white rounded hover:bg-purple-700" onClick={handleRequestCallOut}>Send Request</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {respondingToCallout && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
+            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setRespondingToCallout(null)}>
+              &times;
+            </button>
+            <h3 className="text-lg font-semibold mb-3">Respond to Callout</h3>
+            <p className="text-sm text-gray-600 mb-2">Choose how you want to respond:</p>
+            <select
+              value={responseStatus}
+              onChange={(e) => setResponseStatus(e.target.value)}
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
+            >
+              <option value="">-- Select Response --</option>
+              <option value="accepted">Accept Callout</option>
+              <option value="declined">Decline Callout</option>
+            </select>
+            {responseError && <p className="text-sm text-red-500 mb-2">{responseError}</p>}
+            <div className="flex justify-end gap-2">
+              <button className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300" onClick={() => setRespondingToCallout(null)}>Cancel</button>
               <button
                 className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-                onClick={handleStatusChange}
+                onClick={async () => {
+                  if (!responseStatus) {
+                    setResponseError('Please select a response.');
+                    return;
+                  }
+
+                  try {
+                    const res = await fetch(`/api/callouts/${respondingToCallout.id}/callout/status`, {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ status: responseStatus }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to update callout status');
+                    alert('Response sent.');
+                    setRespondingToCallout(null);
+                    setResponseStatus('');
+                    fetchCallout(respondingToCallout.id);
+                  } catch (err) {
+                    setResponseError(err.message);
+                  }
+                }}
               >
-                Update
+                Submit Response
               </button>
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 }
