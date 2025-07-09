@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircleMore } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,11 +40,22 @@ export default function ContactPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: integrate with backend or email service (e.g., EmailJS, Nodemailer)
     console.log("Form submitted:", formData);
     alert("Message sent successfully!");
     setFormData({ name: "", email: "", message: "" });
   };
+
+  const whatsappButton = (number) => (
+    <a
+      href={`https://wa.me/${number}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 mt-1 text-white bg-green-600 hover:bg-green-700 text-xs px-3 py-1 rounded-md transition"
+    >
+      <MessageCircleMore className="w-4 h-4" />
+      WhatsApp
+    </a>
+  );
 
   return (
     <section
@@ -60,20 +71,57 @@ export default function ContactPage() {
 
       <div className="mt-12 grid md:grid-cols-2 gap-12 max-w-5xl mx-auto text-left">
         <div className="space-y-6">
+          {/* Email */}
           <div className="flex items-start gap-4">
             <Mail className="text-blue-800 w-6 h-6 mt-1" />
             <div>
               <h4 className="font-semibold text-blue-800">Email</h4>
-              <p className="text-gray-600">support@medbridgeafrik.com</p>
+              <p className="text-gray-600">contact@medbridgeafrik.com</p>
+              <a
+                href="mailto:contact@medbridgeafrik.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-white bg-green-600 hover:bg-green-700 text-xs px-3 py-1 rounded-md mt-1 transition"
+              >
+                Mail Us Today
+              </a>
             </div>
           </div>
-          <div className="flex items-start gap-4">
-            <Phone className="text-blue-800 w-6 h-6 mt-1" />
-            <div>
-              <h4 className="font-semibold text-blue-800">Phone</h4>
-              <p className="text-gray-600">+234 800 123 4567</p>
+
+          {/* Phone Numbers */}
+          <div className="flex flex-col gap-6">
+            {/* Number 1 */}
+            <div className="flex items-start gap-4">
+              <Phone className="text-blue-800 w-6 h-6 mt-1" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Phone</h4>
+                <p className="text-gray-600">+234 915 772 9328</p>
+                {whatsappButton("2349157729328")}
+              </div>
+            </div>
+
+            {/* Number 2 */}
+            <div className="flex items-start gap-4">
+              <Phone className="text-blue-800 w-6 h-6 mt-1" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Phone</h4>
+                <p className="text-gray-600">+44 7415 834130</p>
+                {whatsappButton("447415834130")}
+              </div>
+            </div>
+
+            {/* Number 3 */}
+            <div className="flex items-start gap-4">
+              <Phone className="text-blue-800 w-6 h-6 mt-1" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Phone</h4>
+                <p className="text-gray-600">+254 711 314358</p>
+                {whatsappButton("254711314358")}
+              </div>
             </div>
           </div>
+
+          {/* Location */}
           <div className="flex items-start gap-4">
             <MapPin className="text-blue-800 w-6 h-6 mt-1" />
             <div>
@@ -83,6 +131,7 @@ export default function ContactPage() {
           </div>
         </div>
 
+        {/* Contact Form */}
         <form
           ref={formRef}
           onSubmit={handleSubmit}

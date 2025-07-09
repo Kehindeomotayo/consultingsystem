@@ -324,7 +324,7 @@ export default function ConsultationWindow() {
             <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setCallingOutConsultation(null)}>
               &times;
             </button>
-            <h3 className="text-lg font-semibold mb-3">Request Doctor Call Out</h3>
+            <h3 className="text-lg font-semibold mb-3">Doctor Call Out Request</h3>
             <p className="text-sm text-gray-600 mb-2">You are requesting a doctor to visit your location in person.</p>
             <textarea
               value={callOutMessage}
