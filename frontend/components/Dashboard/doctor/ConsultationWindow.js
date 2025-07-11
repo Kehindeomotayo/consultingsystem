@@ -318,11 +318,24 @@ export default function DoctorConsultationWindow() {
             </button>
 
             <h3 className="text-lg font-semibold mb-3">Doctor Call Out Request</h3>
-            <p className="text-sm text-gray-600 mb-2">Message:</p>
 
-            <div className="bg-gray-100 p-3 rounded text-sm text-gray-800 mb-4">
+            <p className="text-sm text-gray-600 mb-2">Message:</p>
+            <div className="bg-gray-100 p-3 rounded text-sm text-gray-800 mb-3">
               {incomingCalloutModal.calloutMessage}
             </div>
+
+            {incomingCalloutModal.calloutTimeOption && (
+              <div className="bg-purple-50 p-3 rounded text-sm text-purple-700 mb-4">
+                <strong>Requested Time:</strong>{' '}
+                {incomingCalloutModal.calloutTimeOption === 'within_45mins'
+                  ? 'Within 45 mins'
+                  : incomingCalloutModal.calloutTimeOption === '1hr_45mins'
+                    ? 'Within 1 hr 45 mins'
+                    : incomingCalloutModal.calloutTimeOption === '3_5hrs'
+                      ? 'Within 3–5 hrs'
+                      : incomingCalloutModal.calloutTimeOption}
+              </div>
+            )}
 
             <p className="text-sm text-gray-600 mb-3">Choose how to respond:</p>
 
@@ -343,6 +356,7 @@ export default function DoctorConsultationWindow() {
           </div>
         </div>
       )}
+
 
 
     </div>

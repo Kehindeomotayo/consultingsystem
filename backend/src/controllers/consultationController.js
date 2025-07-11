@@ -47,7 +47,7 @@ exports.create = async (req, res) => {
                 title: 'New Consultation Message',
                 message: `You have a new message from patient ID ${patientId} regarding consultation ID ${consultation.id}. Please check your dashboard for details.`,
             });
-        }   
+        }
         // sendNotification to the patient
         await sendNotification(patientId, {
             type: 'message',
@@ -253,7 +253,7 @@ exports.updatePatientNotes = async (req, res) => {
             title: 'Notes Updated',
             message: `You have successfully updated the notes for consultation ID ${consultation.id}.`,
         });
-        
+
         res.status(200).json({ message: 'Notes updated successfully', consultation });
     } catch (error) {
         console.error('Error updating patient notes:', error);
@@ -324,132 +324,136 @@ exports.getDoctorStats = async (req, res) => {
 };
 
 exports.sendCallout = async (req, res) => {
-  try {
-    const { consultationId } = req.params;
-    const { message } = req.body;
+    try {
+        const { consultationId } = req.params;
+        const { message, calloutTimeOption } = req.body;
 
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Callout message is required and must be a string.' });
+        if (!message || typeof message !== 'string') {
+            return res.status(400).json({ error: 'Callout message is required and must be a string.' });
+        }
+
+        const consultation = await Consultation.findByPk(consultationId);
+
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found.' });
+        }
+
+        const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
+        const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
+
+        if (!isDoctor && !isPatient) {
+            return res.status(403).json({ error: 'Not authorized to send callout for this consultation.' });
+        }
+
+        // Save callout message and optional time option
+        consultation.calloutMessage = message;
+        consultation.calloutTimeOption = calloutTimeOption || null;
+        consultation.calloutStatus = 'pending';
+
+        await consultation.save();
+
+        // Determine notification target
+        const targetUserId = isDoctor ? consultation.patientId : consultation.doctorId;
+
+        if (targetUserId) {
+            await sendNotification(targetUserId, {
+                type: 'callout',
+                title: 'New Callout Request',
+                message: `You have a new callout message: "${message}"`,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Callout sent successfully.',
+            data: {
+                calloutMessage: consultation.calloutMessage,
+                calloutTimeOption: consultation.calloutTimeOption,
+                calloutStatus: consultation.calloutStatus,
+            }
+        });
+    } catch (error) {
+        console.error('Error sending callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
     }
-
-    const consultation = await Consultation.findByPk(consultationId);
-
-    if (!consultation) {
-      return res.status(404).json({ error: 'Consultation not found.' });
-    }
-
-    const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
-    const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
-
-    if (!isDoctor && !isPatient) {
-      return res.status(403).json({ error: 'Not authorized to send callout for this consultation.' });
-    }
-
-    // Save callout
-    consultation.calloutMessage = message;
-    consultation.calloutStatus = 'pending';
-    await consultation.save();
-
-    // Determine target
-    const targetUserId = isDoctor ? consultation.patientId : consultation.doctorId;
-
-    if (targetUserId) {
-      await sendNotification(targetUserId, {
-        type: 'callout',
-        title: 'New Callout Request',
-        message: `You have a new callout message: "${message}"`,
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Callout sent successfully.',
-      data: {
-        calloutMessage: consultation.calloutMessage,
-        calloutStatus: consultation.calloutStatus
-      }
-    });
-  } catch (error) {
-    console.error('Error sending callout:', error);
-    return res.status(500).json({ error: 'Internal server error.' });
-  }
 };
 
+
 exports.getCallout = async (req, res) => {
-  try {
-    const { consultationId } = req.params;
+    try {
+        const { consultationId } = req.params;
 
-    const consultation = await Consultation.findByPk(consultationId, {
-      attributes: ['id', 'calloutMessage', 'calloutStatus', 'doctorId', 'patientId']
-    });
+        const consultation = await Consultation.findByPk(consultationId, {
+            attributes: ['id', 'calloutMessage', 'calloutStatus', 'doctorId', 'patientId']
+        });
 
-    if (!consultation) {
-      return res.status(404).json({ error: 'Consultation not found.' });
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found.' });
+        }
+
+        const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
+        const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
+
+        if (!isDoctor && !isPatient) {
+            return res.status(403).json({ error: 'Not authorized to view this callout.' });
+        }
+
+        return res.status(200).json({
+            calloutMessage: consultation.calloutMessage,
+            calloutStatus: consultation.calloutStatus
+        });
+    } catch (error) {
+        console.error('Error fetching callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
     }
-
-    const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
-    const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
-
-    if (!isDoctor && !isPatient) {
-      return res.status(403).json({ error: 'Not authorized to view this callout.' });
-    }
-
-    return res.status(200).json({
-      calloutMessage: consultation.calloutMessage,
-      calloutStatus: consultation.calloutStatus
-    });
-  } catch (error) {
-    console.error('Error fetching callout:', error);
-    return res.status(500).json({ error: 'Internal server error.' });
-  }
 };
 
 exports.respondToCallout = async (req, res) => {
-  try {
-    const { consultationId } = req.params;
-    const { status } = req.body;
+    try {
+        const { consultationId } = req.params;
+        const { status } = req.body;
 
-    const validStatuses = ['accepted', 'declined'];
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({ error: 'Status must be "accepted" or "declined".' });
+        const validStatuses = ['accepted', 'declined'];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({ error: 'Status must be "accepted" or "declined".' });
+        }
+
+        const consultation = await Consultation.findByPk(consultationId);
+
+        if (!consultation) {
+            return res.status(404).json({ error: 'Consultation not found.' });
+        }
+
+        const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
+        const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
+
+        if (!isDoctor && !isPatient) {
+            return res.status(403).json({ error: 'Not authorized to respond to this callout.' });
+        }
+
+
+        consultation.calloutStatus = status;
+        await consultation.save();
+
+        // Notify the original requester
+        const targetUserId = isDoctor ? consultation.patientId : consultation.doctorId;
+
+        if (targetUserId) {
+            await sendNotification(targetUserId, {
+                type: 'callout-response',
+                title: 'Callout Response',
+                message: `The recipient has ${status} your callout.`,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Callout ${status}.`,
+            status: consultation.calloutStatus
+        });
+    } catch (error) {
+        console.error('Error responding to callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
     }
-
-    const consultation = await Consultation.findByPk(consultationId);
-
-    if (!consultation) {
-      return res.status(404).json({ error: 'Consultation not found.' });
-    }
-
-    const isDoctor = req.user.role === 'doctor' && req.user.id === consultation.doctorId;
-    const isPatient = req.user.role === 'patient' && req.user.id === consultation.patientId;
-
-    if (!isDoctor && !isPatient) {
-      return res.status(403).json({ error: 'Not authorized to respond to this callout.' });
-    }
-
-
-    consultation.calloutStatus = status;
-    await consultation.save();
-
-    // Notify the original requester
-    const targetUserId = isDoctor ? consultation.patientId : consultation.doctorId;
-
-    if (targetUserId) {
-      await sendNotification(targetUserId, {
-        type: 'callout-response',
-        title: 'Callout Response',
-        message: `The recipient has ${status} your callout.`,
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: `Callout ${status}.`,
-      status: consultation.calloutStatus
-    });
-  } catch (error) {
-    console.error('Error responding to callout:', error);
-    return res.status(500).json({ error: 'Internal server error.' });
-  }
 };
 

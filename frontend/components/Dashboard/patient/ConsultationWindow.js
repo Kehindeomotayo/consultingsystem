@@ -19,6 +19,7 @@ export default function ConsultationWindow() {
   const [respondingToCallout, setRespondingToCallout] = useState(null);
   const [responseStatus, setResponseStatus] = useState('');
   const [responseError, setResponseError] = useState('');
+  const [callOutTimeOption, setCallOutTimeOption] = useState('');
 
   const router = useRouter();
 
@@ -95,6 +96,7 @@ export default function ConsultationWindow() {
         credentials: 'include',
         body: JSON.stringify({
           message: callOutMessage,
+          calloutTimeOption,
         }),
       });
 
@@ -104,10 +106,12 @@ export default function ConsultationWindow() {
       alert('Call out request sent successfully');
       setCallingOutConsultation(null);
       setCallOutMessage('');
+      setCallOutTimeOption('');
     } catch (err) {
       alert(err.message || 'Error sending call out request.');
     }
   };
+
 
 
   const fetchCallout = async (consultationId) => {
@@ -183,9 +187,22 @@ export default function ConsultationWindow() {
                     {callouts[consultation.id]?.calloutMessage && (
                       <div className="mt-2 text-sm text-purple-700 bg-purple-50 p-2 rounded">
                         <p><strong>Callout:</strong> {callouts[consultation.id].calloutMessage}</p>
+                        {callouts[consultation.id].calloutTimeOption && (
+                          <p>
+                            <strong>Requested Time:</strong>{' '}
+                            {callouts[consultation.id].calloutTimeOption === 'within_45mins'
+                              ? 'Within 45 mins – N120,000'
+                              : callouts[consultation.id].calloutTimeOption === '1hr_45mins'
+                                ? 'Within 1 hr 45 mins – N75,000'
+                                : callouts[consultation.id].calloutTimeOption === '3_5hrs'
+                                  ? 'Within 3–5 hrs – N45,000'
+                                  : callouts[consultation.id].calloutTimeOption}
+                          </p>
+                        )}
                         <p><strong>Status:</strong> {callouts[consultation.id].calloutStatus}</p>
                       </div>
                     )}
+
 
                     <span
                       className={`inline-block text-xs px-2 py-1 mt-1 rounded-full font-medium ${timingColor}`}
@@ -321,11 +338,32 @@ export default function ConsultationWindow() {
       {callingOutConsultation && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
           <div className="bg-white p-6 rounded shadow-lg max-w-md w-full relative">
-            <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl" onClick={() => setCallingOutConsultation(null)}>
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+              onClick={() => setCallingOutConsultation(null)}
+            >
               &times;
             </button>
             <h3 className="text-lg font-semibold mb-3">Doctor Call Out Request</h3>
-            <p className="text-sm text-gray-600 mb-2">You are requesting a doctor to visit your location in person.</p>
+            <p className="text-sm text-gray-600 mb-2">
+              You are requesting a doctor to visit your location in person.
+            </p>
+
+            {/* New Callout Option Dropdown */}
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Select Response Time
+            </label>
+            <select
+              value={callOutTimeOption}
+              onChange={(e) => setCallOutTimeOption(e.target.value)}
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
+            >
+              <option value="">-- Select preferred time --</option>
+              <option value="within_45mins">Within 45 mins – N120,000</option>
+              <option value="1hr_45mins">Within 1 hr 45 mins – N75,000</option>
+              <option value="3_5hrs">Within 3–5 hrs – N45,000</option>
+            </select>
+
             <textarea
               value={callOutMessage}
               onChange={(e) => setCallOutMessage(e.target.value)}
@@ -333,9 +371,20 @@ export default function ConsultationWindow() {
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3"
               rows={4}
             />
+
             <div className="flex justify-end gap-2">
-              <button className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300" onClick={() => setCallingOutConsultation(null)}>Cancel</button>
-              <button className="px-4 py-2 text-sm bg-purple-600 text-white rounded hover:bg-purple-700" onClick={handleRequestCallOut}>Send Request</button>
+              <button
+                className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300"
+                onClick={() => setCallingOutConsultation(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 text-sm bg-purple-600 text-white rounded hover:bg-purple-700"
+                onClick={handleRequestCallOut}
+              >
+                Send Request
+              </button>
             </div>
           </div>
         </div>
