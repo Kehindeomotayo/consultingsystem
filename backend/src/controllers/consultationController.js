@@ -384,7 +384,7 @@ exports.getCallout = async (req, res) => {
         const { consultationId } = req.params;
 
         const consultation = await Consultation.findByPk(consultationId, {
-            attributes: ['id', 'calloutMessage', 'calloutStatus', 'doctorId', 'patientId']
+            attributes: ['id', 'calloutMessage', 'calloutStatus', 'calloutTimeOption', 'doctorId', 'patientId']
         });
 
         if (!consultation) {
@@ -400,7 +400,8 @@ exports.getCallout = async (req, res) => {
 
         return res.status(200).json({
             calloutMessage: consultation.calloutMessage,
-            calloutStatus: consultation.calloutStatus
+            calloutStatus: consultation.calloutStatus,
+            calloutTimeOption: consultation.calloutTimeOption
         });
     } catch (error) {
         console.error('Error fetching callout:', error);

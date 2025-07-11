@@ -89,6 +89,11 @@ export default function ConsultationWindow() {
   };
 
   const handleRequestCallOut = async () => {
+    console.log('Requesting call out for consultation:', callingOutConsultation.id);
+    if (!callOutMessage.trim() && !callOutTimeOption) {
+      alert('Please provide a message or select a response time.');
+      return;
+    }
     try {
       const res = await fetch(`/api/callouts/${callingOutConsultation.id}/callout`, {
         method: 'POST',
@@ -96,7 +101,7 @@ export default function ConsultationWindow() {
         credentials: 'include',
         body: JSON.stringify({
           message: callOutMessage,
-          calloutTimeOption,
+          calloutTimeOption: callOutTimeOption || undefined,
         }),
       });
 
