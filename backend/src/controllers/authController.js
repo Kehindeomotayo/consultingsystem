@@ -19,7 +19,7 @@ const signToken = user => {
 exports.signup = async (req, res, next) => {
     const transaction = await sequelize.transaction();
     // const { email, password, role, firstName, lastName } = req?.body;
-    const { email, password, role, firstName, lastName, licenceNumber, labName, pharmacyName } = req?.body;
+    const { email, password, role, firstName, lastName, licenceNumber, labName, pharmacyName, phone, country } = req?.body;
 
 
     if (!email || !password || !role) {
@@ -52,8 +52,11 @@ exports.signup = async (req, res, next) => {
             lastName,
             licenceNumber,
             labName,
-            pharmacyName
+            pharmacyName,
+            phone,
+            country
         }, { transaction });
+
 
         await sendEmail({
             email: email,
@@ -117,7 +120,9 @@ exports.verifyEmail = async (req, res, next) => {
                     firstName: user.firstName,
                     lastName: user.lastName,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -128,7 +133,9 @@ exports.verifyEmail = async (req, res, next) => {
                     userId: user.id,
                     email: user.email,
                     role: user.role,
-                    licenceNumber: user.licenceNumber
+                    licenceNumber: user.licenceNumber,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -137,7 +144,9 @@ exports.verifyEmail = async (req, res, next) => {
                     userId: user.id,
                     email: user.email,
                     role: user.role,
-                    labName: user.labName
+                    labName: user.labName,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -146,12 +155,16 @@ exports.verifyEmail = async (req, res, next) => {
                     userId: user.id,
                     email: user.email,
                     role: user.role,
-                    pharmacyName: user.pharmacyName
+                    pharmacyName: user.pharmacyName,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
+
             default:
                 throw new Error('Invalid role specified');
         }
+
 
         await transaction.commit();
 

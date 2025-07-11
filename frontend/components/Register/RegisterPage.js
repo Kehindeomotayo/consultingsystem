@@ -255,7 +255,21 @@ export default function RegisterPage() {
         setError("");
         setIsSubmitting(true);
 
-        const payload = { role, ...formData };
+        const fullPhone = `${formData.countryCode}${formData.phone}`.replace(/\s+/g, '');
+
+        console.log("countryCode:", formData.countryCode);
+        console.log("phone:", formData.phone);
+        console.log("fullPhone:", fullPhone);
+
+
+        const payload = {
+            role,
+            ...formData,
+            phone: fullPhone,
+        };
+
+        delete payload.countryCode;
+
         signup(payload, {
             onSuccess: (data) => {
                 setSuccess(data.message);
@@ -269,6 +283,7 @@ export default function RegisterPage() {
             }
         });
     };
+
 
     return (
         <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6">

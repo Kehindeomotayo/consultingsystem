@@ -38,6 +38,14 @@ const User = sequelize.define('User', {
         type: DataTypes.STRING,
         field: 'last_name'
     },
+    phone: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    country: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
     role: {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy', 'admin'),
         allowNull: false
