@@ -1,9 +1,63 @@
-"use client";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+'use client';
+
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const plans = [
+  {
+    id: 'swift',
+    name: 'Swift Health',
+    price: 1000,
+    coverage: '1 person, no visits',
+    features: [
+      '7‑day plan duration',
+      '24/7 technical support',
+      'Instant teleconsultation',
+    ],
+  },
+  {
+    id: 'basic',
+    name: 'Basic',
+    price: 3000,
+    coverage: '1 person, 1 outpatient visit',
+    features: [
+      'Outpatient care',
+      'Inpatient hospital care',
+      'Emergency / clinic visits',
+      'Prescription drugs',
+      'Instant teleconsultation',
+    ],
+  },
+  {
+    id: 'premium',
+    name: 'Premium',
+    price: 5000,
+    coverage: '1 person, unlimited visits',
+    features: [
+      'Unlimited doctor visits',
+      'Preventive care',
+      'Diagnostics & investigations',
+      'Prescription drugs',
+      'Emergency services',
+    ],
+  },
+  {
+    id: 'family',
+    name: 'Family',
+    price: 19000,
+    coverage: 'Up to 6 people, unlimited visits',
+    features: [
+      'Full Premium benefits for family',
+      'Fertility & maternity care',
+      'Emergency services',
+      'Prescription drugs',
+      'Preventive and inpatient care',
+    ],
+  },
+];
 
 export default function PackagesSection() {
   const sectionRef = useRef(null);
@@ -11,16 +65,16 @@ export default function PackagesSection() {
 
   useEffect(() => {
     gsap.fromTo(
-      sectionRef.current.querySelector("h2"),
+      sectionRef.current.querySelector('h2'),
       { opacity: 0, y: 40 },
       {
         opacity: 1,
         y: 0,
         duration: 1,
-        ease: "power3.out",
+        ease: 'power3.out',
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 80%",
+          start: 'top 80%',
         },
       }
     );
@@ -32,15 +86,20 @@ export default function PackagesSection() {
         opacity: 1,
         y: 0,
         duration: 1,
-        ease: "power2.out",
+        ease: 'power2.out',
         stagger: 0.2,
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 85%",
+          start: 'top 85%',
         },
       }
     );
   }, []);
+
+  const handleSubscribe = (plan) => {
+    alert(`You selected the ${plan.name} plan for ₦${plan.price.toLocaleString()}/mo`);
+    // payment or plan selection logic to continue here later on
+  };
 
   return (
     <section
@@ -48,38 +107,36 @@ export default function PackagesSection() {
       className="bg-blue-100 py-20 px-6 text-center overflow-hidden"
     >
       <h2 className="text-3xl md:text-4xl font-bold text-blue-900">
-        Flexible Healthcare Packages
+        MedBridgeAfrik Subscription Plans
       </h2>
-      <p className="mt-3 text-gray-700 text-lg">
-        Affordable solutions for families, individuals, and rural communities
+      <p className="mt-3 text-gray-700 text-lg max-w-2xl mx-auto">
+        Affordable healthcare packages for individuals, families, and communities — powered by reliable telemedicine and responsive care.
       </p>
 
       <div className="flex justify-center gap-6 mt-12 flex-wrap">
-        {[
-          {
-            title: "Basic",
-            price: "$10",
-            features: "Single Consultation, Text Chat, 7 Days Access",
-          },
-          {
-            title: "Premium",
-            price: "$30",
-            features: "Video Call, Lab Integration, 30 Days Access",
-          },
-          {
-            title: "Pro",
-            price: "$50",
-            features: "Full Access, Specialist Consults, Priority Support",
-          },
-        ].map((pkg, i) => (
+        {plans.map((plan, i) => (
           <div
-            key={i}
+            key={plan.id}
             ref={(el) => (cardsRef.current[i] = el)}
-            className="w-72 bg-white/80 backdrop-blur-lg border border-white/40 p-8 rounded-2xl shadow-2xl hover:scale-105 transition-transform duration-300"
+            className="w-80 bg-white/80 backdrop-blur-lg border border-white/40 p-8 rounded-2xl shadow-2xl hover:scale-105 transition-transform duration-300"
           >
-            <h3 className="text-xl font-semibold text-blue-800">{pkg.title}</h3>
-            <p className="text-3xl font-bold my-4 text-blue-900">{pkg.price}</p>
-            <p className="text-sm text-gray-700">{pkg.features}</p>
+            <h3 className="text-xl font-semibold text-blue-800">{plan.name}</h3>
+            <p className="text-3xl font-bold my-4 text-blue-900">
+              ₦{plan.price.toLocaleString()}
+              <span className="text-sm text-gray-600"> /mo</span>
+            </p>
+            <p className="text-sm text-gray-600 italic mb-3">{plan.coverage}</p>
+            <ul className="text-sm text-gray-700 text-left list-disc list-inside mb-4">
+              {plan.features.map((feature, idx) => (
+                <li key={idx}>{feature}</li>
+              ))}
+            </ul>
+            <button
+              onClick={() => handleSubscribe(plan)}
+              className="bg-indigo-600 text-white w-full py-2 rounded-lg hover:bg-indigo-700 transition"
+            >
+              Subscribe
+            </button>
           </div>
         ))}
       </div>
