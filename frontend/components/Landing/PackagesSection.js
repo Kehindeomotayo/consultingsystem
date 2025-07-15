@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/stores/authStore';
 
 import paypalIcon from '../../public/images/payments/paypal.png';
 import paystackIcon from '../../public/images/payments/paystack.png';
@@ -11,17 +13,7 @@ import flutterwaveIcon from '../../public/images/payments/flutterwave.png';
 import remitaIcon from '../../public/images/payments/remita.png';
 import pagaIcon from '../../public/images/payments/paga.png';
 
-
 gsap.registerPlugin(ScrollTrigger);
-
-const paymentMethods = [
-  { name: 'PayPal', icon: paypalIcon },
-  { name: 'Paystack', icon: paystackIcon },
-  { name: 'Flutterwave', icon: flutterwaveIcon },
-  { name: 'Remita', icon: remitaIcon },
-  { name: 'Paga', icon: pagaIcon },
-];
-
 
 const plans = [
   {
@@ -79,8 +71,9 @@ const plans = [
 export default function PackagesSection() {
   const sectionRef = useRef(null);
   const cardsRef = useRef([]);
-  const [selectedPlan, setSelectedPlan] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
+  const userData = useAuthStore((state) => state.user);
+  const user = userData?.profile || null;
 
   useEffect(() => {
     gsap.fromTo(
@@ -116,36 +109,12 @@ export default function PackagesSection() {
   }, []);
 
   const handleSubscribe = (plan) => {
-    setSelectedPlan(plan);
-    setIsModalOpen(true);
-  };
-
-  const processPayment = async (method) => {
-    const payload = {
-      planId: selectedPlan.id,
-      planName: selectedPlan.name,
-      amount: selectedPlan.price,
-      duration: selectedPlan.features.includes('7‑day') ? '7-day' : 'monthly',
-      paymentMethod: method,
-    };
-
-    try {
-      const res = await fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || 'Payment error');
-
-      alert(`Redirecting to ${method} gateway...`);
-      setIsModalOpen(false);
-
-      // For production: window.location.href = data.redirectUrl;
-    } catch (err) {
-      alert(`Error: ${err.message}`);
+    if (!user) {
+      router.push('/login');
+    } else {
+      // You can optionally pass the plan via query or store
+      localStorage.setItem('selectedPlan', JSON.stringify(plan));
+      router.push('/dashboard/patient/subscription');
     }
   };
 
@@ -188,47 +157,6 @@ export default function PackagesSection() {
           </div>
         ))}
       </div>
-
-      {/* Payment Modal */}
-      {isModalOpen && selectedPlan && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl relative">
-            <button
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-3 right-3 text-gray-500 hover:text-black"
-            >
-              ✕
-            </button>
-            <h3 className="text-xl font-bold text-blue-800 mb-2">
-              Choose Payment Method
-            </h3>
-            <p className="text-gray-700 mb-4">
-              You selected <strong>{selectedPlan.name}</strong> — ₦{selectedPlan.price.toLocaleString()}
-            </p>
-
-            <div className="grid grid-cols-2 gap-3">
-              {paymentMethods.map(({ name, icon }) => (
-                <button
-                  key={name}
-                  onClick={() => processPayment(name)}
-                  className="border border-blue-500 text-blue-700 font-medium py-3 px-4 rounded flex items-center justify-start gap-3 hover:bg-blue-50 transition w-full"
-                >
-                  <Image
-                    src={icon}
-                    alt={name}
-                    width={36}
-                    height={36}
-                    className="object-contain"
-                  />
-                  <span className="text-base">{name}</span>
-                </button>
-              ))}
-            </div>
-
-
-          </div>
-        </div>
-      )}
     </section>
   );
 }
