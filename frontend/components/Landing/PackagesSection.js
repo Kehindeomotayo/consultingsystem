@@ -7,12 +7,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 
-import paypalIcon from '../../public/images/payments/paypal.png';
-import paystackIcon from '../../public/images/payments/paystack.png';
-import flutterwaveIcon from '../../public/images/payments/flutterwave.png';
-import remitaIcon from '../../public/images/payments/remita.png';
-import pagaIcon from '../../public/images/payments/paga.png';
-
 gsap.registerPlugin(ScrollTrigger);
 
 const plans = [
