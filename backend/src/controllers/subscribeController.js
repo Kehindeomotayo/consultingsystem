@@ -31,7 +31,7 @@ exports.subscribe = async (req, res) => {
             message: `Your subscription for ${planName} has been created. Please proceed to payment.`,
         });
         // Redirect to payment gateway
-        const redirectUrl = `/payment/${paymentMethod.toLowerCase()}?ref=${newSubscription.reference}`;
+        const redirectUrl = `/api/payment/${paymentMethod.toLowerCase()}?ref=${newSubscription.reference}`;
 
         res.status(201).json({
             message: 'Subscription created. Proceed to payment.',

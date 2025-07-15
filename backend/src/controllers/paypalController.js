@@ -1,4 +1,4 @@
-const Subscription = require('../models/subscription');
+const Subscription = require('../models/Subscription');
 const { v4: uuidv4 } = require('uuid');
 const paypal = require('@paypal/checkout-server-sdk');
 

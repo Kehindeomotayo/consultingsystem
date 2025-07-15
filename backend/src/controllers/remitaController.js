@@ -1,5 +1,5 @@
 const axios = require('axios');
-const Subscription = require('../models/subscription');
+const Subscription = require('../models/Subscription');
 
 
 const generateRemitaRef = (ref) => `MB-${ref}`;

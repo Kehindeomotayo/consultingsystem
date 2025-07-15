@@ -1,5 +1,5 @@
 const axios = require('axios');
-const Subscription = require('../models/subscription');
+const Subscription = require('../models/Subscription');
 
 exports.initializePayment = async (req, res) => {
   const { ref } = req.query;

@@ -1,4 +1,4 @@
-const Subscription = require('../models/subscription');
+const Subscription = require('../models/Subscription');
 const axios = require('axios');
 const qs = require('qs');
 
