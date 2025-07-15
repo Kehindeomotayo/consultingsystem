@@ -84,7 +84,7 @@ const PatientSubscription = () => {
 
   const userData = useAuthStore((state) => state.user);
   const user = userData?.profile || null;
-  console.log('User Data:', user);
+  // console.log('User Data:', user);
   const handlePlanSelect = (plan) => {
 
     setSelectedPlan(plan);
@@ -116,9 +116,13 @@ const PatientSubscription = () => {
 
       setModalOpen(false);
       alert(`Redirecting to ${method} gateway...`);
-
-      // Example redirect:
-      // router.push(data.redirectUrl);
+      router.push(data.redirectUrl);
+      // api/paypal
+      // api/paystack
+      // api/flutterwave
+      // api/remita
+      // api/paga
+      
     } catch (err) {
       alert(`Error: ${err.message}`);
     }
