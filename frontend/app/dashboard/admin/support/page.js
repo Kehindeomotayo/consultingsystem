@@ -45,7 +45,6 @@ export default function SupportDashboard() {
         const fetchTickets = async () => {
             try {
                 const data = await authFetch('/api/support/tickets');
-                console.log('Fetched tickets:', data);
 
                 setTickets(data);
             } catch (error) {

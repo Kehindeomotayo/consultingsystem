@@ -16,7 +16,7 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
 
         updateAvatar(file, {
             onSuccess: (avatar) => {
-                onUpload(avatar.avatar);
+                onUpload(avatar.avatarUrl);
             }
         });
     };

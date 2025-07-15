@@ -1,13 +1,14 @@
-
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, FileText, GraduationCap, Siren } from "lucide-react";
 import { authFetch } from '@/lib/api';
+import UserModal from './UserModal';
 
 const getAvatarUrl = (avatarPath) => {
     if (!avatarPath) return '/images/patient1.jpg';
@@ -23,7 +24,10 @@ async function fetchDoctors(searchTerm = '') {
 }
 
 const Doctors = () => {
+    const [selectedUser, setSelectedUser] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedDoctor, setSelectedDoctor] = useState(null);
+    const [viewDocument, setViewDocument] = useState(null);
     const { data: doctors = [], isLoading, isError } = useQuery({
         queryKey: ['doctors', searchTerm],
         queryFn: () => fetchDoctors(searchTerm),
@@ -33,23 +37,41 @@ const Doctors = () => {
         setSearchTerm(e.target.value);
     };
 
+    const handleVerify = async (doctorId) => {
+        try {
+            const response = await authFetch(`/api/admin/doctors/${doctorId}/verify`, {
+                method: 'PUT',
+            });
+            if (!response.ok) {
+                throw new Error('Failed to verify doctor');
+            }
+            const updatedDoctor = await response.json();
+            setSelectedDoctor(updatedDoctor);
+            setViewDocument(null);
+            // Optionally, refetch the doctors list or update state to reflect changes
+        } catch (error) {
+            console.error('Error verifying doctor:', error);
+            alert('Failed to verify doctor. Please try again.');
+        }
+    };
+
     if (isError) {
         return (
-            <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center space-y-2 sm:space-y-0">
+            <div className="space-y-6 px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
                     <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
-                    <div className="flex gap-2">
-                        <div className="relative">
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <div className="relative w-full sm:w-64">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[#64758a]" />
                             <Input
                                 type="search"
                                 placeholder="Search doctors..."
-                                className="w-full sm:w-[250px] pl-8 border-gray-200"
+                                className="w-full pl-8 border-gray-200"
                                 value={searchTerm}
                                 onChange={handleSearch}
                             />
                         </div>
-                        <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
+                        <Button className="bg-blue-500 text-white hover:bg-blue-400 w-full sm:w-auto">
                             <Plus className="mr-2 h-4 w-4" /> Add Doctor
                         </Button>
                     </div>
@@ -61,36 +83,40 @@ const Doctors = () => {
         );
     }
 
-
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center space-y-2 sm:space-y-0">
+        <div className="space-y-6 px-4 sm:px-6 lg:px-8">
+            {/* Header Section */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
                 <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
-                <div className="flex gap-2">
-                    <div className="relative">
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div className="relative w-full sm:w-64">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[#64758a]" />
                         <Input
                             type="search"
                             placeholder="Search doctors..."
-                            className="w-full sm:w-[250px] pl-8 border-gray-200"
+                            className="w-full pl-8 border-gray-200"
+                            value={searchTerm}
+                            onChange={handleSearch}
                         />
                     </div>
-                    <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
+                    <Button className="bg-blue-500 text-white hover:bg-blue-400 w-full sm:w-auto">
                         <Plus className="mr-2 h-4 w-4" /> Add Doctor
                     </Button>
                 </div>
             </div>
 
-            <div className="rounded-md border border-gray-200">
+            {/* Table Section */}
+            <div className="rounded-md border border-gray-200 overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow className="border-gray-200">
-                            <TableHead>Name</TableHead>
+                            <TableHead className="w-[200px]">Name</TableHead>
                             <TableHead>Speciality</TableHead>
-                            <TableHead className="hidden md:table-cell">Patients</TableHead>
-                            <TableHead className="text-center">Documents Verified</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
+                            <TableHead className="hidden lg:table-cell">Patients</TableHead>
+                            <TableHead className="text-center hidden md:table-cell">Documents</TableHead>
+                            <TableHead className="text-center hidden sm:table-cell">is Verified</TableHead>
+                            <TableHead className="hidden sm:table-cell">Status</TableHead>
+                            <TableHead className="text-right w-[150px]">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -102,20 +128,63 @@ const Doctors = () => {
                                             <AvatarImage src={getAvatarUrl(doctor.avatar)} alt={doctor.firstName} />
                                             <AvatarFallback>{doctor.name.charAt(0)}</AvatarFallback>
                                         </Avatar>
-                                        <span className="font-medium">{doctor.name}</span>
+                                        <span className="font-medium text-sm sm:text-base">{doctor.name}</span>
                                     </div>
                                 </TableCell>
-                                <TableCell>{doctor.speciality}</TableCell>
-                                <TableCell className="hidden md:table-cell">{doctor.patients}</TableCell>
-                                <TableCell className="text-center">
+                                <TableCell className="text-sm sm:text-base">{doctor.speciality}</TableCell>
+                                <TableCell className="hidden lg:table-cell">{doctor.patients}</TableCell>
+                                <TableCell className="text-center hidden md:table-cell">
+                                    <div className="flex justify-center gap-1 flex-wrap">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-xs p-1"
+                                            onClick={() => {
+                                                setSelectedDoctor(doctor);
+                                                setViewDocument('cv');
+                                            }}
+                                            disabled={!doctor.cvUrl}
+                                        >
+                                            <FileText className="h-4 w-4 mr-1" />
+                                            CV
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-xs p-1"
+                                            onClick={() => {
+                                                setSelectedDoctor(doctor);
+                                                setViewDocument('degree');
+                                            }}
+                                            disabled={!doctor.degreeCertificateUrl}
+                                        >
+                                            <GraduationCap className="h-4 w-4 mr-1" />
+                                            Degree
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-xs p-1"
+                                            onClick={() => {
+                                                setSelectedDoctor(doctor);
+                                                setViewDocument('backgroundcheck');
+                                            }}
+                                            disabled={!doctor.backgroundCheckUrl}
+                                        >
+                                            <Siren className="h-4 w-4 mr-1" />
+                                            Police Check
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-center hidden sm:table-cell">
                                     <Badge
-                                        variant={doctor.documentsVerified ? "success" : "outline"}
-                                        className={doctor.documentVerified ? "border-green-400 text-green-400" : "border-red-400 text-red-400"}
+                                        variant={doctor.isVerified ? "success" : "outline"}
+                                        className={doctor.isVerified ? "border-green-400 text-green-400" : "border-red-400 text-red-400"}
                                     >
-                                        {doctor.documentVerified ? "Yes" : "No"}
+                                        {doctor.isVerified ? "Yes" : "No"}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="hidden sm:table-cell">
                                     <Badge
                                         variant="outline"
                                         className={
@@ -128,14 +197,62 @@ const Doctors = () => {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="ghost" size="sm">View</Button>
-                                    <Button variant="ghost" size="sm">Edit</Button>
+                                    <div className="flex justify-end gap-1 flex-wrap">
+                                        <Button
+                                            onClick={() => setSelectedUser(doctor)}
+                                            className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs"
+                                        >
+                                            View
+                                        </Button>
+                                        {!doctor.isVerified && (
+                                            <Button
+                                                onClick={() => handleVerify(doctor.id)}
+                                                className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
+                                            >
+                                                Verify
+                                            </Button>
+                                        )}
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
             </div>
+
+            {/* Modal for User Details */}
+            {selectedUser && (
+                <UserModal user={selectedUser} onClose={() => setSelectedUser(null)} />
+            )}
+
+            {/* Document Viewer Dialog */}
+            <Dialog
+                open={!!viewDocument}
+                onOpenChange={(open) => !open && setViewDocument(null)}
+            >
+                <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh]">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {selectedDoctor?.name}'s {viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="h-full">
+                        {viewDocument && selectedDoctor && (
+                            <iframe
+                                src={
+                                    viewDocument === 'cv'
+                                        ? selectedDoctor.cvUrl
+                                        : viewDocument === 'degree'
+                                            ? selectedDoctor.degreeCertificateUrl
+                                            : selectedDoctor.backgroundCheckUrl
+                                }
+                                className="w-full h-full border rounded-md"
+                                title={`${selectedDoctor.name}'s ${viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}`}
+                            />
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

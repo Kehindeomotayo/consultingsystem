@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authFetch } from "@/lib/api";
+import Link from "next/link";
 
 async function fetchRecentConsultations() {
     return authFetch('/api/admin/recent-consultations');
@@ -124,9 +125,11 @@ export const RecentConsultations = () => {
                 </div>
             </CardContent>
             <CardFooter>
-                <Button variant="outline" className="w-full">
-                    View All
-                </Button>
+                <Link href="/dashboard/admin/consultations" className="w-full cursor-pointer">
+                    <Button variant="outline" className="w-full cursor-pointer">
+                        View All
+                    </Button>
+                </Link>
             </CardFooter>
         </Card>
     );

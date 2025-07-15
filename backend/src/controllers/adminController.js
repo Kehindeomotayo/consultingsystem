@@ -17,7 +17,7 @@ exports.registerAdmin = async (req, res) => {
     }
 
     try {
-        const { email, password, name, privileges } = req.body;
+        const { email, password, firstName, lastName, privileges } = req.body;
 
         // Check if admin exists
         const existingUser = await User.findOne({
@@ -30,11 +30,13 @@ exports.registerAdmin = async (req, res) => {
         // Create admin user
         const admin = await User.create({
             email,
-            password: await bcrypt.hash(password, 12),
-            name,
+            passwordHash: await bcrypt.hash(password, 12),
+            firstName,
+            lastName,
             role: 'admin',
             isAdmin: true,
-            adminPrivileges: privileges || []
+            adminPrivileges: privileges || [],
+            isVerified: true
         });
 
         res.status(201).json({
@@ -47,7 +49,7 @@ exports.registerAdmin = async (req, res) => {
             }
         });
     } catch (error) {
-        res.status(500).json({ error: 'Admin creation failed' });
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -478,7 +480,9 @@ exports.getAllConsultations = async (req, res) => {
                 type: consultation.type,
                 date: date,
                 status: status,
-                imageUrl: consultation.patient.imageUrl || '/placeholder.svg'
+                imageUrl: consultation.patient.imageUrl || '/placeholder.svg',
+                callOutStatus: consultation.calloutStatus || 'none',
+                callOutMessage: consultation.calloutMessage || '',
             };
         });
         return res.status(200).json(formattedConsultations);
@@ -488,6 +492,25 @@ exports.getAllConsultations = async (req, res) => {
             error: 'Failed to fetch consultations',
             message: error.message
         });
+    }
+};
+
+exports.verifyDoctor = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    const { id } = req.params;
+    try {
+        const doctor = await DoctorProfile.findOne({ where: { id: id } });
+        if (!doctor) {
+            return res.status(404).json({ error: 'Doctor not found' });
+        }
+        doctor.isVerified = true;
+        await doctor.save();
+        res.status(200).json({ message: 'Doctor verified successfully' });
+    } catch (error) {
+        console.error('Error verifying doctor:', error);
+        res.status(500).json({ error: 'Failed to verify doctor', message: error.message });
     }
 };
 
@@ -521,10 +544,21 @@ exports.getAllDoctors = async (req, res) => {
         const formattedDoctors = doctors.map(doctor => ({
             id: doctor.id,
             name: `Dr. ${doctor.firstName} ${doctor.lastName}`,
-            speciality: doctor.speciality || 'General',
+            speciality: doctor.specialization || 'General',
             patients: doctor.patientCount || 0,
             status: doctor.status || 'Active',
-            avatar: doctor.avatar || '/placeholder.svg'
+            avatar: doctor.avatar || '/placeholder.svg',
+            cvUrl: doctor.cvUrl || null,
+            degreeCertificateUrl: doctor.degreeCertificateUrl || null,
+            backgroundCheckUrl: doctor.backgroundCheckUrl || null,
+            isVerified: doctor.isVerified,
+            email: doctor.email,
+            phone: doctor.phone || 'N/A',
+            address: doctor.address || 'N/A',
+            yearsOfExperience: doctor.yearsOfExperience || 0,
+            licenceNumber: doctor.licenceNumber || 'N/A',
+            firstName: doctor.firstName,
+            lastName: doctor.lastName,
         }));
 
         return res.status(200).json(formattedDoctors);

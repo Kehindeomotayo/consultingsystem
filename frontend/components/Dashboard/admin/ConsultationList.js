@@ -146,6 +146,7 @@ const Consultations = () => {
                             <TableHead>Doctor</TableHead>
                             <TableHead>Date & Time</TableHead>
                             <TableHead>Type</TableHead>
+                            <TableHead>CallOut Status</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -166,6 +167,11 @@ const Consultations = () => {
                                     <TableCell>{consultation.doctorName}</TableCell>
                                     <TableCell>{consultation.date}</TableCell>
                                     <TableCell>{consultation.type}</TableCell>
+                                    <TableCell>
+                                        <Badge className={cn('text-white', statusBadgeColors[consultation.callOutStatus])}>
+                                            {consultation.callOutStatus}
+                                        </Badge>
+                                    </TableCell>
                                     <TableCell>
                                         <Badge className={cn('text-white', statusBadgeColors[consultation.status])}>
                                             {consultation.status}

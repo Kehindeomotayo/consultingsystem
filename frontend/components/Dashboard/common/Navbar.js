@@ -64,14 +64,14 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
             setDropdownOpen(false);
           }}
         > */}
-          {/* <Bell className="h-6 w-6 text-gray-700" /> */}
-          {/* {notifications.length > 0 && (
+        {/* <Bell className="h-6 w-6 text-gray-700" /> */}
+        {/* {notifications.length > 0 && (
             <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
               {notifications.length}
             </span>
           )} */}
 
-          {/* {notifOpen && (
+        {/* {notifOpen && (
             <div className="absolute right-0 mt-3 w-64 bg-white rounded-md shadow-lg z-50">
               <div className="max-h-60 overflow-y-auto">
                 {notifications.map((notif) => (
@@ -109,15 +109,17 @@ export default function Navbar({ setSidebarOpen, role = 'patient' }) {
           {dropdownOpen && (
             <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
               <ul className="text-sm text-gray-700">
-                <li>
-                  <Link
-                    href={`/dashboard/${role}/profile`}
-                    className="flex items-center px-4 py-2 hover:bg-gray-100"
-                  >
-                    <User className="w-4 mr-2" />
-                    View Profile
-                  </Link>
-                </li>
+                {role !== 'admin' && (
+                  <li>
+                    <Link
+                      href={`/dashboard/${role}/profile`}
+                      className="flex items-center px-4 py-2 hover:bg-gray-100"
+                    >
+                      <User className="w-4 mr-2" />
+                      View Profile
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link
                     href={`/dashboard/${role}/settings`}
