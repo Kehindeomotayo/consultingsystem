@@ -58,7 +58,7 @@ export default function PharmacyDashboard() {
                 positive: (stats?.fulfillmentTrend || 0) <= 0 // Negative is good here
               }}
             />
-            <StatsCard
+            {/* <StatsCard
               title="Out of Stock"
               value={stats?.outOfStockItems || "0"}
               description="Medications needing restock"
@@ -67,7 +67,7 @@ export default function PharmacyDashboard() {
                 value: `${stats?.stockTrend || 0}%`,
                 positive: (stats?.stockTrend || 0) <= 0 // Negative is good here
               }}
-            />
+            /> */}
             <StatsCard
               title="Ready for Pickup"
               value={stats?.readyForPickup || "0"}
@@ -76,6 +76,16 @@ export default function PharmacyDashboard() {
               trend={{
                 value: `${stats?.pickupTrend || 0}%`,
                 positive: (stats?.pickupTrend || 0) >= 0
+              }}
+            />
+            <StatsCard
+              title="Total Prescriptions"
+              value={stats?.totalPrescriptions || "0"}
+              description="All-time prescriptions"
+              icon={<Pill />}
+              trend={{
+                value: `${stats?.totalPrescriptionsTrend || 0}%`,
+                positive: (stats?.totalPrescriptionsTrend || 0) >= 0
               }}
             />
           </>
