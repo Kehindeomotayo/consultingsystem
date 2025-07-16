@@ -44,6 +44,7 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
     cvUrl: { type: DataTypes.STRING, field: 'cv_url', allowNull: true },
     degreeCertificateUrl: { type: DataTypes.STRING, field: 'degree_certificate_url', allowNull: true },
     backgroundCheckUrl: { type: DataTypes.STRING, field: 'background_check_url', allowNull: true },
+    workReference: { type: DataTypes.STRING, field: 'work_reference', allowNull: true },
 
     // Reference 1
     referenceName1: { type: DataTypes.STRING, field: 'reference_name_1', allowNull: true },

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Camera } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useUpdateProfile } from '@/hooks/useUpdateProfile';
+import FileUpload from '@/components/Common/FileUpload';
 
 export default function LabProfileEdit() {
   const userData = useAuthStore((state) => state.user);
@@ -25,6 +26,7 @@ export default function LabProfileEdit() {
     established: '',
     avatar: '',
     userId: '',
+    verificationDocuments: '',
   });
 
   const [avatarPreview, setAvatarPreview] = useState('/images/lab-avatar.jpg');
@@ -54,6 +56,7 @@ export default function LabProfileEdit() {
       established: user.established || '',
       avatar: user.avatar || '',
       userId: user.userId || '',
+      verificationDocuments: user.verificationDocuments || '',
     });
 
     setAvatarPreview(avatarUrl);
@@ -168,6 +171,8 @@ export default function LabProfileEdit() {
         <InputField label="Licence Number" name="licenceNumber" value={formData.licenceNumber} onChange={handleChange} disabled={!isEditing} />
         <TextAreaField label="Services Offered" name="servicesOffered" value={formData.servicesOffered} onChange={handleChange} disabled={!isEditing} />
         <TextAreaField label="Specializations" name="specializations" value={formData.specializations} onChange={handleChange} disabled={!isEditing} />
+
+        <FileUpload label="Verification Document" name="VerificationDocuments" value={formData.verificationDocuments} onChange={(url) => setFormData(prev => ({ ...prev, verificationDocuments: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
 
         {isEditing && (
           <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700" disabled={isLoading}>

@@ -1,5 +1,5 @@
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Search, Plus } from "lucide-react";
 import { authFetch } from '@/lib/api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import UserModal from './UserModal';
 
 async function fetchLabs(searchTerm = '') {
     const url = searchTerm
@@ -18,14 +19,38 @@ async function fetchLabs(searchTerm = '') {
 }
 
 const Labs = () => {
+    const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [viewDocument, setViewDocument] = useState(null);
+
     const { data: labs = [], isLoading, isError } = useQuery({
         queryKey: ['labs', searchTerm],
         queryFn: () => fetchLabs(searchTerm),
     });
 
+    const verifyMutation = useMutation({
+        mutationFn: (labId) =>
+            authFetch(`/api/admin/labs/${labId}/verify`, {
+                method: 'PUT',
+            }),
+        onSuccess: () => {
+            // Invalidate and refetch labs data
+            queryClient.invalidateQueries(['labs']);
+        }
+    });
+
     const handleSearch = (e) => {
         setSearchTerm(e.target.value);
+    };
+
+    const handleVerify = async (labId) => {
+        try {
+            await verifyMutation.mutateAsync(labId);
+        } catch (error) {
+            console.error('Error verifying lab:', error);
+            alert('Failed to verify lab. Please try again.');
+        }
     };
 
     if (isError) {
@@ -83,7 +108,8 @@ const Labs = () => {
                             <TableHead>Type</TableHead>
                             <TableHead className="hidden md:table-cell">Tests Available</TableHead>
                             <TableHead className="hidden md:table-cell">Location</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>Verification Document</TableHead>
+                            <TableHead>isVerified</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -128,23 +154,45 @@ const Labs = () => {
                                     <TableCell>{lab.type}</TableCell>
                                     <TableCell className="hidden md:table-cell">{lab.tests}</TableCell>
                                     <TableCell className="hidden md:table-cell">{lab.location}</TableCell>
+                                    <TableCell className="hidden md:table-cell">
+                                        {lab.verificationDocuments ? (
+                                            <a href={lab.verificationDocuments} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                                                View Document
+                                            </a>
+                                        ) : (
+                                            <span className="text-gray-500">No Document</span>
+                                        )}
+                                    </TableCell>
                                     <TableCell>
                                         <Badge
                                             variant="outline"
                                             className={
-                                                lab.status === "Active"
+                                                lab.isVerified
                                                     ? "border-green-400 text-green-400"
-                                                    : lab.status === "Maintenance"
-                                                        ? "border-orange-400 text-orange-400"
-                                                        : "border-red-400 text-red-400"
+                                                    : "border-red-400 text-red-400"
                                             }
                                         >
-                                            {lab.status}
+                                            {lab.isVerified ? 'Verified' : 'Unverified'}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="text-right space-x-2">
-                                        <Button variant="ghost" size="sm">View</Button>
-                                        <Button variant="ghost" size="sm">Edit</Button>
+                                    <TableCell className="text-right">
+                                        <div className="flex justify-end gap-1 flex-wrap">
+                                            <Button
+                                                onClick={() => setSelectedUser(lab)}
+                                                className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs"
+                                            >
+                                                View
+                                            </Button>
+                                            {!lab.isVerified && (
+                                                <Button
+                                                    onClick={() => handleVerify(lab.id)}
+                                                    disabled={verifyMutation.isLoading}
+                                                    className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
+                                                >
+                                                    {verifyMutation.isLoading ? 'Verifying...' : 'Verify'}
+                                                </Button>
+                                            )}
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -158,6 +206,10 @@ const Labs = () => {
                     </TableBody>
                 </Table>
             </div>
+            {/* Modal for User Details */}
+            {selectedUser && (
+                <UserModal user={selectedUser} onClose={() => setSelectedUser(null)} />
+            )}
         </div>
     );
 };

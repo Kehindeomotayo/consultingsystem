@@ -6,50 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus } from "lucide-react";
 import { authFetch } from '@/lib/api';
-import { useQuery } from '@tanstack/react-query';
-
-// const pharmaciesList = [
-//   {
-//     id: "1",
-//     name: "HealthPlus Pharmacy",
-//     location: "New York",
-//     inventory: 1250,
-//     orders: 56,
-//     status: "Active"
-//   },
-//   {
-//     id: "2",
-//     name: "MediCare Drugs",
-//     location: "Los Angeles",
-//     inventory: 980,
-//     orders: 42,
-//     status: "Active"
-//   },
-//   {
-//     id: "3",
-//     name: "City Pharmacy",
-//     location: "Chicago",
-//     inventory: 1430,
-//     orders: 61,
-//     status: "Active"
-//   },
-//   {
-//     id: "4",
-//     name: "QuickMeds",
-//     location: "Houston",
-//     inventory: 870,
-//     orders: 35,
-//     status: "Inventory Check"
-//   },
-//   {
-//     id: "5",
-//     name: "PharmaFirst",
-//     location: "Phoenix",
-//     inventory: 1180,
-//     orders: 48,
-//     status: "Active"
-//   },
-// ];
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import UserModal from './UserModal';
 
 
 async function fetchPharmacies(searchTerm = '') {
@@ -60,14 +18,37 @@ async function fetchPharmacies(searchTerm = '') {
 }
 
 const Pharmacies = () => {
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedUser, setSelectedUser] = useState(null);
+
   const { data: pharmaciesList = [], isLoading, isError } = useQuery({
     queryKey: ['pharmacies', searchTerm],
     queryFn: () => fetchPharmacies(searchTerm),
   });
 
+  const verifyMutation = useMutation({
+    mutationFn: (pharmacyId) =>
+      authFetch(`/api/admin/pharmacies/${pharmacyId}/verify`, {
+        method: 'PUT',
+      }),
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries(['pharmacies']);
+    }
+  });
+
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
+  };
+
+  const handleVerify = async (pharmacyId) => {
+    try {
+      await verifyMutation.mutateAsync(pharmacyId);
+    } catch (error) {
+      console.error('Error verifying Pharmacy:', error);
+      alert('Failed to verify Pharmacy. Please try again.');
+    }
   };
 
   return (
@@ -96,7 +77,7 @@ const Pharmacies = () => {
               <TableHead>Name</TableHead>
               <TableHead className="hidden md:table-cell">Location</TableHead>
               {/* <TableHead className="hidden md:table-cell">Inventory Items</TableHead> */}
-              {/* <TableHead className="hidden md:table-cell">Orders (Today)</TableHead> */}
+              <TableHead>Verification Document</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -111,28 +92,55 @@ const Pharmacies = () => {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{pharmacy.address}</TableCell>
                 {/* <TableCell className="hidden md:table-cell">{pharmacy.inventory}</TableCell> */}
-                {/* <TableCell className="hidden md:table-cell">{pharmacy.orders}</TableCell> */}
+                <TableCell className="hidden md:table-cell">
+                  {pharmacy.verificationDocuments ? (
+                    <a href={pharmacy.verificationDocuments} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                      View Document
+                    </a>
+                  ) : (
+                    <span className="text-gray-500">No Document</span>
+                  )}
+                </TableCell>
                 <TableCell>
                   <Badge
                     variant="outline"
                     className={
-                      pharmacy.status === "Active"
+                      pharmacy.isVerified
                         ? "border-green-400 text-green-400"
-                        : "border-orange-400 text-orange-400"
+                        : "border-red-400 text-red-400"
                     }
                   >
-                    {pharmacy.status}
+                    {pharmacy.isVerified ? 'Verified' : 'Unverified'}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm">View</Button>
-                  <Button variant="ghost" size="sm">Edit</Button>
+                  <div className="flex justify-end gap-1 flex-wrap">
+                    <Button
+                      onClick={() => setSelectedUser(pharmacy)}
+                      className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs"
+                    >
+                      View
+                    </Button>
+                    {!pharmacy.isVerified && (
+                      <Button
+                        onClick={() => handleVerify(pharmacy.id)}
+                        disabled={verifyMutation.isLoading}
+                        className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
+                      >
+                        {verifyMutation.isLoading ? 'Verifying...' : 'Verify'}
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+      {/* Modal for User Details */}
+      {selectedUser && (
+        <UserModal user={selectedUser} onClose={() => setSelectedUser(null)} />
+      )}
     </div>
   );
 };

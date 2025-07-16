@@ -81,6 +81,11 @@ const LabProfile = sequelize.define('LabProfile', {
         type: DataTypes.STRING,
         allowNull: true
     },
+    verificationDocuments: {
+        type: DataTypes.STRING,
+        field: 'verification_documents',
+        allowNull: true
+    },
     isVerified: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,

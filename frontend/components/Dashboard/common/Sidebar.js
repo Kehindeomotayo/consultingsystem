@@ -12,6 +12,11 @@ import {
   Bell,
   Clipboard,
   Mic,
+  LayoutDashboard,
+  User,
+  FlaskConical,
+  Menu,
+  X,
   DollarSign
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -69,16 +74,31 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     // { name: 'Notifications', href: '/dashboard/pharmacy/notifications', icon: Bell },
   ];
 
+  const adminLinks = [
+    { name: 'Dashboard', href: '/dashboard/admin', icon: LayoutDashboard },
+    { name: 'Users', href: '/dashboard/admin/users', icon: Users },
+    { name: 'Doctors', href: '/dashboard/admin/doctors', icon: Users },
+    { name: 'Patients', href: '/dashboard/admin/patients', icon: Users },
+    { name: 'Labs', href: '/dashboard/admin/labs', icon: FlaskConical },
+    { name: 'Pharmacies', href: '/dashboard/admin/pharmacy', icon: PillBottle },
+    // { name: 'Create Admin', href: '/dashboard/admin/create-admin', icon: UserPlus },
+    { name: 'Consultations', href: '/dashboard/admin/consultations', icon: Calendar },
+    // { name: 'Reports', href: '/dashboard/admin/reports', icon: FileText },
+    // { name: 'Notifications', href: '/dashboard/admin/notifications', icon: Bell },
+    { name: 'Support', href: '/dashboard/admin/support', icon: Users },
+  ]
+
   const sidebarTitle = {
     doctor: 'Doctor Dashboard',
     patient: 'Patient Dashboard',
     lab: 'Lab Dashboard',
     pharmacy: 'Pharmacy Dashboard',
+    admin: 'Admin Dashboard'
   };
 
   const links =
     role === 'doctor' ? doctorLinks :
-      role === 'lab' ? labLinks : role === 'pharmacy' ? pharmacyLinks : patientLinks;
+      role === 'lab' ? labLinks : role === 'pharmacy' ? pharmacyLinks : role === 'admin' ? adminLinks : patientLinks;
 
   return (
     <aside

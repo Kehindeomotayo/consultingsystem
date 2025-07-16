@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Camera } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useUpdateProfile } from '@/hooks/useUpdateProfile';
+import FileUpload from '@/components/Common/FileUpload';
 
 export default function PharmacyProfileEdit() {
   const userData = useAuthStore((state) => state.user);
@@ -21,6 +22,7 @@ export default function PharmacyProfileEdit() {
     address: '',
     drugCategories: [],
     licenseNumber: '',
+    verificationDocuments: '',
   });
 
   const [avatar, setAvatar] = useState('/images/patient3.jpg');
@@ -40,6 +42,7 @@ export default function PharmacyProfileEdit() {
         address: user.address || '',
         drugCategories: user.drugCategories || [],
         licenseNumber: user.licenseNumber || '',
+        verificationDocuments: user.verificationDocuments || '',
       });
 
       setAvatar(user.avatar || '/images/patient3.jpg');
@@ -233,6 +236,8 @@ export default function PharmacyProfileEdit() {
             <option value="Vitamins & Supplements">Vitamins & Supplements</option>
           </select>
         </div>
+
+        <FileUpload label="Verification Document" name="VerificationDocuments" value={formData.verificationDocuments} onChange={(url) => setFormData(prev => ({ ...prev, verificationDocuments: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
 
         {isEditing && (
           <button

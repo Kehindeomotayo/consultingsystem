@@ -33,7 +33,7 @@ const Consultation = sequelize.define('Consultation', {
     },
     status: {
         type: DataTypes.ENUM('active', 'archived', 'pending', 'completed'),
-        defaultValue: 'active'
+        defaultValue: 'pending'
     },
     scheduledAt: {
         type: DataTypes.DATE,
