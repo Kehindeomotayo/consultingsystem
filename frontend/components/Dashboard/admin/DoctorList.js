@@ -238,7 +238,7 @@ const Doctors = () => {
                 <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh]">
                     <DialogHeader>
                         <DialogTitle>
-                            {selectedDoctor?.name}'s {viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}
+                            {selectedDoctor?.name}&apos;s {viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}
                         </DialogTitle>
                     </DialogHeader>
                     <div className="h-full">
