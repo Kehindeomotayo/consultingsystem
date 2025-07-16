@@ -1,16 +1,16 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLogin } from "@/hooks/useAuth";
 import gsap from "gsap";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/authStore";
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const [identifier, setIdentifier] = useState(""); // email or phone
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
     const router = useRouter();
     const { mutate: login, isLoading } = useLogin();
 
@@ -31,20 +31,23 @@ export default function LoginPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError('');
-        setSuccess('');
+        setError("");
+        setSuccess("");
 
-        login({ email, password }, {
-            onSuccess: (data) => {
-                setSuccess('Login successful! Redirecting...');
-                setTimeout(() => {
-                    router.push(`/dashboard/${data.user.role}`);
-                }, 1000);
-            },
-            onError: (err) => {
-                setError(err.message);
+        login(
+            { identifier, password },
+            {
+                onSuccess: (data) => {
+                    setSuccess("Login successful! Redirecting...");
+                    setTimeout(() => {
+                        router.push(`/dashboard/${data.user.role}`);
+                    }, 1000);
+                },
+                onError: (err) => {
+                    setError(err.message);
+                },
             }
-        });
+        );
     };
 
     return (
@@ -69,16 +72,15 @@ export default function LoginPage() {
                 <form className="space-y-5 text-black" onSubmit={handleSubmit}>
                     <div>
                         <label className="block text-blue-800 mb-1 font-medium">
-                            Email Address
+                            Email or Phone Number
                         </label>
                         <input
-                            type="email"
+                            type="text"
                             className="w-full px-4 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                            placeholder="you@example.com"
-                            autoComplete="email"
+                            placeholder="you@example.com or +2348012345678"
                             required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            value={identifier}
+                            onChange={(e) => setIdentifier(e.target.value)}
                         />
                     </div>
                     <div>
@@ -97,11 +99,10 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className={`w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 rounded-lg transition-all duration-300
-              ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
+                        className={`w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 rounded-lg transition-all duration-300 ${isLoading ? "opacity-50 cursor-not-allowed" : ""
                             }`}
                     >
-                        {isLoading ? 'Signing in...' : 'Sign in'}
+                        {isLoading ? "Signing in..." : "Sign in"}
                     </button>
                 </form>
                 <p className="text-sm text-blue-800 mt-4 text-center">
