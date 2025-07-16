@@ -39,6 +39,7 @@ const PatientProfile = sequelize.define('PatientProfile', {
     gender: DataTypes.STRING,
     address: DataTypes.STRING,
     phone: DataTypes.STRING,
+    country: DataTypes.STRING,
     bloodType: { type: DataTypes.ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'), field: 'blood_type' },
     height: { type: DataTypes.DECIMAL(5, 2) },
     weight: { type: DataTypes.DECIMAL(5, 2) },

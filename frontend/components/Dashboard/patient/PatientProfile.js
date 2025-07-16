@@ -40,20 +40,7 @@ export default function PatientProfile() {
                         <p className="text-sm opacity-90">Patient ID: #{user.id?.slice(0, 6) || "N/A"}</p>
                     </div>
                 </div>
-                <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Appointments</p>
-                        <p className="text-lg font-semibold text-gray-800">15</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Reports</p>
-                        <p className="text-lg font-semibold text-gray-800">8</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Tests</p>
-                        <p className="text-lg font-semibold text-gray-800">4</p>
-                    </div>
-                </div>
+                
             </div>
 
             {/* Main Content Section */}

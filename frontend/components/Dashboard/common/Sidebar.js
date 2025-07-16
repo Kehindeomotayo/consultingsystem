@@ -17,6 +17,7 @@ import {
   FlaskConical,
   Menu,
   X,
+  DollarSign
 } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Messages', href: '/dashboard/patient/messages', icon: MessageSquare },
     { name: 'Doctor List', href: '/dashboard/patient/doctors', icon: Users },
     { name: 'Support', href: '/dashboard/patient/support', icon: Users },
+    {name: 'Subscription', href: '/dashboard/patient/subscription', icon: DollarSign},
   ];
 
   const labLinks = [

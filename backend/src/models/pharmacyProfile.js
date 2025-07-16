@@ -47,6 +47,14 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
     licenseNumber: { type: DataTypes.STRING, field: 'license_number' },
     contact: DataTypes.STRING,
     address: DataTypes.TEXT,
+    phone: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    country: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
 }, {
     tableName: 'pharmacy_profiles',
     timestamps: true

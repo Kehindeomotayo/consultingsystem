@@ -68,7 +68,12 @@ const Consultation = sequelize.define('Consultation', {
         allowNull: true,
         defaultValue: 'pending',
         field: 'callout_status',
-    }
+    },
+    calloutTimeOption: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+
 
 }, {
     tableName: 'consultations',
