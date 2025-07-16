@@ -16,6 +16,7 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
 
         updateAvatar(file, {
             onSuccess: (avatar) => {
+                console.log('Avatar updated successfully:', avatar);
                 onUpload(avatar.avatarUrl);
             }
         });
