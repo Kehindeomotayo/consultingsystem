@@ -235,13 +235,13 @@ const Doctors = () => {
                 open={!!viewDocument}
                 onOpenChange={(open) => !open && setViewDocument(null)}
             >
-                <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh]">
-                    <DialogHeader>
+                <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh] max-w-full p-0 bg-white">
+                    <DialogHeader className="px-6 pt-6 pb-2">
                         <DialogTitle>
                             {selectedDoctor?.name}&apos;s {viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="h-full">
+                    <div className="flex-1 p-6 pt-0">
                         {viewDocument && selectedDoctor && (
                             <iframe
                                 src={
@@ -252,6 +252,7 @@ const Doctors = () => {
                                             : selectedDoctor.backgroundCheckUrl
                                 }
                                 className="w-full h-full border rounded-md"
+                                style={{ minHeight: 'calc(80vh - 100px)' }}
                                 title={`${selectedDoctor.name}'s ${viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}`}
                             />
                         )}
