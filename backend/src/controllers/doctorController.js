@@ -4,6 +4,7 @@ const User = require('../models/user');
 exports.allDoctors = async (req, res) => {
     try {
         const doctors = await DoctorProfile.findAll({
+            where: { isVerified: true },
             include: {
                 model: User,
                 attributes: ['id', 'email', 'role'],

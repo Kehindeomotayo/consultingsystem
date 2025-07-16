@@ -3,7 +3,9 @@ const User = require('../models/user');
 
 exports.getLabs = async (req, res) => {
   try {
-    const labs = await LabProfile.findAll();
+    const labs = await LabProfile.findAll({
+      where: { isVerified: true }
+    });
     res.json(labs);
   } catch (err) {
     console.error('Error fetching labs:', err);

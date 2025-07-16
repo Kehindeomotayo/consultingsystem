@@ -32,7 +32,10 @@ export default function UserModal({ user, onClose }) {
             height={100}
             className="rounded-full mx-auto shadow mb-4"
           />
-          <h2 className="text-xl font-semibold">{user.firstName} {user.lastName}</h2>
+          {user.firstName && user.lastName ? (
+            <h2 className="text-xl font-semibold">{user.firstName} {user.lastName}</h2>
+          ) : (<h2 className="text-xl font-semibold">{user.name} </h2>
+          )}
           <p className="text-sm text-gray-600">{user.email}</p>
           <p className="text-sm text-gray-500">{user.phone}</p>
           <span className="inline-block mt-2 px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700">

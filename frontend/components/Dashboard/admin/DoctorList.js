@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,13 +24,26 @@ async function fetchDoctors(searchTerm = '') {
 }
 
 const Doctors = () => {
+    const queryClient = useQueryClient();
     const [selectedUser, setSelectedUser] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedDoctor, setSelectedDoctor] = useState(null);
     const [viewDocument, setViewDocument] = useState(null);
+
     const { data: doctors = [], isLoading, isError } = useQuery({
         queryKey: ['doctors', searchTerm],
         queryFn: () => fetchDoctors(searchTerm),
+    });
+
+    const verifyMutation = useMutation({
+        mutationFn: (doctorId) =>
+            authFetch(`/api/admin/doctors/${doctorId}/verify`, {
+                method: 'PUT',
+            }),
+        onSuccess: () => {
+            // Invalidate and refetch labs data
+            queryClient.invalidateQueries(['doctors']);
+        }
     });
 
     const handleSearch = (e) => {
@@ -39,16 +52,7 @@ const Doctors = () => {
 
     const handleVerify = async (doctorId) => {
         try {
-            const response = await authFetch(`/api/admin/doctors/${doctorId}/verify`, {
-                method: 'PUT',
-            });
-            if (!response.ok) {
-                throw new Error('Failed to verify doctor');
-            }
-            const updatedDoctor = await response.json();
-            setSelectedDoctor(updatedDoctor);
-            setViewDocument(null);
-            // Optionally, refetch the doctors list or update state to reflect changes
+            await verifyMutation.mutateAsync(doctorId);
         } catch (error) {
             console.error('Error verifying doctor:', error);
             alert('Failed to verify doctor. Please try again.');
@@ -207,9 +211,10 @@ const Doctors = () => {
                                         {!doctor.isVerified && (
                                             <Button
                                                 onClick={() => handleVerify(doctor.id)}
+                                                disabled={verifyMutation.isLoading}
                                                 className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
                                             >
-                                                Verify
+                                                {verifyMutation.isLoading ? 'Verifying...' : 'Verify'}
                                             </Button>
                                         )}
                                     </div>

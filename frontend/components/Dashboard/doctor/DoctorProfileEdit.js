@@ -35,6 +35,7 @@ export default function DoctorProfileEdit() {
         cvUrl: '',
         degreeCertificateUrl: '',
         backgroundCheckUrl: '',
+        workReference: '',
         referenceName1: '',
         referenceEmail1: '',
         referenceHospital1: '',
@@ -82,6 +83,7 @@ export default function DoctorProfileEdit() {
             cvUrl: user.cvUrl || '',
             degreeCertificateUrl: user.degreeCertificateUrl || '',
             backgroundCheckUrl: user.backgroundCheckUrl || '',
+            workReference: user.workReference || '',
             referenceName1: user.referenceName1 || '',
             referenceEmail1: user.referenceEmail1 || '',
             referenceHospital1: user.referenceHospital1 || '',
@@ -226,6 +228,7 @@ export default function DoctorProfileEdit() {
                     <FileUpload label="Curriculum Vitae (CV)" name="cvUrl" value={formData.cvUrl} onChange={(url) => setFormData(prev => ({ ...prev, cvUrl: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
                     <FileUpload label="Degree Certificate" name="degreeCertificateUrl" value={formData.degreeCertificateUrl} onChange={(url) => setFormData(prev => ({ ...prev, degreeCertificateUrl: url }))} disabled={!isEditing} accept=".pdf,.jpg,.jpeg,.png" />
                     <FileUpload label="Police Clearance / Background Check" name="backgroundCheckUrl" value={formData.backgroundCheckUrl} onChange={(url) => setFormData(prev => ({ ...prev, backgroundCheckUrl: url }))} disabled={!isEditing} accept=".pdf,.jpg,.jpeg,.png" />
+                    <FileUpload label="Work Reference" name="workReference" value={formData.workReference} onChange={(url) => setFormData(prev => ({ ...prev, workReference: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
                 </div>
 
                 {/* Uploaded status */}

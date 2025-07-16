@@ -20,5 +20,7 @@ router.get('/doctors', protect, restrictTo('admin'), adminController.getAllDocto
 router.get('/labs', protect, restrictTo('admin'), adminController.getAllLabs);
 router.get('/pharmacies', protect, restrictTo('admin'), adminController.getAllPharmacies);
 router.put('/doctors/:id/verify', protect, restrictTo('admin'), adminController.verifyDoctor);
+router.put('/labs/:id/verify', protect, restrictTo('admin'), adminController.verifyLab);
+router.put('/pharmacies/:id/verify', protect, restrictTo('admin'), adminController.verifyPharmacy);
 
 module.exports = router;

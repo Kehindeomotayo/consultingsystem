@@ -514,6 +514,45 @@ exports.verifyDoctor = async (req, res) => {
     }
 };
 
+exports.verifyLab = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    const { id } = req.params;
+    try {
+        const lab = await LabProfile.findOne({ where: { id: id } });
+        if (!lab) {
+            return res.status(404).json({ error: 'Lab not found' });
+        }
+        lab.isVerified = true;
+        await lab.save();
+        res.status(200).json({ message: 'Lab verified successfully' });
+    } catch (error) {
+        console.error('Error verifying lab:', error);
+        res.status(500).json({ error: 'Failed to verify lab', message: error.message });
+    }
+};
+
+exports.verifyPharmacy = async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ error: 'Unauthorized' });
+    }
+    const { id } = req.params;
+    try {
+        const pharmacy = await PharmacyProfile.findOne({ where: { id: id } });
+
+        if (!pharmacy) {
+            return res.status(404).json({ error: 'Pharmacy not found' });
+        }
+        pharmacy.isVerified = true;
+        await pharmacy.save();
+        res.status(200).json({ message: 'Pharmacy verified successfully' });
+    } catch (error) {
+        console.error('Error verifying pharmacy:', error);
+        res.status(500).json({ error: 'Failed to verify pharmacy', message: error.message });
+    }
+};
+
 exports.getAllDoctors = async (req, res) => {
     if (!req.user.isAdmin) {
         return res.status(403).json({ error: 'Unauthorized' });
@@ -651,6 +690,10 @@ exports.getAllLabs = async (req, res) => {
                 'address',
                 'status',
                 'avatar',
+                'isVerified',
+                'type',
+                'verificationDocuments',
+                'licenceNumber',
             ],
             // include: [{
             //     model: LabTest,
@@ -670,7 +713,10 @@ exports.getAllLabs = async (req, res) => {
             tests: lab.tests || 0,
             location: lab.address || 'Unknown',
             status: lab.status || 'Active',
-            imageUrl: lab.avatar || '/placeholder-lab.svg'
+            imageUrl: lab.avatar || '/placeholder-lab.svg',
+            verificationDocuments: lab.verificationDocuments || null,
+            licenceNumber: lab.licenceNumber || 'N/A',
+            isVerified: lab.isVerified,
         }));
 
         return res.status(200).json(formattedLabs);
@@ -689,7 +735,7 @@ exports.getAllPharmacies = async (req, res) => {
     }
     try {
         const pharmacies = await PharmacyProfile.findAll({
-            attributes: ['id', 'userId', 'address', 'avatar', 'pharmacyName', 'contact'], // Adjust attributes as needed
+            attributes: ['id', 'userId', 'address', 'avatar', 'pharmacyName', 'contact', 'isVerified', 'verificationDocuments'], // Adjust attributes as needed
             order: [['createdAt', 'DESC']] // Optional: order by creation date
         });
 
@@ -700,7 +746,9 @@ exports.getAllPharmacies = async (req, res) => {
             contact: pharmacy.contact || 'N/A',
             address: pharmacy.address || 'Unknown Address',
             status: pharmacy.status || 'Active',
-            imageUrl: pharmacy.avatar || '/placeholder-pharmacy.svg'
+            imageUrl: pharmacy.avatar || '/placeholder-pharmacy.svg',
+            isVerified: pharmacy.isVerified,
+            verificationDocuments: pharmacy.verificationDocuments || null,
         }));
 
         return res.status(200).json(formattedPharmacies);
