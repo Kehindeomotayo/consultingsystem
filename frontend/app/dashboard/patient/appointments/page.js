@@ -22,7 +22,7 @@ export default function BookAppointmentsPage() {
       {!showModal && (
         <main className="p-4 space-y-6">
           <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4">
-            ⚠️ If this is a life-threatening emergency, call 999 or go to A&E immediately.
+            ⚠️ If this is a life-threatening emergency, contact our <strong>private partners</strong>  or go to A&E immediately.
           </div>
 
           <GeneralConsultationForm />
