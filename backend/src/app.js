@@ -32,7 +32,7 @@ const paystackRoutes = require('./routes/paystackRoutes');
 const flutterwaveRoutes = require('./routes/flutterwaveRoutes');
 const remitaRoutes = require('./routes/remitaRoutes');
 const pagaRoutes = require('./routes/pagaRoutes');
-
+const verifyPaymentRoutes = require('./routes/verifyPaymentRoutes');
 const path = require('path');
 const { cookie } = require('express-validator');
 // const { cleanupMiddleware } = require('./middleware/cleanup');
@@ -116,4 +116,5 @@ app.use('/api/payment/paystack', paystackRoutes);
 app.use('/api/payment/flutterwave', flutterwaveRoutes);
 app.use('/api/payment/remita', remitaRoutes);
 app.use('/api/payment/paga', pagaRoutes);
+app.use('/api/verify-payment', verifyPaymentRoutes);
 module.exports = app;

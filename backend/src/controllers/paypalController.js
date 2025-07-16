@@ -1,6 +1,7 @@
 const Subscription = require('../models/Subscription');
 const { v4: uuidv4 } = require('uuid');
 const paypal = require('@paypal/checkout-server-sdk');
+const Payment = require('../models/Payment');
 
 // PayPal environment setup
 const environment = new paypal.core.SandboxEnvironment(
@@ -18,6 +19,17 @@ exports.initializePayment = async (req, res) => {
     if (!subscription) {
       return res.status(404).json({ message: 'Subscription not found.' });
     }
+
+    const [payment, created] = await Payment.findOrCreate({
+      where: { reference: ref },
+      defaults: {
+        subscriptionId: subscription.id,
+        amount: subscription.amount,
+        status: 'pending',
+        gateway: 'paypal',
+      },
+    });
+
 
     const request = new paypal.orders.OrdersCreateRequest();
     request.prefer("return=representation");
@@ -48,6 +60,34 @@ exports.initializePayment = async (req, res) => {
   }
 };
 
-exports.verifyPayment = async (req, res) => {
-  res.send('Payment verified (placeholder)');
+exports.verifyPaypalPayment = async (req, res) => {
+  const { ref } = req.query;
+
+  try {
+    const subscription = await Subscription.findOne({ where: { reference: ref } });
+    const payment = await Payment.findOne({ where: { reference: ref } });
+
+    if (!subscription || !payment) {
+      return res.status(404).json({ message: 'Record not found.' });
+    }
+
+    const orderDetails = await client.execute(
+      new paypal.orders.OrdersCaptureRequest(ref)
+    );
+
+    const status = orderDetails.result.status;
+
+    if (status === 'COMPLETED') {
+      await subscription.update({ status: 'active' });
+      await payment.update({ status: 'successful' });
+
+      return res.status(200).json({ message: 'Payment verified', status });
+    } else {
+      await payment.update({ status: 'failed' });
+      return res.status(400).json({ message: 'Payment not successful', status });
+    }
+  } catch (err) {
+    console.error('Verification error:', err);
+    res.status(500).json({ message: 'Verification failed' });
+  }
 };

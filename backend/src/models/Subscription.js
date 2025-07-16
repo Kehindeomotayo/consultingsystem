@@ -32,11 +32,11 @@ const Subscription = sequelize.define('Subscription', {
     allowNull: false,
   },
   duration: {
-    type: DataTypes.STRING, 
+    type: DataTypes.STRING,
     allowNull: false,
   },
   paymentMethod: {
-    type: DataTypes.STRING, 
+    type: DataTypes.STRING,
     allowNull: false,
     field: 'payment_method',
   },
@@ -63,5 +63,12 @@ const Subscription = sequelize.define('Subscription', {
   tableName: 'subscriptions',
   timestamps: true,
 });
+
+Subscription.associate = (models) => {
+  Subscription.belongsTo(models.User, {
+    foreignKey: 'user',
+    as: 'subscriber',
+  });
+};
 
 module.exports = Subscription;
