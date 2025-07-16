@@ -48,20 +48,7 @@ export default function PharmacyProfile() {
             <p className="text-sm opacity-90">Pharmacy ID: #{id}</p>
           </div>
         </div>
-        <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Prescriptions Fulfilled</p>
-            <p className="text-lg font-semibold text-gray-800">3,120</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Pending Orders</p>
-            <p className="text-lg font-semibold text-gray-800">18</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Inventory Items</p>
-            <p className="text-lg font-semibold text-gray-800">740</p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Main Content Section */}

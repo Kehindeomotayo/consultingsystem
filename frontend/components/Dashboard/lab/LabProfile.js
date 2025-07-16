@@ -46,20 +46,7 @@ export default function LabProfile() {
             <p className="text-sm opacity-90">Lab Ref: #{user.id?.slice(0, 6) || "N/A"}</p>
           </div>
         </div>
-        <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Tests Conducted</p>
-            <p className="text-lg font-semibold text-gray-800">350</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Appointments</p>
-            <p className="text-lg font-semibold text-gray-800">102</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Patients Served</p>
-            <p className="text-lg font-semibold text-gray-800">280</p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Main Content */}

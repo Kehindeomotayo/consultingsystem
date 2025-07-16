@@ -35,6 +35,7 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
     gender: DataTypes.STRING,
     address: DataTypes.STRING,
     phone: DataTypes.STRING,
+    country: DataTypes.STRING,
     specialization: DataTypes.STRING,
     licenceNumber: { type: DataTypes.STRING, field: 'licence_number' },
     yearsOfExperience: { type: DataTypes.INTEGER, field: 'years_of_experience' },
