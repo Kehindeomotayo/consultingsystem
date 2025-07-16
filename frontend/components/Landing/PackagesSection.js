@@ -3,6 +3,9 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/stores/authStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +15,7 @@ const plans = [
     name: 'Swift Health',
     price: 1000,
     coverage: '1 person, no visits',
+    duration: '7 days',
     features: [
       '7‑day plan duration',
       '24/7 technical support',
@@ -23,10 +27,10 @@ const plans = [
     name: 'Basic',
     price: 3000,
     coverage: '1 person, 1 outpatient visit',
+    duration: '30 days',
     features: [
-      'Outpatient care',
-      'Inpatient hospital care',
-      'Emergency / clinic visits',
+      'Doctor Call-Out',
+      'Lab Tests Suggestions',
       'Prescription drugs',
       'Instant teleconsultation',
     ],
@@ -34,14 +38,15 @@ const plans = [
   {
     id: 'premium',
     name: 'Premium',
-    price: 5000,
+    price: 7000,
     coverage: '1 person, unlimited visits',
+    duration: '30 days',
     features: [
       'Unlimited doctor visits',
       'Preventive care',
       'Diagnostics & investigations',
       'Prescription drugs',
-      'Emergency services',
+      'Lab Tests Suggestions',
     ],
   },
   {
@@ -49,12 +54,13 @@ const plans = [
     name: 'Family',
     price: 19000,
     coverage: 'Up to 6 people, unlimited visits',
+    duration: '30 days',
     features: [
       'Full Premium benefits for family',
-      'Fertility & maternity care',
-      'Emergency services',
+      'Access to general practitioners',
+      'Lab tests',
       'Prescription drugs',
-      'Preventive and inpatient care',
+      'Doctor Call-Out',
     ],
   },
 ];
@@ -62,6 +68,9 @@ const plans = [
 export default function PackagesSection() {
   const sectionRef = useRef(null);
   const cardsRef = useRef([]);
+  const router = useRouter();
+  const userData = useAuthStore((state) => state.user);
+  const user = userData?.profile || null;
 
   useEffect(() => {
     gsap.fromTo(
@@ -97,8 +106,13 @@ export default function PackagesSection() {
   }, []);
 
   const handleSubscribe = (plan) => {
-    alert(`You selected the ${plan.name} plan for ₦${plan.price.toLocaleString()}/mo`);
-    // payment or plan selection logic to continue here later on
+    if (!user) {
+      router.push('/login');
+    } else {
+      // You can optionally pass the plan via query or store
+      localStorage.setItem('selectedPlan', JSON.stringify(plan));
+      router.push('/dashboard/patient/subscription');
+    }
   };
 
   return (
@@ -122,10 +136,13 @@ export default function PackagesSection() {
           >
             <h3 className="text-xl font-semibold text-blue-800">{plan.name}</h3>
             <p className="text-3xl font-bold my-4 text-blue-900">
-              ₦{plan.price.toLocaleString()}
-              <span className="text-sm text-gray-600"> /mo</span>
+              ₦{plan.price.toLocaleString()} / {plan.duration === '7 days' ? 'week' : 'month'}
             </p>
             <p className="text-sm text-gray-600 italic mb-3">{plan.coverage}</p>
+            <p className="text-gray-600 mb-2">
+              <strong>Duration:</strong> {plan.duration}
+            </p>
+            <h4 className="text-gray-700 font-medium mb-2">Features:</h4>
             <ul className="text-sm text-gray-700 text-left list-disc list-inside mb-4">
               {plan.features.map((feature, idx) => (
                 <li key={idx}>{feature}</li>
