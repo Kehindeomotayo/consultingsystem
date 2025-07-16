@@ -106,8 +106,8 @@ export default function ConsultationMessageModal({ consultation, currentDoctorId
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           {patient.avatar && (
-            <Image
-              src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${patient.avatar}`}
+            <img
+              src={patient.avatar}
               alt="Patient Avatar"
               width={50}
               height={50}
