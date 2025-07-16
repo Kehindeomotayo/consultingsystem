@@ -22,7 +22,8 @@ export default function PharmacyProfile() {
     contact,
     address,
     id,
-    createdAt
+    createdAt,
+    avatar
   } = user;
 
   return (

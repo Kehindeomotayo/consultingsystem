@@ -25,6 +25,33 @@ router.get('/', protect, async (req, res) => {
 router.get('/dashboard/stats', protect, restrictTo('pharmacy'), async (req, res) => {
     const pharmacyId = req.user.id;
 
+    // Helper function to calculate date ranges
+    const getDateRange = (days) => {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - days);
+        return { start, end };
+    };
+
+    // Calculate trend percentage (current vs previous period)
+    const calculateTrend = async (currentCountFn, previousCountFn) => {
+        try {
+            const current = await currentCountFn();
+            const previous = await previousCountFn();
+
+            if (previous === 0) return current === 0 ? 0 : 100; // handle division by zero
+            return Math.round(((current - previous) / previous) * 100);
+        } catch (error) {
+            console.error('Error calculating trend:', error);
+            return 0;
+        }
+    };
+
+    // Current period (last 7 days)
+    const currentPeriod = getDateRange(30);
+    // Previous period (7 days before that)
+    const previousPeriod = getDateRange(60); // 14 days ago to 7 days ago
+
     const stats = {
         todaysPrescriptions: await Prescription.count({
             where: {
@@ -40,12 +67,6 @@ router.get('/dashboard/stats', protect, restrictTo('pharmacy'), async (req, res)
                 status: 'pending'
             }
         }),
-        outOfStockItems: await Inventory.count({
-            where: {
-                pharmacyId,
-                quantity: { [Op.lte]: 0 }
-            }
-        }),
         readyForPickup: await Prescription.count({
             where: {
                 pharmacyId,
@@ -55,10 +76,77 @@ router.get('/dashboard/stats', protect, restrictTo('pharmacy'), async (req, res)
                 }
             }
         }),
-        // Add trend calculations based on previous period comparisons
-        prescriptionsTrend: calculateTrend(20, 10),
-        fulfillmentTrend: calculateTrend(30, 50),
-        // ... other trends
+        totalPrescriptions: await Prescription.count({
+            where: { pharmacyId }
+        }),
+
+        // Calculate actual trends
+        prescriptionsTrend: await calculateTrend(
+            // Current period prescriptions
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    createdAt: {
+                        [Op.between]: [currentPeriod.start, currentPeriod.end]
+                    }
+                }
+            }),
+            // Previous period prescriptions
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    createdAt: {
+                        [Op.between]: [previousPeriod.start, previousPeriod.end]
+                    }
+                }
+            })
+        ),
+
+        fulfillmentTrend: await calculateTrend(
+            // Current period fulfilled
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    status: 'fulfilled',
+                    updatedAt: {
+                        [Op.between]: [currentPeriod.start, currentPeriod.end]
+                    }
+                }
+            }),
+            // Previous period fulfilled
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    status: 'fulfilled',
+                    updatedAt: {
+                        [Op.between]: [previousPeriod.start, previousPeriod.end]
+                    }
+                }
+            })
+        ),
+
+        pickupTrend: await calculateTrend(
+            // Current period ready for pickup
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    status: 'ready',
+                    updatedAt: {
+                        [Op.between]: [currentPeriod.start, currentPeriod.end]
+                    }
+                }
+            }),
+            // Previous period ready for pickup
+            () => Prescription.count({
+                where: {
+                    pharmacyId,
+                    status: 'ready',
+                    updatedAt: {
+                        [Op.between]: [previousPeriod.start, previousPeriod.end]
+                    }
+                }
+            })
+        )
     };
 
     res.json(stats);

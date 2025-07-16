@@ -38,7 +38,7 @@ export default function LabProfileEdit() {
     if (!user) return;
 
     const avatarUrl = user.avatar
-      ? user.avatar.startsWith('http')
+      ? user.avatar.startsWith('https')
         ? user.avatar
         : `${process.env.NEXT_PUBLIC_BACKEND_URL}${user.avatar}`
       : '/images/lab-avatar.jpg';

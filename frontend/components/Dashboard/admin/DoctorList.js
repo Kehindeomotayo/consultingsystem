@@ -115,6 +115,7 @@ const Doctors = () => {
                     <TableHeader>
                         <TableRow className="border-gray-200">
                             <TableHead className="w-[200px]">Name</TableHead>
+                            <TableHead>Licence Number</TableHead>
                             <TableHead>Speciality</TableHead>
                             <TableHead className="hidden lg:table-cell">Patients</TableHead>
                             <TableHead className="text-center hidden md:table-cell">Documents</TableHead>
@@ -135,6 +136,7 @@ const Doctors = () => {
                                         <span className="font-medium text-sm sm:text-base">{doctor.name}</span>
                                     </div>
                                 </TableCell>
+                                <TableCell className="text-sm sm:text-base">{doctor.licenceNumber}</TableCell>
                                 <TableCell className="text-sm sm:text-base">{doctor.speciality}</TableCell>
                                 <TableCell className="hidden lg:table-cell">{doctor.patients}</TableCell>
                                 <TableCell className="text-center hidden md:table-cell">
@@ -178,6 +180,19 @@ const Doctors = () => {
                                             <Siren className="h-4 w-4 mr-1" />
                                             Police Check
                                         </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-xs p-1"
+                                            onClick={() => {
+                                                setSelectedDoctor(doctor);
+                                                setViewDocument('workreference');
+                                            }}
+                                            disabled={!doctor.workReference}
+                                        >
+                                            <FileText className="h-4 w-4 mr-1" />
+                                            Work Reference
+                                        </Button>
                                     </div>
                                 </TableCell>
                                 <TableCell className="text-center hidden sm:table-cell">
@@ -204,7 +219,7 @@ const Doctors = () => {
                                     <div className="flex justify-end gap-1 flex-wrap">
                                         <Button
                                             onClick={() => setSelectedUser(doctor)}
-                                            className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs"
+                                            className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs cursor-pointer"
                                         >
                                             View
                                         </Button>
@@ -212,7 +227,7 @@ const Doctors = () => {
                                             <Button
                                                 onClick={() => handleVerify(doctor.id)}
                                                 disabled={verifyMutation.isLoading}
-                                                className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
+                                                className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs cursor-pointer"
                                             >
                                                 {verifyMutation.isLoading ? 'Verifying...' : 'Verify'}
                                             </Button>
@@ -235,13 +250,13 @@ const Doctors = () => {
                 open={!!viewDocument}
                 onOpenChange={(open) => !open && setViewDocument(null)}
             >
-                <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh]">
-                    <DialogHeader>
+                <DialogContent className="w-[95vw] sm:max-w-4xl h-[80vh] max-w-full p-0 bg-white">
+                    <DialogHeader className="px-6 pt-6 pb-2">
                         <DialogTitle>
                             {selectedDoctor?.name}&apos;s {viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="h-full">
+                    <div className="flex-1 p-6 pt-0">
                         {viewDocument && selectedDoctor && (
                             <iframe
                                 src={
@@ -252,6 +267,7 @@ const Doctors = () => {
                                             : selectedDoctor.backgroundCheckUrl
                                 }
                                 className="w-full h-full border rounded-md"
+                                style={{ minHeight: 'calc(80vh - 100px)' }}
                                 title={`${selectedDoctor.name}'s ${viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}`}
                             />
                         )}

@@ -59,10 +59,10 @@ export default function PatientList() {
             >
               <div className="relative w-full h-32 rounded-lg overflow-hidden bg-indigo-200 mb-4" />
               <div className="flex items-center -mt-12 justify-center">
-                <Image
+                <img
                   src={
                     patient.avatar
-                      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${patient.avatar}`
+                      ? patient.avatar
                       : '/images/patient1.jpg'
                   }
                   alt={`${patient.firstName} ${patient.lastName}`}
