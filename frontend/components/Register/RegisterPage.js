@@ -384,9 +384,9 @@ export default function RegisterPage() {
                                 {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
                                 {success && <div className="text-green-500 text-sm mt-2">{success}</div>}
                             </div>
-                            {role === "doctor" && <div><input type="checkbox" required /> I agree to the <a href="/agreementdoctor" target="_blank" className="underline">SLA</a>.</div>}
-                            {role === "patient" && <div><input type="checkbox" required /> I agree to the <a href="/terms" target="_blank" className="underline">Terms</a>.</div>}
-                            {(role === "lab" || role === "pharmacy") && <div><input type="checkbox" required /> I agree to the <a href="/agreementlabpharmacy" target="_blank" className="underline">SLA</a>.</div>}
+                            {role === "doctor" && <div><input type="checkbox" required /> I agree to the <a href="/termsdoctors" target="_blank" className="underline">Terms and Conditions</a>.</div>}
+                            {role === "patient" && <div><input type="checkbox" required /> I agree to the <a href="/terms" target="_blank" className="underline">Terms and Conditions</a>.</div>}
+                            {(role === "lab" || role === "pharmacy") && <div><input type="checkbox" required /> I agree to the <a href="/termslabpharmacy" target="_blank" className="underline">Terms and Conditions</a>.</div>}
                             <div className="flex justify-between items-center mt-4">
                                 <button type="button" onClick={prevStep} className="text-blue-700 hover:underline">Back</button>
                                 <button type="submit" disabled={isSubmitting} className={`flex items-center justify-center bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}>
