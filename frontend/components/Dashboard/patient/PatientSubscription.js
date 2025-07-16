@@ -32,9 +32,8 @@ const plans = [
     coverage: '1 person, 1 outpatient visit',
     duration: '30 days',
     features: [
-      'Outpatient care',
-      'Inpatient hospital care',
-      'Emergency / clinic visits',
+      'Doctor Call-Out',
+      'Lab Tests Suggestions',
       'Prescription drugs',
       'Instant teleconsultation',
     ],
@@ -42,7 +41,7 @@ const plans = [
   {
     id: 'premium',
     name: 'Premium',
-    price: 5000,
+    price: 7000,
     coverage: '1 person, unlimited visits',
     duration: '30 days',
     features: [
@@ -50,7 +49,7 @@ const plans = [
       'Preventive care',
       'Diagnostics & investigations',
       'Prescription drugs',
-      'Emergency services',
+      'Lab Tests Suggestions',
     ],
   },
   {
@@ -61,10 +60,10 @@ const plans = [
     duration: '30 days',
     features: [
       'Full Premium benefits for family',
-      'Fertility & maternity care',
-      'Emergency services',
+      'Access to general practitioners',
+      'Lab tests',
       'Prescription drugs',
-      'Preventive and inpatient care',
+      'Doctor Call-Out',
     ],
   },
 ];
@@ -122,7 +121,7 @@ const PatientSubscription = () => {
       // api/flutterwave
       // api/remita
       // api/paga
-      
+
     } catch (err) {
       alert(`Error: ${err.message}`);
     }
