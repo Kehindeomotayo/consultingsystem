@@ -17,4 +17,11 @@ router.post('/standalone', protect, consultationController.sendStandaloneCallout
 
 // GET standalone callouts for logged-in user
 router.get('/standalone', protect, consultationController.getUserStandaloneCallouts);
+
+// GET standalone callouts pending for doctor to pick
+router.get('/standalone/pending', protect, consultationController.getPendingStandaloneCallouts);
+
+// Respond to a standalone callout (accept/reject)
+router.patch('/standalone/respond/:calloutId', protect, consultationController.respondToStandaloneCallout);
+
 module.exports = router;
