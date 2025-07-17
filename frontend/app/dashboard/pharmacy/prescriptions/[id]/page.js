@@ -1,23 +1,24 @@
 "use client"
-
-import { use } from 'react';
-import { useQuery } from "@tanstack/react-query";
-import { notFound } from "next/navigation";
+import { use } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { notFound, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardList, Clock, CheckCircle2, AlertCircle, User, Pill } from "lucide-react";
+import { ClipboardList, Clock, CheckCircle2, AlertCircle, User, Pill, Loader2 } from "lucide-react";
 import { authFetch } from "@/lib/api";
 import { UpdateStatusForm } from "@/components/UpdateStatusForm";
-import { Loader2 } from 'lucide-react';
 
 async function fetchPrescription(id) {
     return authFetch(`/api/pharmacies/prescriptions/${id}`);
 }
 
 export default function PrescriptionPage({ params }) {
-    const { id } = use(params);
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const unwrappedParams = use(params);
+    const id = unwrappedParams.id;
 
     const { data: prescription, isLoading, isError } = useQuery({
         queryKey: ['pharmacy-prescription', id],
@@ -90,7 +91,7 @@ export default function PrescriptionPage({ params }) {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <User className="h-4 w-4 text-gray-500" />
-                                <span className="font-medium">{prescription.patient.name}</span>
+                                <span className="font-medium">{prescription.patient.firstName}</span>
                             </div>
                             <div>
                                 {statusBadge[prescription.status]}
@@ -137,6 +138,10 @@ export default function PrescriptionPage({ params }) {
                         <UpdateStatusForm
                             prescriptionId={prescription.id}
                             currentStatus={prescription.status}
+                            onStatusUpdated={() => {
+                                // Invalidate the query to trigger a refetch
+                                queryClient.invalidateQueries(['pharmacy-prescription', id]);
+                            }}
                         />
                     </CardContent>
                 </Card>
