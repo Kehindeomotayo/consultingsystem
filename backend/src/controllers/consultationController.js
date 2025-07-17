@@ -2,6 +2,7 @@ const { Op } = require('sequelize');
 
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
+const Callout = require('../models/Callout');
 const DoctorProfile = require('../models/doctorProfile');
 const { startOfToday } = require('date-fns');
 const { sendNotification } = require('./notificationController');
@@ -375,6 +376,58 @@ exports.sendCallout = async (req, res) => {
     } catch (error) {
         console.error('Error sending callout:', error);
         return res.status(500).json({ error: 'Internal server error.' });
+    }
+};
+
+exports.sendStandaloneCallout = async (req, res) => {
+    try {
+        const { message, callOutTimeOption } = req.body;
+        const userId = req.user.id;
+        const role = req.user.role;
+
+        if (!message || typeof message !== 'string') {
+            return res.status(400).json({ error: 'Callout message is required and must be a string.' });
+        }
+
+        const callout = await Callout.create({
+            message,
+            callOutTimeOption: callOutTimeOption || null,
+            status: 'pending',
+            patientId: userId,
+            doctorId: null
+        });
+
+        // Optionally notify admins or doctors
+        await sendNotification(userId, {
+            type: 'standalone_callout',
+            title: 'New Standalone Callout Request',
+            message: `New callout created ${role} (ID: ${userId}): "${message}"`,
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: 'Standalone callout created successfully.',
+            data: callout,
+        });
+    } catch (error) {
+        console.error('Error creating standalone callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
+    }
+};
+
+exports.getUserStandaloneCallouts = async (req, res) => {
+    try {
+        const callouts = await Callout.findAll({
+            where: { patientId: req.user.id },
+            include: [{ model: User, as: 'doctor', attributes: ['firstName', 'lastName'] }],
+            order: [['createdAt', 'DESC']]
+        });
+
+        res.status(200).json({ callouts: callouts || [] });
+
+    } catch (err) {
+        console.error('Error fetching standalone callouts:', err);
+        res.status(500).json({ error: 'Failed to fetch callouts' });
     }
 };
 

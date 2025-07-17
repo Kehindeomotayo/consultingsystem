@@ -34,7 +34,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, role = 'patient' 
     { name: 'Test Results', href: '/dashboard/patient/test-results', icon: FileText },
     { name: 'Prescription', href: '/dashboard/patient/prescription', icon: PillBottle },
     { name: 'Notifications', href: '/dashboard/patient/notifications', icon: Bell },
-    { name: 'Doctor Call Out', href: '/dashboard/patient/doctorcallout', icon: PhoneCall },
+    { name: 'Doctor Call Out', href: '/dashboard/patient/callouts', icon: PhoneCall },
     { name: 'Messages', href: '/dashboard/patient/messages', icon: MessageSquare },
     { name: 'Doctor List', href: '/dashboard/patient/doctors', icon: Users },
     { name: 'Support', href: '/dashboard/patient/support', icon: Users },

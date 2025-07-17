@@ -12,4 +12,9 @@ router.get('/:consultationId/callout', protect, consultationController.getCallou
 // Respond to a callout (accept/decline) — only the recipient
 router.patch('/:consultationId/callout/status', protect, consultationController.respondToCallout);
 
+// Send a standalone doctor callout request
+router.post('/standalone', protect, consultationController.sendStandaloneCallout);
+
+// GET standalone callouts for logged-in user
+router.get('/standalone', protect, consultationController.getUserStandaloneCallouts);
 module.exports = router;
