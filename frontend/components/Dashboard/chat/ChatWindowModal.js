@@ -101,10 +101,10 @@ export default function ChatWindowModal({ conversation }) {
   return (
     <div className="flex flex-col flex-1 w-full h-[90vh] bg-white rounded-xl shadow-lg">
       <div className="flex items-center p-4 border-b bg-gray-50">
-        <Image
+        <img
           width={58}
           height={58}
-          src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${avatar}`}
+          src={avatar}
           alt={name}
           className="w-12 h-12 rounded-full"
         />

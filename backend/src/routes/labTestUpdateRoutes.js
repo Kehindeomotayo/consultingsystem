@@ -24,6 +24,6 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-router.put('/:testId', upload.single('file'), updateLabTest);
+router.put('/:testId', updateLabTest);
 
 module.exports = router;

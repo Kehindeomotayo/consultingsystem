@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import {
   Dialog,
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { TestTube2 } from 'lucide-react';
+import { set } from 'date-fns';
 
 export default function TestResultsSection() {
   const user = useAuthStore((state) => state.user);
@@ -29,6 +30,7 @@ export default function TestResultsSection() {
   const [file, setFile] = useState(null);
   const [noteOnly, setNoteOnly] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     const fetchLabTests = async () => {
@@ -109,6 +111,50 @@ export default function TestResultsSection() {
       setFeedback(`Error: ${err.message}`);
     }
   };
+
+  const handleFileChange = useCallback(async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploading(true);
+      setError('');
+
+      // Step 1: Get signed URL
+      const signUrlRes = await fetch('/api/profiles/uploads/sign-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileName: file.name,
+          fileType: file.type,
+          folder: 'results'
+        }),
+        credentials: 'include'
+      });
+
+      if (!signUrlRes.ok) throw new Error('Failed to get signed URL');
+      const { uploadUrl, fileUrl } = await signUrlRes.json();
+
+      // Step 2: Upload to S3
+      const s3Res = await fetch(uploadUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+        credentials: 'include'
+      });
+
+      if (!s3Res.ok) throw new Error('Failed to upload file to S3');
+
+      setFile(fileUrl);
+    } catch (err) {
+      console.error('Upload error:', err);
+      setError(err.message || 'Failed to upload file');
+    } finally {
+      setIsUploading(false);
+    }
+  }, [file]);
 
   return (
     <div className="bg-white p-6 rounded-2xl shadow-md max-w-5xl mx-auto">
@@ -241,7 +287,7 @@ export default function TestResultsSection() {
                         <Input
                           type="file"
                           className="mt-1"
-                          onChange={(e) => setFile(e.target.files[0])}
+                          onChange={handleFileChange}
                         />
                       </label>
 

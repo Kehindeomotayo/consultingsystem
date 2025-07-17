@@ -127,30 +127,9 @@ exports.updateLabTest = async (req, res) => {
     labTest.notes = notes;
 
     if (req.file) {
-      const resultDir = path.join(__dirname, '../uploads/results');
-      if (!fs.existsSync(resultDir)) {
-        fs.mkdirSync(resultDir, { recursive: true });
-      }
-
-      if (labTest.resultFile) {
-        const oldPath = path.join(__dirname, '../', labTest.resultFile);
-        if (fs.existsSync(oldPath)) {
-          fs.unlinkSync(oldPath);
-        }
-      }
-
-      // Move file to results directory
-      const fileName = req.file.filename;
-      const destPath = path.join(resultDir, fileName);
-      const tempPath = req.file.path || path.join(__dirname, '../uploads', fileName);
-
-
-      if (fs.existsSync(tempPath)) {
-        fs.renameSync(tempPath, destPath);
-      }
 
       // Save relative path to serve to frontend
-      labTest.resultFile = `/uploads/results/${fileName}`;
+      labTest.resultFile = req.file;
     }
 
     await labTest.save();
