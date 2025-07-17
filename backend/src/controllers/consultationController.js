@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
 const Callout = require('../models/Callout');
+const User = require('../models/user');
 const DoctorProfile = require('../models/doctorProfile');
 const { startOfToday } = require('date-fns');
 const { sendNotification } = require('./notificationController');
@@ -416,6 +417,9 @@ exports.sendStandaloneCallout = async (req, res) => {
 };
 
 exports.getUserStandaloneCallouts = async (req, res) => {
+
+    console.log('standalone callout check',req.user);
+
     try {
         const callouts = await Callout.findAll({
             where: { patientId: req.user.id },

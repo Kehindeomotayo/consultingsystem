@@ -93,12 +93,12 @@ export default function CalloutRequestPage() {
               >
                 <div className="flex justify-between mb-2">
                   <span className="text-sm font-semibold text-purple-700">
-                    {formatTimeOption(callout.callOutTimeOption)}
+                    Expected Time: {formatTimeOption(callout.callOutTimeOption)}
                   </span>
                   
                 </div>
 
-                <p className="text-sm mb-1 text-gray-800">{callout.message}</p>
+                <p className="text-sm mb-1 text-gray-800">Message: {callout.message}</p>
 
                 {callout.doctor && (
                   <p className="text-xs text-gray-500">
@@ -108,10 +108,10 @@ export default function CalloutRequestPage() {
 
                 <p
                   className={`text-xs mt-2 inline-block px-2 py-1 rounded ${getStatusColor(
-                    callout.calloutStatus
+                    callout.status
                   )}`}
                 >
-                  {formatStatus(callout.calloutStatus)}
+                  Status: {formatStatus(callout.status)}
                 </p>
               </div>
             ))}
