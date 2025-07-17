@@ -11,6 +11,7 @@ import { Search, Plus, Filter, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { authFetch } from '@/lib/api';
 import { Skeleton } from "@/components/ui/skeleton";
+import ConsultationModal from './ConsultationModal';
 
 async function fetchConsultations() {
     const response = await authFetch('/api/admin/all-consultations');
@@ -31,6 +32,7 @@ const LoadingBadge = () => (
 );
 
 const Consultations = () => {
+    const [selectedConsultation, setSelectedConsultation] = useState(null);
     const { data: consultationsList, isLoading, error } = useQuery({
         queryKey: ['consultations'],
         queryFn: fetchConsultations,
@@ -178,8 +180,13 @@ const Consultations = () => {
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="sm">View</Button>
-                                        <Button variant="ghost" size="sm">Edit</Button>
+                                        <button
+                                            onClick={() => setSelectedConsultation(consultation)}
+                                            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-xs cursor-pointer"
+                                        >
+                                            View
+                                        </button>
+                                        {/* <Button variant="ghost" size="sm">Edit</Button> */}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -237,8 +244,13 @@ const Consultations = () => {
                                             <div className="text-sm">{consultation.type}</div>
                                         </div>
                                         <div className="flex gap-2 pt-2">
-                                            <Button variant="outline" size="sm" className="w-full">View</Button>
-                                            <Button variant="outline" size="sm" className="w-full">Edit</Button>
+                                            <button
+                                                onClick={() => setSelectedConsultation(consultation)}
+                                                className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-xs cursor-pointer"
+                                            >
+                                                View
+                                            </button>
+                                            {/* <Button variant="outline" size="sm" className="w-full">Edit</Button> */}
                                         </div>
                                     </div>
                                 )}
@@ -249,6 +261,12 @@ const Consultations = () => {
                     )}
                 </div>
             </div>
+            {selectedConsultation && (
+                <ConsultationModal
+                    consultation={selectedConsultation}
+                    onClose={() => setSelectedConsultation(null)}
+                />
+            )}
         </div>
     );
 };

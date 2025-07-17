@@ -102,8 +102,6 @@ export const useUpdateAvatar = () => {
                 throw new Error(error.message || 'Avatar update failed')
             }
 
-            console.log(await dbResponse.json());
-
             const data = await dbResponse.json();
             return data;
         },

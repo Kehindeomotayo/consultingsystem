@@ -14,7 +14,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { authFetch } from '@/lib/api';
 
-export function UpdateStatusForm({ prescriptionId, currentStatus }) {
+export function UpdateStatusForm({ prescriptionId, currentStatus, onStatusUpdated }) {
     const [status, setStatus] = useState(currentStatus);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const router = useRouter();
@@ -30,12 +30,17 @@ export function UpdateStatusForm({ prescriptionId, currentStatus }) {
                 body: JSON.stringify({ status }),
             });
 
-            if (!res.ok) throw new Error('Failed to update status');
+            // if (!res.ok) throw new Error('Failed to update status');
 
             // toast({
             //     title: "Status updated",
             //     description: "Prescription status has been updated successfully.",
             // });
+
+            // Call the callback to trigger UI update
+            onStatusUpdated();
+
+            // Optional: Refresh the page to ensure all data is fresh
             router.refresh();
         } catch (error) {
             // toast({
@@ -55,10 +60,10 @@ export function UpdateStatusForm({ prescriptionId, currentStatus }) {
                     <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
-                    <SelectItem value="pending" className="hover:bg-gray-400">Pending</SelectItem>
-                    <SelectItem value="ready" className="hover:bg-gray-400">Ready</SelectItem>
-                    <SelectItem value="fulfilled" className="hover:bg-gray-400">Fulfilled</SelectItem>
-                    <SelectItem value="rejected" className="hover:bg-gray-400">Rejected</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="ready">Ready</SelectItem>
+                    <SelectItem value="fulfilled">Fulfilled</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
                 </SelectContent>
             </Select>
 

@@ -125,13 +125,8 @@ export default function ViewLabTestsModal({ patientId, patientName, onClose }) {
                   {test.resultFile && (
                     <div className="mt-2">
                       <p className="text-sm font-medium text-gray-700">Result File:</p>
-                      <a
-                        href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/results/${test.resultFile.split('/').pop()}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-blue-600 underline hover:text-blue-800"
-                      >
-                        View Result
+                      <a href={test.resultFile} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                        View result file
                       </a>
                     </div>
                   )}
