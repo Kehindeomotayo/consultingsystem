@@ -8,54 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Plus } from "lucide-react";
 import { authFetch } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
+import UserModal from './UserModal';
 
-// const patientsList = [
-//   {
-//     id: "1",
-//     name: "Jane Cooper",
-//     age: 32,
-//     doctor: "Dr. Robert Fox",
-//     lastVisit: "12 May 2025",
-//     status: "Active",
-//     imageUrl: "/placeholder.svg"
-//   },
-//   {
-//     id: "2",
-//     name: "Wade Warren",
-//     age: 45,
-//     doctor: "Dr. Esther Howard",
-//     lastVisit: "18 May 2025",
-//     status: "Active",
-//     imageUrl: "/placeholder.svg"
-//   },
-//   {
-//     id: "3",
-//     name: "Esther Howard",
-//     age: 28,
-//     doctor: "Dr. Jenny Wilson",
-//     lastVisit: "20 May 2025",
-//     status: "Active",
-//     imageUrl: "/placeholder.svg"
-//   },
-//   {
-//     id: "4",
-//     name: "Cameron Williamson",
-//     age: 52,
-//     doctor: "Dr. Leslie Alexander",
-//     lastVisit: "15 Apr 2025",
-//     status: "Inactive",
-//     imageUrl: "/placeholder.svg"
-//   },
-//   {
-//     id: "5",
-//     name: "Brooklyn Simmons",
-//     age: 37,
-//     doctor: "Dr. Jacob Jones",
-//     lastVisit: "05 May 2025",
-//     status: "Active",
-//     imageUrl: "/placeholder.svg"
-//   },
-// ];
 
 const getAvatarUrl = (avatarPath) => {
   if (!avatarPath) return '/images/patient1.jpg';
@@ -72,6 +26,8 @@ async function fetchPatients(searchTerm = '') {
 
 const Patients = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedUser, setSelectedUser] = useState(null);
+
   const { data: patientsList = [], isLoading, isError } = useQuery({
     queryKey: ['patients', searchTerm],
     queryFn: () => fetchPatients(searchTerm),
@@ -140,14 +96,33 @@ const Patients = () => {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm">View</Button>
-                  <Button variant="ghost" size="sm">Edit</Button>
+                  <div className="flex justify-end gap-1 flex-wrap">
+                    <Button
+                      onClick={() => setSelectedUser(patient)}
+                      className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 text-xs cursor-pointer"
+                    >
+                      View
+                    </Button>
+                    {/* {!doctor.isVerified && (
+                      <Button
+                        onClick={() => handleVerify(doctor.id)}
+                        disabled={verifyMutation.isLoading}
+                        className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 text-xs"
+                      >
+                        {verifyMutation.isLoading ? 'Verifying...' : 'Verify'}
+                      </Button>
+                    )} */}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+      {/* Modal for User Details */}
+      {selectedUser && (
+        <UserModal user={selectedUser} onClose={() => setSelectedUser(null)} />
+      )}
     </div>
   );
 };

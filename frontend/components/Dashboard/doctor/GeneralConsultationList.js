@@ -59,11 +59,11 @@ export default function GeneralConsultationList({ onSelect, currentDoctorId }) {
               >
                 <div className="flex items-center gap-4">
                   <div className="flex-shrink-0">
-                    <Image
+                    <img
                       width={48}
                       height={48}
                       src={
-                        profile.avatar?.startsWith('http')
+                        profile.avatar?.startsWith('https')
                           ? profile.avatar
                           : `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, '') || ''}/${profile.avatar?.replace(/^\//, '')}`
                       }

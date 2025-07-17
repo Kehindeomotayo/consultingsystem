@@ -14,7 +14,7 @@ export default function DoctorProfile() {
     }
 
     const avatarUrl = user.avatar
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${user.avatar}`
+        ? user.avatar
         : '/images/patient1.jpg';
 
     return (
