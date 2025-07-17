@@ -94,9 +94,9 @@ const Labs = () => {
                             className="w-full sm:w-[250px] pl-8 border-gray-200"
                         />
                     </div>
-                    <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
+                    {/* <Button className="bg-blue-500 text-white hover:bg-blue-400 cursor-pointer">
                         <Plus className="mr-2 h-4 w-4" /> Add Lab
-                    </Button>
+                    </Button> */}
                 </div>
             </div>
 

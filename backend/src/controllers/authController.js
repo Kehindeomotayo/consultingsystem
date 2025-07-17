@@ -250,14 +250,21 @@ exports.resendVerificationCode = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { identifier, password } = req.body; // <-- updated
 
-        if (!email || !password) {
-            return res.status(400).json({ status: 'error', message: 'Please provide email and password!' });
+        if (!identifier || !password) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide email or phone number and password!'
+            });
         }
 
+        const isEmail = identifier.includes('@');
+
         const user = await User.findOne({
-            where: { email },
+            where: isEmail
+                ? { email: identifier }
+                : { phone: identifier },
             include: [
                 {
                     association: 'patientProfile',
@@ -283,15 +290,20 @@ exports.login = async (req, res, next) => {
         });
 
         if (!user || !(await user.correctPassword(password, user.passwordHash))) {
-            return res.status(400).json({ status: 'error', message: 'Incorrect email or password' });
+            return res.status(400).json({
+                status: 'error',
+                message: 'Incorrect email/phone or password'
+            });
         }
 
         if (!user.isVerified) {
-            return res.status(401).json({ status: 'error', message: "Please verify your email to login" });
+            return res.status(401).json({
+                status: 'error',
+                message: 'Please verify your email to login'
+            });
         }
 
         const token = signToken(user);
-
         user.token = token;
         await user.save();
 
@@ -305,26 +317,27 @@ exports.login = async (req, res, next) => {
         const payload = {
             id: user.id,
             email: user.email,
+            phone: user.phone,
             role: user.role,
             profile: profileMap[user.role]
-        }
+        };
 
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60 * 24 // 7 days
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         });
 
         res.status(200).json({
             status: 'success',
             token,
             user: payload
-
         });
+
     } catch (error) {
-        console.log(error)
-        next(error)
+        console.log(error);
+        next(error);
     }
 };
 

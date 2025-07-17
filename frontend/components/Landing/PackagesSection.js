@@ -52,7 +52,7 @@ const plans = [
   {
     id: 'family',
     name: 'Family',
-    price: 19000,
+    price: 35000,
     coverage: 'Up to 6 people, unlimited visits',
     duration: '30 days',
     features: [

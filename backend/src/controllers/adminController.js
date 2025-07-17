@@ -61,7 +61,23 @@ exports.getAllUsers = async (req, res) => {
 
     try {
         const users = await User.findAll();
-        res.status(200).json(users);
+
+        const formattedUsers = users.map(user => ({
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            role: user.role,
+            isVerified: user.isVerified,
+            createdAt: new Date(user.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }),
+            avatar: user.avatar || '/uploads/avatars/default-avatar.jpg',
+            status: user.status || 'Active'
+        }));
+        res.status(200).json(formattedUsers);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch users' });
     }
@@ -483,6 +499,14 @@ exports.getAllConsultations = async (req, res) => {
                 imageUrl: consultation.patient.imageUrl || '/placeholder.svg',
                 callOutStatus: consultation.calloutStatus || 'none',
                 callOutMessage: consultation.calloutMessage || '',
+                notes: consultation.notes || '',
+                scheduledAt: consultation.scheduledAt ? new Date(consultation.scheduledAt).toLocaleString('en-US', {
+                    weekday: 'short',
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) : 'N/A',
             };
         });
         return res.status(200).json(formattedConsultations);

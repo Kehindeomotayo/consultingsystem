@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
-import { Stethoscope, CalendarClock, FileText } from 'lucide-react';
+import { Stethoscope, CalendarClock, FileText, PhoneCall } from 'lucide-react';
 
 export default function PatientSummaryCards() {
   const user = useAuthStore((state) => state.user);
@@ -16,6 +16,7 @@ export default function PatientSummaryCards() {
     pendingTests: 0,
     inProgressTests: 0,
     completedTests: 0,
+    doctorCallouts: null,
   });
 
   const [loading, setLoading] = useState(true);
@@ -26,7 +27,6 @@ export default function PatientSummaryCards() {
       if (!patientId) return;
 
       try {
-        // Lab test stats for patient
         const res = await fetch(`/api/lab-tests/stats/patient/${patientId}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch patient lab stats');
@@ -42,6 +42,7 @@ export default function PatientSummaryCards() {
           pendingTests: data.pending || 0,
           inProgressTests: data.inProgress || 0,
           completedTests: data.completed || 0,
+          doctorCallouts: consultData.callouts || 0, // Optional stat
         });
       } catch (err) {
         console.error('Error fetching patient stats:', err);
@@ -61,6 +62,7 @@ export default function PatientSummaryCards() {
     { name: 'test-results', label: 'In Progress Lab Tests', key: 'inProgressTests', icon: FileText },
     { name: 'test-results', label: 'Completed Lab Tests', key: 'completedTests', icon: FileText },
     { name: 'test-results', label: 'Medical Reports', key: 'completedReports', icon: FileText },
+    { name: 'callouts', label: 'Request Doctor Call Out', key: 'doctorCallouts', icon: PhoneCall },
   ];
 
   const colors = [
@@ -70,6 +72,7 @@ export default function PatientSummaryCards() {
     'bg-indigo-500',
     'bg-green-500',
     'bg-purple-500',
+    'bg-rose-500',
   ];
 
   if (loading) return <p className="text-sm text-gray-500">Loading patient stats...</p>;
@@ -88,7 +91,9 @@ export default function PatientSummaryCards() {
                 <Icon className="w-5 h-5 opacity-90" />
                 <h3 className="text-sm opacity-80">{item.label}</h3>
               </div>
-              <p className="text-2xl font-bold">{stats[item.key]}</p>
+              {stats[item.key] !== '' && (
+                <p className="text-2xl font-bold">{stats[item.key]}</p>
+              )}
             </div>
           </Link>
         );

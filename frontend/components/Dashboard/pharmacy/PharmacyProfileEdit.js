@@ -143,7 +143,6 @@ export default function PharmacyProfileEdit() {
           <img
             src={avatar}
             alt="Pharmacy Avatar"
-            fill
             className="rounded-full object-cover border-4 border-white shadow-lg"
           />
           {isEditing && (

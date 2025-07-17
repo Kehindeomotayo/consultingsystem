@@ -54,10 +54,10 @@ export default function VideoCallPage() {
           localVideoRef.current.srcObject = stream;
         }
 
-        if (pc.signalingState === 'closed') {
-          forceReload('PeerConnection already closed during init');
-          return;
-        }
+        // if (pc.signalingState === 'closed') {
+        //   forceReload('PeerConnection already closed during init');
+        //   return;
+        // }
 
         stream.getTracks().forEach((track) => {
           try {
@@ -86,10 +86,10 @@ export default function VideoCallPage() {
           hasCreatedOffer.current = true;
 
           try {
-            if (pc.signalingState === 'closed') {
-              forceReload('Cannot create offer: signalingState is closed');
-              return;
-            }
+            // if (pc.signalingState === 'closed') {
+            //   forceReload('Cannot create offer: signalingState is closed');
+            //   return;
+            // }
 
             setIsCaller(true);
             const offer = await pc.createOffer();
@@ -97,7 +97,7 @@ export default function VideoCallPage() {
             socket.emit('offer', { roomId, offer });
           } catch (err) {
             console.error('Error creating offer:', err);
-            forceReload('Error during offer creation');
+            // forceReload('Error during offer creation');
           }
         });
 
@@ -118,7 +118,7 @@ export default function VideoCallPage() {
             pendingCandidates.current = [];
           } catch (err) {
             console.error('Error handling offer:', err);
-            forceReload('Error processing offer');
+            // forceReload('Error processing offer');
           }
         });
 
@@ -135,7 +135,7 @@ export default function VideoCallPage() {
             pendingCandidates.current = [];
           } catch (err) {
             console.error('Error handling answer:', err);
-            forceReload('Error processing answer');
+            // forceReload('Error processing answer');
           }
         });
 
@@ -151,7 +151,7 @@ export default function VideoCallPage() {
         });
       } catch (err) {
         console.error('Error initializing call:', err);
-        forceReload('General initCall error');
+        // forceReload('General initCall error');
       }
     };
 

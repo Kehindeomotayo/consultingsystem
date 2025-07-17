@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import DoctorConsultationWindow from '@/components/Dashboard/doctor/ConsultationWindow';
 import GeneralConsultationList from '@/components/Dashboard/doctor/GeneralConsultationList';
+import PendingCalloutsList from '@/components/Dashboard/doctor/PendingCalloutsList';
 import { useAuthStore } from '@/stores/authStore';
 
 export default function DoctorConsultationsPage() {
@@ -20,7 +21,7 @@ export default function DoctorConsultationsPage() {
         onSelect={setSelectedConsultation}
         currentDoctorId={doctorId}
       />
-
+      <PendingCalloutsList />
       <DoctorConsultationWindow />
     </main>
   );

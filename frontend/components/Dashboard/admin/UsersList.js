@@ -81,6 +81,8 @@ export default function UsersList() {
                       <Image
                         src={user.avatar}
                         alt={user.firstName}
+                        width={32}
+                        height={32}
                         className="w-8 h-8 rounded-full mr-3 object-cover"
                       />
                     )}

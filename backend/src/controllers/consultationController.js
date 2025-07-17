@@ -2,6 +2,8 @@ const { Op } = require('sequelize');
 
 const Consultation = require('../models/consultation');
 const Message = require('../models/message');
+const Callout = require('../models/Callout');
+const User = require('../models/user');
 const DoctorProfile = require('../models/doctorProfile');
 const { startOfToday } = require('date-fns');
 const { sendNotification } = require('./notificationController');
@@ -378,6 +380,138 @@ exports.sendCallout = async (req, res) => {
     }
 };
 
+exports.sendStandaloneCallout = async (req, res) => {
+    try {
+        const { message, callOutTimeOption } = req.body;
+        const userId = req.user.id;
+        const role = req.user.role;
+
+        if (!message || typeof message !== 'string') {
+            return res.status(400).json({ error: 'Callout message is required and must be a string.' });
+        }
+
+        const callout = await Callout.create({
+            message,
+            callOutTimeOption: callOutTimeOption || null,
+            status: 'pending',
+            patientId: userId,
+            doctorId: null
+        });
+
+        // Optionally notify admins or doctors
+        await sendNotification(userId, {
+            type: 'standalone_callout',
+            title: 'New Standalone Callout Request',
+            message: `New callout created ${role} (ID: ${userId}): "${message}"`,
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: 'Standalone callout created successfully.',
+            data: callout,
+        });
+    } catch (error) {
+        console.error('Error creating standalone callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
+    }
+};
+
+exports.getUserStandaloneCallouts = async (req, res) => {
+    try {
+        const callouts = await Callout.findAll({
+            where: { patientId: req.user.id },
+            include: [{ model: User, as: 'doctor', attributes: ['firstName', 'lastName'] }],
+            order: [['createdAt', 'DESC']]
+        });
+
+        res.status(200).json({ callouts: callouts || [] });
+
+    } catch (err) {
+        console.error('Error fetching standalone callouts:', err);
+        res.status(500).json({ error: 'Failed to fetch callouts' });
+    }
+};
+
+exports.getPendingStandaloneCallouts = async (req, res) => {
+    try {
+        const callouts = await Callout.findAll({
+            where: { status: 'pending' },
+            include: [
+                {
+                    model: User,
+                    as: 'doctor',
+                    attributes: ['firstName', 'lastName']
+                },
+                {
+                    model: User,
+                    as: 'patient',
+                    attributes: ['firstName', 'lastName']
+                }
+            ],
+            order: [['createdAt', 'DESC']]
+        });
+
+        res.status(200).json({ callouts: callouts || [] });
+
+    } catch (err) {
+        console.error('Error fetching pending standalone callouts:', err);
+        res.status(500).json({ error: 'Failed to fetch callouts' });
+    }
+};
+
+exports.respondToStandaloneCallout = async (req, res) => {
+    try {
+        const { calloutId } = req.params;
+        const { status } = req.body;
+
+        if (!['accepted', 'rejected'].includes(status)) {
+            return res.status(400).json({ error: 'Status must be "accepted" or "rejected".' });
+        }
+
+        const callout = await Callout.findByPk(calloutId);
+
+        if (!callout) {
+            return res.status(404).json({ error: 'Callout not found.' });
+        }
+
+        // Only allow doctor to respond
+        if (!req.user || !req.user.id) {
+            return res.status(403).json({ error: 'Unauthorized: Missing doctor ID.' });
+        }
+
+        // Prevent double acceptance
+        if (callout.status !== 'pending') {
+            return res.status(400).json({ error: 'This callout has already been responded to.' });
+        }
+
+
+
+        callout.doctorId = req.user.id;
+
+
+        callout.status = status;
+        await callout.save();
+
+        // Notify the patient
+        await sendNotification(callout.patientId, {
+            type: 'callout-response',
+            title: `Callout ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+            message:
+                status === 'accepted'
+                    ? 'Your callout has been accepted by the doctor.'
+                    : 'Your callout has been declined by the doctor.',
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: `Callout ${status}.`,
+            data: callout,
+        });
+    } catch (error) {
+        console.error('Error responding to standalone callout:', error);
+        return res.status(500).json({ error: 'Internal server error.' });
+    }
+};
 
 exports.getCallout = async (req, res) => {
     try {

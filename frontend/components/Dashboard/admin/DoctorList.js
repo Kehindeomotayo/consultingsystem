@@ -103,9 +103,9 @@ const Doctors = () => {
                             onChange={handleSearch}
                         />
                     </div>
-                    <Button className="bg-blue-500 text-white hover:bg-blue-400 w-full sm:w-auto">
+                    {/* <Button className="bg-blue-500 text-white hover:bg-blue-400 w-full sm:w-auto">
                         <Plus className="mr-2 h-4 w-4" /> Add Doctor
-                    </Button>
+                    </Button> */}
                 </div>
             </div>
 
@@ -264,11 +264,13 @@ const Doctors = () => {
                                         ? selectedDoctor.cvUrl
                                         : viewDocument === 'degree'
                                             ? selectedDoctor.degreeCertificateUrl
-                                            : selectedDoctor.backgroundCheckUrl
+                                            : viewDocument === 'workreference'
+                                                ? selectedDoctor.workReference
+                                                : selectedDoctor.backgroundCheckUrl
                                 }
                                 className="w-full h-full border rounded-md"
                                 style={{ minHeight: 'calc(80vh - 100px)' }}
-                                title={`${selectedDoctor.name}'s ${viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : 'Police Check'}`}
+                                title={`${selectedDoctor.name}'s ${viewDocument === 'cv' ? 'CV' : viewDocument === 'degree' ? 'Degree Certificate' : viewDocument === 'backgroundcheck' ? 'Police Check' : 'Work Reference'}`}
                             />
                         )}
                     </div>
