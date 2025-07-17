@@ -583,6 +583,7 @@ exports.getAllDoctors = async (req, res) => {
         const formattedDoctors = doctors.map(doctor => ({
             id: doctor.id,
             name: `Dr. ${doctor.firstName} ${doctor.lastName}`,
+            role: doctor.role || 'doctor',
             speciality: doctor.specialization || 'General',
             patients: doctor.patientCount || 0,
             status: doctor.status || 'Active',
@@ -590,6 +591,7 @@ exports.getAllDoctors = async (req, res) => {
             cvUrl: doctor.cvUrl || null,
             degreeCertificateUrl: doctor.degreeCertificateUrl || null,
             backgroundCheckUrl: doctor.backgroundCheckUrl || null,
+            workReference: doctor.workReference || null,
             isVerified: doctor.isVerified,
             email: doctor.email,
             phone: doctor.phone || 'N/A',
@@ -598,6 +600,11 @@ exports.getAllDoctors = async (req, res) => {
             licenceNumber: doctor.licenceNumber || 'N/A',
             firstName: doctor.firstName,
             lastName: doctor.lastName,
+            createdAt: doctor.createdAt ? new Date(doctor.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }) : 'N/A'
         }));
 
         return res.status(200).json(formattedDoctors);
@@ -630,7 +637,7 @@ exports.getAllPatients = async (req, res) => {
 
         const patients = await PatientProfile.findAll({
             where: whereClause,
-            attributes: ['id', 'firstName', 'lastName', 'email', 'avatar', 'dateOfBirth'],
+            attributes: ['id', 'firstName', 'lastName', 'email', 'avatar', 'dateOfBirth', 'phone', 'address', 'country', 'role', 'createdAt'],
             order: [['firstName', 'ASC']],
             raw: true
         });
@@ -642,11 +649,27 @@ exports.getAllPatients = async (req, res) => {
             return {
                 id: patient.id,
                 name: `${patient.firstName} ${patient.lastName}`,
+                role: patient.role || 'patient',
                 email: patient.email,
                 age: age ? Math.floor(age) : 'N/A',
                 lastVisit: 'N/A', // Placeholder, as we don't have last visit data in this context
                 status: 'Active', // Placeholder, as we don't have status data in this
                 imageUrl: patient.imageUrl || '/placeholder.svg',
+                createdAt: patient.createdAt ? new Date(patient.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                }) : 'N/A',
+                phone: patient.phone || 'N/A',
+                address: patient.address || 'N/A',
+                country: patient.country || 'N/A',
+                isVerified: true,
+                avatar: patient.avatar || '/placeholder-avatar.svg',
+                dateOfBirth: patient.dateOfBirth ? new Date(patient.dateOfBirth).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                }) : 'N/A',
             }
         });
 
@@ -694,6 +717,10 @@ exports.getAllLabs = async (req, res) => {
                 'type',
                 'verificationDocuments',
                 'licenceNumber',
+                'role',
+                'createdAt',
+                'email',
+                'phone'
             ],
             // include: [{
             //     model: LabTest,
@@ -717,6 +744,15 @@ exports.getAllLabs = async (req, res) => {
             verificationDocuments: lab.verificationDocuments || null,
             licenceNumber: lab.licenceNumber || 'N/A',
             isVerified: lab.isVerified,
+            role: lab.role || 'lab',
+            email: lab.email || 'N/A',
+            phone: lab.phone || 'N/A',
+            createdAt: lab.createdAt ? new Date(lab.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }) : 'N/A',
+            address: lab.address || 'Unknown Address',
         }));
 
         return res.status(200).json(formattedLabs);
@@ -735,7 +771,7 @@ exports.getAllPharmacies = async (req, res) => {
     }
     try {
         const pharmacies = await PharmacyProfile.findAll({
-            attributes: ['id', 'userId', 'address', 'avatar', 'pharmacyName', 'contact', 'isVerified', 'verificationDocuments'], // Adjust attributes as needed
+            attributes: ['id', 'userId', 'address', 'avatar', 'pharmacyName', 'contact', 'isVerified', 'verificationDocuments', 'role', 'createdAt', 'email', 'phone'], // Adjust attributes as needed
             order: [['createdAt', 'DESC']] // Optional: order by creation date
         });
 
@@ -749,6 +785,15 @@ exports.getAllPharmacies = async (req, res) => {
             imageUrl: pharmacy.avatar || '/placeholder-pharmacy.svg',
             isVerified: pharmacy.isVerified,
             verificationDocuments: pharmacy.verificationDocuments || null,
+            role: pharmacy.role || 'pharmacy',
+            licenceNumber: pharmacy.licenceNumber || 'N/A',
+            phone: pharmacy.phone || 'N/A',
+            country: pharmacy.country || 'N/A',
+            createdAt: pharmacy.createdAt ? new Date(pharmacy.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }) : 'N/A'
         }));
 
         return res.status(200).json(formattedPharmacies);

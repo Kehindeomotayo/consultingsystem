@@ -49,10 +49,10 @@ export default function DoctorList() {
                         <div className="relative w-full h-32 rounded-lg overflow-hidden mb-4 bg-indigo-200"></div>
 
                         <div className="flex items-center -mt-12 justify-center">
-                            <Image
+                            <img
                                 src={
                                     doctor?.avatar
-                                        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${doctor.avatar}`
+                                        ? doctor.avatar
                                         : '/images/patient2.jpg'
                                 }
                                 alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}

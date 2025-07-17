@@ -8,7 +8,7 @@ export default function PatientModal({ patient, onClose }) {
 
   const fullName = `${patient.firstName} ${patient.middleName || ''} ${patient.lastName}`.trim();
   const avatarUrl = patient?.avatar
-    ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${patient.avatar}`
+    ? patient.avatar
     : '/images/patient1.jpg';
 
   return (
@@ -115,7 +115,7 @@ export default function PatientModal({ patient, onClose }) {
               <h4 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
-                  <Image
+                  <img
                     src={avatarUrl}
                     alt="Avatar"
                     width={112}

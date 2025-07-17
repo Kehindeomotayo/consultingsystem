@@ -14,7 +14,7 @@ export default function PatientProfile() {
     }
 
     const avatarUrl = user.avatar
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${user.avatar}`
+        ? user.avatar
         : '/images/patient1.jpg';
 
     return (
@@ -40,7 +40,7 @@ export default function PatientProfile() {
                         <p className="text-sm opacity-90">Patient ID: #{user.id?.slice(0, 6) || "N/A"}</p>
                     </div>
                 </div>
-                
+
             </div>
 
             {/* Main Content Section */}
