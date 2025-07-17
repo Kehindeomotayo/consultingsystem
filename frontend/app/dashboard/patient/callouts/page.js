@@ -43,7 +43,7 @@ export default function CalloutRequestPage() {
         credentials: 'include',
         body: JSON.stringify({
           message: callOutMessage,
-          callOutTimeOption:callOutTimeOption,
+          callOutTimeOption: callOutTimeOption,
         }),
       });
 
@@ -95,7 +95,7 @@ export default function CalloutRequestPage() {
                   <span className="text-sm font-semibold text-purple-700">
                     Expected Time: {formatTimeOption(callout.callOutTimeOption)}
                   </span>
-                  
+
                 </div>
 
                 <p className="text-sm mb-1 text-gray-800">Message: {callout.message}</p>
@@ -113,6 +113,10 @@ export default function CalloutRequestPage() {
                 >
                   Status: {formatStatus(callout.status)}
                 </p>
+                <p className="text-sm text-gray-500">
+                  Created at: {new Date(callout.createdAt).toLocaleString()}
+                </p>
+
               </div>
             ))}
           </div>
