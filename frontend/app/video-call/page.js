@@ -5,13 +5,20 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useSocket } from '@/context/SocketContext';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
+import {
+  Mic,
+  MicOff,
+  Video,
+  VideoOff,
+  RefreshCcw,
+  PhoneOff
+} from 'lucide-react';
 
 export default function VideoCallPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const roomId = searchParams.get('roomId');
   const participantName = 'Participant';
-  //to fix ensure that the patient and doctor names are displayed
   const user = useAuthStore((state) => state.user);
   const { socket } = useSocket();
 
@@ -21,6 +28,8 @@ export default function VideoCallPage() {
   const localStreamRef = useRef(null);
 
   const [localStream, setLocalStream] = useState(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOn, setIsVideoOn] = useState(true);
   const [isCaller, setIsCaller] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -31,10 +40,7 @@ export default function VideoCallPage() {
 
   const forceReload = (reason) => {
     console.warn(`Force reload triggered: ${reason}`);
-    // Wait a moment to allow cleanup
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
+    setTimeout(() => window.location.reload(), 1000);
   };
 
   useEffect(() => {
@@ -53,11 +59,6 @@ export default function VideoCallPage() {
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
         }
-
-        // if (pc.signalingState === 'closed') {
-        //   forceReload('PeerConnection already closed during init');
-        //   return;
-        // }
 
         stream.getTracks().forEach((track) => {
           try {
@@ -86,25 +87,18 @@ export default function VideoCallPage() {
           hasCreatedOffer.current = true;
 
           try {
-            // if (pc.signalingState === 'closed') {
-            //   forceReload('Cannot create offer: signalingState is closed');
-            //   return;
-            // }
-
             setIsCaller(true);
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
             socket.emit('offer', { roomId, offer });
           } catch (err) {
             console.error('Error creating offer:', err);
-            // forceReload('Error during offer creation');
           }
         });
 
         socket.on('offer', async ({ offer }) => {
           try {
             if (remoteDescriptionSet.current) return;
-
             await pc.setRemoteDescription(new RTCSessionDescription(offer));
             remoteDescriptionSet.current = true;
 
@@ -118,14 +112,12 @@ export default function VideoCallPage() {
             pendingCandidates.current = [];
           } catch (err) {
             console.error('Error handling offer:', err);
-            // forceReload('Error processing offer');
           }
         });
 
         socket.on('answer', async ({ answer }) => {
           try {
             if (remoteDescriptionSet.current) return;
-
             await pc.setRemoteDescription(new RTCSessionDescription(answer));
             remoteDescriptionSet.current = true;
 
@@ -135,7 +127,6 @@ export default function VideoCallPage() {
             pendingCandidates.current = [];
           } catch (err) {
             console.error('Error handling answer:', err);
-            // forceReload('Error processing answer');
           }
         });
 
@@ -151,7 +142,6 @@ export default function VideoCallPage() {
         });
       } catch (err) {
         console.error('Error initializing call:', err);
-        // forceReload('General initCall error');
       }
     };
 
@@ -176,6 +166,24 @@ export default function VideoCallPage() {
     };
   }, [socket, roomId, user?.id]);
 
+  const toggleMute = () => {
+    if (!localStreamRef.current) return;
+    const audioTrack = localStreamRef.current.getAudioTracks()[0];
+    if (audioTrack) {
+      audioTrack.enabled = !audioTrack.enabled;
+      setIsMuted(!audioTrack.enabled);
+    }
+  };
+
+  const toggleVideo = () => {
+    if (!localStreamRef.current) return;
+    const videoTrack = localStreamRef.current.getVideoTracks()[0];
+    if (videoTrack) {
+      videoTrack.enabled = !videoTrack.enabled;
+      setIsVideoOn(videoTrack.enabled);
+    }
+  };
+
   const leaveRoom = () => {
     if (socket && roomId) {
       socket.emit('leave-room', roomId);
@@ -195,12 +203,7 @@ export default function VideoCallPage() {
     }
 
     setLocalStream(null);
-
-    if (user?.role) {
-      router.push(`/dashboard/${user.role}`);
-    } else {
-      router.push('/');
-    }
+    router.push(user?.role ? `/dashboard/${user.role}` : '/');
   };
 
   return (
@@ -210,38 +213,39 @@ export default function VideoCallPage() {
       <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6 w-full max-w-5xl">
         {/* Local Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
-          <video
-            ref={localVideoRef}
-            autoPlay
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-          />
-          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
-            You
-          </p>
+          <video ref={localVideoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
+          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">You</p>
         </div>
 
         {/* Remote Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
-          <video
-            ref={remoteVideoRef}
-            autoPlay
-            playsInline
-            className="w-full h-full object-cover"
-          />
-          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">
-            {participantName}
-          </p>
+          <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
+          <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">{participantName}</p>
         </div>
       </div>
 
-      <Button
-        onClick={() => setShowConfirm(true)}
-        className="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-xl font-medium transition"
-      >
-        Leave Call
-      </Button>
+      {/* Controls */}
+      <div className="flex flex-wrap justify-center gap-4 mt-4">
+        <Button onClick={toggleMute} className="flex items-center gap-2">
+          {isMuted ? <MicOff size={20} /> : <Mic size={20} />}
+          {isMuted ? 'Unmute' : 'Mute'}
+        </Button>
+        <Button onClick={toggleVideo} className="flex items-center gap-2">
+          {isVideoOn ? <VideoOff size={20} /> : <Video size={20} />}
+          {isVideoOn ? 'Turn Off Video' : 'Turn On Video'}
+        </Button>
+        <Button onClick={() => forceReload('manual')} className="flex items-center gap-2">
+          <RefreshCcw size={20} />
+          Reload
+        </Button>
+        <Button
+          onClick={() => setShowConfirm(true)}
+          className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2"
+        >
+          <PhoneOff size={20} />
+          Leave Call
+        </Button>
+      </div>
 
       {showConfirm && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-50">

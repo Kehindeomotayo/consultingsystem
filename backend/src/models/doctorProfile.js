@@ -58,6 +58,43 @@ const DoctorProfile = sequelize.define('DoctorProfile', {
     referenceHospital2: { type: DataTypes.STRING, field: 'reference_hospital_2', allowNull: true },
     referencePhone2: { type: DataTypes.STRING, field: 'reference_phone_2', allowNull: true },
 
+    // Bank Details
+    bankName: {
+        type: DataTypes.STRING,
+        field: 'bank_name',
+        allowNull: true
+    },
+    bankCode: {
+        type: DataTypes.STRING,
+        field: 'bank_code',
+        allowNull: true
+    },
+    accountName: {
+        type: DataTypes.STRING,
+        field: 'account_name',
+        allowNull: true
+    },
+    accountNumber: {
+        type: DataTypes.STRING,
+        field: 'account_number',
+        allowNull: true
+    },
+    accountType: {
+        type: DataTypes.STRING,
+        field: 'account_type',
+        allowNull: true
+    },
+    bankCountry: {
+        type: DataTypes.STRING,
+        field: 'bank_country',
+        allowNull: true
+    },
+    swiftCode: {
+        type: DataTypes.STRING,
+        field: 'swift_code',
+        allowNull: true
+    },
+
     isVerified: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,

@@ -13,8 +13,9 @@ export default function ViewPrescriptionsModal({ patientId, patientName, onClose
       try {
         const res = await fetch(`/api/prescriptions/patient/${patientId}`);
         const data = await res.json();
+        console.log('Fetched prescriptions:', data);
         if (!res.ok) throw new Error(data.error || 'Failed to fetch prescriptions');
-        setPrescriptions(data.prescriptions || []);
+        setPrescriptions(data || []);
       } catch (err) {
         setError(err.message);
       } finally {
