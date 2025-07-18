@@ -16,13 +16,22 @@ export default function DoctorConsultationsPage() {
 
   return (
     <main className="p-4 space-y-6">
-
-      <GeneralConsultationList
-        onSelect={setSelectedConsultation}
-        currentDoctorId={doctorId}
-      />
-      <PendingCalloutsList />
-      <DoctorConsultationWindow />
+      {!userData?.profile?.isVerified ? (
+        <div className="bg-yellow-100 text-yellow-800 border border-yellow-300 p-4 rounded text-center">
+          <p className="text-sm font-medium">
+            Your profile is not yet verified. Please complete the verification process to access consultations and related features.
+          </p>
+        </div>
+      ) : (
+        <>
+          <GeneralConsultationList
+            onSelect={setSelectedConsultation}
+            currentDoctorId={doctorId}
+          />
+          <PendingCalloutsList />
+          <DoctorConsultationWindow />
+        </>
+      )}
     </main>
   );
 }
