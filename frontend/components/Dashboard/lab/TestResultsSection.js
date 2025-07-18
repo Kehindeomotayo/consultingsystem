@@ -28,6 +28,7 @@ export default function TestResultsSection() {
   const [status, setStatus] = useState('');
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState(null);
+  const [fileInfo, setFileInfo] = useState({ key: '', url: '' });
   const [noteOnly, setNoteOnly] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -106,6 +107,7 @@ export default function TestResultsSection() {
       setActiveTest(null);
       setNotes('');
       setFile(null);
+      setFileInfo({ key: '', url: '' });
       setFeedback('Test updated successfully');
     } catch (err) {
       setFeedback(`Error: ${err.message}`);
@@ -119,6 +121,7 @@ export default function TestResultsSection() {
     try {
       setIsUploading(true);
       setError('');
+      setFeedback('');
 
       // Step 1: Get signed URL
       const signUrlRes = await fetch('/api/profiles/uploads/sign-url', {
@@ -127,13 +130,13 @@ export default function TestResultsSection() {
         body: JSON.stringify({
           fileName: file.name,
           fileType: file.type,
-          folder: 'results'
+          folder: 'lab-results'
         }),
         credentials: 'include'
       });
 
       if (!signUrlRes.ok) throw new Error('Failed to get signed URL');
-      const { uploadUrl, fileUrl } = await signUrlRes.json();
+      const { uploadUrl, key, fileUrl } = await signUrlRes.json();
 
       // Step 2: Upload to S3
       const s3Res = await fetch(uploadUrl, {
@@ -148,13 +151,16 @@ export default function TestResultsSection() {
       if (!s3Res.ok) throw new Error('Failed to upload file to S3');
 
       setFile(fileUrl);
+      setFileInfo({ key, url: fileUrl });
+      setFeedback('File uploaded successfully');
     } catch (err) {
       console.error('Upload error:', err);
       setError(err.message || 'Failed to upload file');
+      setFileInfo({ key: '', url: '' });
     } finally {
       setIsUploading(false);
     }
-  }, [file]);
+  }, []);
 
   return (
     <div className="bg-white p-6 rounded-2xl shadow-md max-w-5xl mx-auto">
@@ -289,6 +295,22 @@ export default function TestResultsSection() {
                           className="mt-1"
                           onChange={handleFileChange}
                         />
+                        {isUploading && (
+                          <p className="text-sm text-gray-500 mt-1">Uploading file...</p>
+                        )}
+                        {fileInfo.url && !isUploading && (
+                          <div className="mt-2">
+                            <p className="text-sm text-green-600">File uploaded successfully</p>
+                            <a
+                              href={fileInfo.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-blue-600 hover:underline"
+                            >
+                              Preview uploaded file
+                            </a>
+                          </div>
+                        )}
                       </label>
 
                       <label className="block text-sm font-medium text-gray-700">

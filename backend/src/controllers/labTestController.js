@@ -120,16 +120,16 @@ exports.updateLabTest = async (req, res) => {
       return res.status(404).json({ error: 'Lab test not found' });
     }
 
-    const status = req.body?.status || labTest.status;
-    const notes = req.body?.notes || labTest.notes;
+
+    const { status, notes, file } = req.body;
 
     labTest.status = status;
     labTest.notes = notes;
 
-    if (req.file) {
+    if (file) {
 
       // Save relative path to serve to frontend
-      labTest.resultFile = req.file;
+      labTest.resultFile = file;
     }
 
     await labTest.save();
