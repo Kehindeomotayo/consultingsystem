@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { TestTube2 } from 'lucide-react';
 import { set } from 'date-fns';
+import { authFetch } from '@/lib/api';
 
 export default function TestResultsSection() {
   const user = useAuthStore((state) => state.user);
@@ -75,27 +76,16 @@ export default function TestResultsSection() {
     formData.append('notes', notes);
 
     try {
-      const res = await fetch(`/api/lab-tests/update/${activeTest.id}`, {
+      const res = await authFetch(`/api/lab-tests/update/${activeTest.id}`, {
         method: 'PUT',
         body: JSON.stringify({
           status,
           notes,
           file
         }),
-        credentials: 'include',
       });
 
-      if (res.status === 401) {
-        window.location.href = '/login';
-        throw new Error('Please login again');
-      }
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'Failed to update test');
-      }
-
-      const updated = await res.json();
+      const updated = res;
       const normalized = {
         ...updated,
         tests: updated.tests.map((t) => {
