@@ -223,7 +223,7 @@ export default function TestResultsSection() {
                   <div>
                     <p className="text-sm text-gray-500 font-semibold uppercase">Result File</p>
                     <a
-                      href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/results/${result.resultFile.split('/').pop()}`}
+                      href={result.resultFile}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-blue-600 hover:underline"
