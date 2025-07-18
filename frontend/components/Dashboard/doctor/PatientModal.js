@@ -48,7 +48,7 @@ export default function PatientModal({ patient, onClose }) {
                 <p className="text-sm">Patient ID: #{patient.id}</p>
               </div>
             </div>
-            <div className="flex justify-end gap-8 px-6 py-4 bg-white">
+            {/* <div className="flex justify-end gap-8 px-6 py-4 bg-white">
               <div className="text-center">
                 <p className="text-gray-500 text-sm">Appointments</p>
                 <p className="text-lg font-semibold">15</p>
@@ -61,7 +61,7 @@ export default function PatientModal({ patient, onClose }) {
                 <p className="text-gray-500 text-sm">Tests</p>
                 <p className="text-lg font-semibold">4</p>
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -77,7 +77,11 @@ export default function TestResultsSection() {
     try {
       const res = await fetch(`/api/lab-tests/update/${activeTest.id}`, {
         method: 'PUT',
-        body: formData,
+        body: JSON.stringify({
+          status,
+          notes,
+          file
+        }),
         credentials: 'include',
       });
 
