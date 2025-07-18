@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 export default function AppointmentModal({ doctor, onClose }) {
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState(null); // now Date object
   const [selectedTime, setSelectedTime] = useState('');
   const [timeSlots, setTimeSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -16,19 +18,18 @@ export default function AppointmentModal({ doctor, onClose }) {
     ? `${backendUrl}${doctor.avatar}`
     : '/images/patient2.jpg';
 
-    console.log(doctor);
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date();
 
   useEffect(() => {
     const fetchAvailableSlots = async () => {
       if (!selectedDate) return;
       setLoadingSlots(true);
       try {
-        const res = await fetch(`/api/consultations/availability/free?doctorId=${doctor.userId}&date=${selectedDate}`);
+        const formattedDate = selectedDate.toISOString().split('T')[0];
+        const res = await fetch(`/api/consultations/availability/free?doctorId=${doctor.userId}&date=${formattedDate}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch available slots');
 
-        // Transform e.g. '10:00' to '10 AM - 12 PM' style (optional)
         const transformed = data.freeSlots.map((time) => ({
           time: convertToReadableRange(time),
           raw: time,
@@ -48,7 +49,6 @@ export default function AppointmentModal({ doctor, onClose }) {
   }, [selectedDate, doctor.userId]);
 
   const convertToReadableRange = (time) => {
-    // Assumes 2-hour slots starting from the given time
     const [hourStr, minuteStr] = time.split(':');
     let hour = parseInt(hourStr, 10);
     const endHour = hour + 2;
@@ -65,11 +65,11 @@ export default function AppointmentModal({ doctor, onClose }) {
     if (!selectedDate || !selectedTime) return;
 
     try {
-      // Use the raw time string (e.g., '10:00') from selected slot
       const selectedSlot = timeSlots.find((s) => s.time === selectedTime);
       if (!selectedSlot) throw new Error('Selected time slot not found');
 
-      const appointmentDateTime = new Date(`${selectedDate}T${selectedSlot.raw}:00`);
+      const formattedDate = selectedDate.toISOString().split('T')[0];
+      const appointmentDateTime = new Date(`${formattedDate}T${selectedSlot.raw}:00`);
 
       const payload = {
         doctorId: doctor.id,
@@ -88,7 +88,7 @@ export default function AppointmentModal({ doctor, onClose }) {
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || 'Failed to book appointment');
 
-      alert(`✅ Appointment booked on ${selectedDate} at ${selectedTime}`);
+      alert(`✅ Appointment booked on ${formattedDate} at ${selectedTime}`);
       onClose();
     } catch (err) {
       console.error('Booking error:', err);
@@ -126,12 +126,16 @@ export default function AppointmentModal({ doctor, onClose }) {
 
         {/* Date Picker */}
         <label className="block text-sm font-semibold mb-1">Select Date</label>
-        <input
-          type="date"
+        <DatePicker
+          selected={selectedDate}
+          onChange={(date) => {
+            setSelectedTime('');
+            setSelectedDate(date);
+          }}
+          minDate={today}
+          placeholderText="Choose a date"
           className="w-full border border-gray-300 rounded px-3 py-2 mb-4"
-          min={today}
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
+          withPortal
         />
 
         {/* Time Slots */}
@@ -149,12 +153,13 @@ export default function AppointmentModal({ doctor, onClose }) {
                     key={index}
                     disabled={slot.disabled}
                     onClick={() => setSelectedTime(slot.time)}
-                    className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${slot.disabled
-                      ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                      : selectedTime === slot.time
+                    className={`py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${
+                      slot.disabled
+                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                        : selectedTime === slot.time
                         ? 'bg-purple-600 text-white'
                         : 'bg-white hover:bg-purple-100'
-                      }`}
+                    }`}
                   >
                     {slot.time}
                   </button>

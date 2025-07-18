@@ -43,7 +43,15 @@ export default function DoctorProfileEdit() {
         referenceName2: '',
         referenceEmail2: '',
         referenceHospital2: '',
-        referencePhone2: ''
+        referencePhone2: '',
+        bankName: '',
+        bankCode: '',
+        accountName: '',
+        accountNumber: '',
+        accountType: '',
+        bankCountry: '',
+        swiftCode: '',
+
     });
 
     const [formErrors, setFormErrors] = useState({});
@@ -91,7 +99,15 @@ export default function DoctorProfileEdit() {
             referenceName2: user.referenceName2 || '',
             referenceEmail2: user.referenceEmail2 || '',
             referenceHospital2: user.referenceHospital2 || '',
-            referencePhone2: user.referencePhone2 || ''
+            referencePhone2: user.referencePhone2 || '',
+            bankName: user.bankName || '',
+            bankCode: user.bankCode || '',
+            accountName: user.accountName || '',
+            accountNumber: user.accountNumber || '',
+            accountType: user.accountType || '',
+            bankCountry: user.bankCountry || '',
+            swiftCode: user.swiftCode || '',
+
         }));
     }, [user]);
 
@@ -220,6 +236,20 @@ export default function DoctorProfileEdit() {
                         <Input name="referenceEmail2" label="Email" value={formData.referenceEmail2} onChange={handleChange} disabled={!isEditing} />
                         <Input name="referenceHospital2" label="Hospital" value={formData.referenceHospital2} onChange={handleChange} disabled={!isEditing} />
                         <Input name="referencePhone2" label="Phone" value={formData.referencePhone2} onChange={handleChange} disabled={!isEditing} />
+                    </div>
+                </div>
+
+                {/* Bank Details */}
+                <div className="border-t pt-4 mt-6">
+                    <h4 className="text-lg font-semibold mb-2">Bank Payment Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Input name="bankName" label="Bank Name" value={formData.bankName} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="bankCode" label="Bank Code / Routing Number" value={formData.bankCode} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountName" label="Account Name" value={formData.accountName} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountNumber" label="Account Number" value={formData.accountNumber} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountType" label="Account Type (e.g. savings)" value={formData.accountType} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="bankCountry" label="Bank Country" value={formData.bankCountry} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="swiftCode" label="SWIFT Code" value={formData.swiftCode} onChange={handleChange} disabled={!isEditing} />
                     </div>
                 </div>
 
