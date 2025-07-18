@@ -123,12 +123,10 @@ exports.updateLabTest = async (req, res) => {
 
     const { status, notes, file } = req.body;
 
-    labTest.status = status;
-    labTest.notes = notes;
+    labTest.status = status || labTest.status;
+    labTest.notes = notes || labTest.notes;
 
     if (file) {
-
-      // Save relative path to serve to frontend
       labTest.resultFile = file;
     }
 

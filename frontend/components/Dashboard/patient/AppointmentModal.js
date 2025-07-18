@@ -15,7 +15,7 @@ export default function AppointmentModal({ doctor, onClose }) {
   const doctorName = `${doctor.firstName} ${doctor.lastName}`;
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
   const doctorImage = doctor?.avatar
-    ? `${backendUrl}${doctor.avatar}`
+    ? doctor.avatar
     : '/images/patient2.jpg';
 
   const today = new Date();
@@ -109,7 +109,7 @@ export default function AppointmentModal({ doctor, onClose }) {
         {/* Doctor Info */}
         <div className="flex flex-col items-center text-center mb-4">
           <div className="w-20 h-20 relative rounded-full overflow-hidden border-4 border-purple-500 shadow mb-2">
-            <Image
+            <img
               src={doctorImage}
               alt={`${doctor?.firstName || ''} ${doctor?.lastName || ''}`}
               width={80}
