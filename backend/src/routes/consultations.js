@@ -16,6 +16,7 @@ router.patch('/:consultationId/assign-doctor', protect, consultationController.a
 
 router.get('/stats/patient/:patientId', protect, consultationController.getPatientConsultationStats);
 router.get('/stats/doctor/:doctorId', protect, consultationController.getDoctorStats);
+router.get('/stats/callouts', protect, consultationController.getCalloutStats);
 
 
 module.exports = router;

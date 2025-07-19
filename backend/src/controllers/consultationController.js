@@ -416,6 +416,44 @@ exports.sendStandaloneCallout = async (req, res) => {
     }
 };
 
+exports.getCalloutStats = async (req, res) => {
+    try {
+
+        const totalCallouts = await Callout.count({
+         
+        });
+
+        const pendingCallouts = await Callout.count({
+            where: {
+                status: 'pending',
+                
+            }
+        });
+
+        const acceptedCallouts = await Callout.count({
+            where: {
+                status: 'accepted'
+            }
+        });
+
+        const rejectedCallouts = await Callout.count({
+            where: {
+                status: 'rejected'
+            }
+        });
+
+        res.status(200).json({
+            totalCallouts,
+            pendingCallouts,
+            acceptedCallouts,
+            rejectedCallouts
+        });
+    } catch (error) {
+        console.error('Error fetching callout stats:', error);
+        res.status(500).json({ error: 'Failed to fetch callout stats' });
+    }
+};
+
 exports.getUserStandaloneCallouts = async (req, res) => {
     try {
         const callouts = await Callout.findAll({
