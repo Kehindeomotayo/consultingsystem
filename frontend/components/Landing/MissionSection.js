@@ -88,7 +88,7 @@ export default function MissionSection() {
     >
       <div className="max-w-5xl mx-auto">
         <h2 className="text-5xl font-extrabold text-blue-900 mb-6 leading-tight">
-          Empowering Africa's Access to Quality Healthcare
+          Empowering Africa&rsquo;s Access to Quality Healthcare
         </h2>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
           We connect professionals in the diaspora with millions of patients across Africa, removing distance and cost barriers to care.
