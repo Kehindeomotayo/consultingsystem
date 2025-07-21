@@ -1,19 +1,21 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Pill, ClipboardList, Truck, Clock, AlertCircle } from "lucide-react";
+import { Pill, ClipboardList, Truck, Clock } from "lucide-react";
 import { StatsCard } from '@/components/Dashboard/StatsCard';
 import { PrescriptionChart } from "@/components/Dashboard/pharmacy/PrescriptionChart";
 import { RecentPrescriptions } from "@/components/Dashboard/pharmacy/RecentPrescriptions";
-import { InventoryStatusChart } from "@/components/Dashboard/pharmacy/InventoryStatusChart";
 import { authFetch } from '@/lib/api';
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthStore } from '@/stores/authStore'; // ✅ Add this import
 
 async function fetchPharmacyStats() {
   return authFetch('/api/pharmacies/dashboard/stats');
 }
 
 export default function PharmacyDashboard() {
+  const user = useAuthStore((state) => state.user); // ✅ Access auth state
+
   const { data: stats, isLoading, isError } = useQuery({
     queryKey: ['pharmacy-dashboard-stats'],
     queryFn: fetchPharmacyStats,
@@ -25,9 +27,17 @@ export default function PharmacyDashboard() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* <h1 className="text-2xl font-bold tracking-tight">Pharmacy Dashboard</h1> */}
+    <div className="space-y-6 p-4">
+      {/* Verification alert */}
+      {!user?.pharmacyProfile?.isVerified && (
+        <div className="bg-yellow-100 text-yellow-800 border border-yellow-300 p-4 rounded text-center">
+          <p className="text-sm font-medium">
+            Your pharmacy profile is not yet verified. Please update your profile to access all platform features.
+          </p>
+        </div>
+      )}
 
+      {/* Dashboard Stats */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? (
           <>
@@ -55,19 +65,9 @@ export default function PharmacyDashboard() {
               icon={<Clock />}
               trend={{
                 value: `${stats?.fulfillmentTrend || 0}%`,
-                positive: (stats?.fulfillmentTrend || 0) <= 0 // Negative is good here
+                positive: (stats?.fulfillmentTrend || 0) <= 0
               }}
             />
-            {/* <StatsCard
-              title="Out of Stock"
-              value={stats?.outOfStockItems || "0"}
-              description="Medications needing restock"
-              icon={<AlertCircle />}
-              trend={{
-                value: `${stats?.stockTrend || 0}%`,
-                positive: (stats?.stockTrend || 0) <= 0 // Negative is good here
-              }}
-            /> */}
             <StatsCard
               title="Ready for Pickup"
               value={stats?.readyForPickup || "0"}
@@ -92,11 +92,12 @@ export default function PharmacyDashboard() {
         )}
       </div>
 
+      {/* Charts */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-3">
         <PrescriptionChart />
-        {/* <InventoryStatusChart /> */}
       </div>
 
+      {/* Recent Prescriptions */}
       <div className="grid gap-4 grid-cols-1">
         <RecentPrescriptions />
       </div>

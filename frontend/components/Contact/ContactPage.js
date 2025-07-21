@@ -1,9 +1,15 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Mail, Phone, MapPin, MessageCircleMore } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  MessageCircleMore,
+  Loader2,
+} from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +22,10 @@ export default function ContactPage() {
     email: "",
     message: "",
   });
+
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     gsap.fromTo(
@@ -34,34 +44,51 @@ export default function ContactPage() {
     );
   }, []);
 
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = "Name is required.";
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required.";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Email is invalid.";
+    }
+    if (!formData.message.trim()) newErrors.message = "Message is required.";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSuccessMessage("");
 
+    if (!validate()) return;
+
+    setLoading(true);
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
       if (res.ok) {
-        alert("Message sent successfully!");
+        setSuccessMessage("Message sent successfully!");
         setFormData({ name: "", email: "", message: "" });
       } else {
-        alert("Failed to send message. Please try again.");
+        setErrors({ form: "Failed to send message. Please try again." });
       }
     } catch (error) {
       console.error("Error sending message:", error);
-      alert("Something went wrong.");
+      setErrors({ form: "Something went wrong. Please try again later." });
+    } finally {
+      setLoading(false);
     }
   };
-
 
   const whatsappButton = (number) => (
     <a
@@ -88,8 +115,8 @@ export default function ContactPage() {
       </p>
 
       <div className="mt-12 grid md:grid-cols-2 gap-12 max-w-5xl mx-auto text-left">
+        {/* Contact Details */}
         <div className="space-y-6">
-          {/* Email */}
           <div className="flex items-start gap-4">
             <Mail className="text-blue-800 w-6 h-6 mt-1" />
             <div>
@@ -106,40 +133,19 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Phone Numbers */}
-          <div className="flex flex-col gap-6">
-            {/* Number 1 */}
-            <div className="flex items-start gap-4">
-              <Phone className="text-blue-800 w-6 h-6 mt-1" />
-              <div>
-                <h4 className="font-semibold text-blue-800">Phone</h4>
-                <p className="text-gray-600">+234 915 772 9328</p>
-                {whatsappButton("2349157729328")}
+          {[["2349157729328", "+234 915 772 9328"], ["447415834130", "+44 7415 834130"], ["254711314358", "+254 711 314358"]].map(
+            ([number, label]) => (
+              <div key={number} className="flex items-start gap-4">
+                <Phone className="text-blue-800 w-6 h-6 mt-1" />
+                <div>
+                  <h4 className="font-semibold text-blue-800">Phone</h4>
+                  <p className="text-gray-600">{label}</p>
+                  {whatsappButton(number)}
+                </div>
               </div>
-            </div>
+            )
+          )}
 
-            {/* Number 2 */}
-            <div className="flex items-start gap-4">
-              <Phone className="text-blue-800 w-6 h-6 mt-1" />
-              <div>
-                <h4 className="font-semibold text-blue-800">Phone</h4>
-                <p className="text-gray-600">+44 7415 834130</p>
-                {whatsappButton("447415834130")}
-              </div>
-            </div>
-
-            {/* Number 3 */}
-            <div className="flex items-start gap-4">
-              <Phone className="text-blue-800 w-6 h-6 mt-1" />
-              <div>
-                <h4 className="font-semibold text-blue-800">Phone</h4>
-                <p className="text-gray-600">+254 711 314358</p>
-                {whatsappButton("254711314358")}
-              </div>
-            </div>
-          </div>
-
-          {/* Location */}
           <div className="flex items-start gap-4">
             <MapPin className="text-blue-800 w-6 h-6 mt-1" />
             <div>
@@ -155,6 +161,13 @@ export default function ContactPage() {
           onSubmit={handleSubmit}
           className="text-black bg-blue-50 p-8 rounded-2xl shadow-lg border border-blue-100 space-y-6"
         >
+          {errors.form && (
+            <p className="text-red-600 font-medium">{errors.form}</p>
+          )}
+          {successMessage && (
+            <p className="text-green-600 font-medium">{successMessage}</p>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-blue-900 mb-1">
               Name
@@ -163,12 +176,17 @@ export default function ContactPage() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              required
-              className="w-full p-3 rounded-md border border-blue-200 focus:ring-2 focus:ring-blue-400"
+              className={`w-full p-3 rounded-md border ${
+                errors.name ? "border-red-400" : "border-blue-200"
+              } focus:ring-2 focus:ring-blue-400`}
               type="text"
               placeholder="Your Name"
             />
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+            )}
           </div>
+
           <div>
             <label className="block text-sm font-medium text-blue-900 mb-1">
               Email
@@ -177,12 +195,17 @@ export default function ContactPage() {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              required
-              className="w-full p-3 rounded-md border border-blue-200 focus:ring-2 focus:ring-blue-400"
+              className={`w-full p-3 rounded-md border ${
+                errors.email ? "border-red-400" : "border-blue-200"
+              } focus:ring-2 focus:ring-blue-400`}
               type="email"
               placeholder="you@example.com"
             />
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+            )}
           </div>
+
           <div>
             <label className="block text-sm font-medium text-blue-900 mb-1">
               Message
@@ -191,17 +214,26 @@ export default function ContactPage() {
               name="message"
               value={formData.message}
               onChange={handleChange}
-              required
-              className="w-full p-3 rounded-md border border-blue-200 focus:ring-2 focus:ring-blue-400"
+              className={`w-full p-3 rounded-md border ${
+                errors.message ? "border-red-400" : "border-blue-200"
+              } focus:ring-2 focus:ring-blue-400`}
               rows="5"
               placeholder="Type your message here..."
             ></textarea>
+            {errors.message && (
+              <p className="text-red-500 text-sm mt-1">{errors.message}</p>
+            )}
           </div>
+
           <button
             type="submit"
-            className="bg-blue-800 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-900 transition duration-300"
+            disabled={loading}
+            className={`w-full flex items-center justify-center gap-2 bg-blue-800 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-900 transition duration-300 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
-            Send Message
+            {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+            {loading ? "Sending..." : "Send Message"}
           </button>
         </form>
       </div>

@@ -16,7 +16,10 @@ export default function PatientSummaryCards() {
     pendingTests: 0,
     inProgressTests: 0,
     completedTests: 0,
-    doctorCallouts: null,
+    doctorCallouts: 0,
+    pendingCallouts: 0,
+    acceptedCallouts: 0,
+    rejectedCallouts: 0,
   });
 
   const [loading, setLoading] = useState(true);
@@ -29,6 +32,11 @@ export default function PatientSummaryCards() {
       try {
         const res = await fetch(`/api/lab-tests/stats/patient/${patientId}`);
         const data = await res.json();
+
+        const resultscallout = await fetch(`/api/consultations/stats/callouts`);
+        const calloutData = await resultscallout.json();
+        console.log('Callout Data:', calloutData);
+
         if (!res.ok) throw new Error(data.error || 'Failed to fetch patient lab stats');
 
         const consultRes = await fetch(`/api/consultations/stats/patient/${patientId}`);
@@ -42,7 +50,10 @@ export default function PatientSummaryCards() {
           pendingTests: data.pending || 0,
           inProgressTests: data.inProgress || 0,
           completedTests: data.completed || 0,
-          doctorCallouts: consultData.callouts || 0, // Optional stat
+          doctorCallouts: calloutData.totalCallouts || 0,
+          pendingCallouts: calloutData.pendingCallouts || 0,
+          acceptedCallouts: calloutData.acceptedCallouts || 0,
+          rejectedCallouts: calloutData.rejectedCallouts || 0,
         });
       } catch (err) {
         console.error('Error fetching patient stats:', err);
@@ -62,7 +73,10 @@ export default function PatientSummaryCards() {
     { name: 'test-results', label: 'In Progress Lab Tests', key: 'inProgressTests', icon: FileText },
     { name: 'test-results', label: 'Completed Lab Tests', key: 'completedTests', icon: FileText },
     { name: 'test-results', label: 'Medical Reports', key: 'completedReports', icon: FileText },
-    { name: 'callouts', label: 'Request Doctor Call Out', key: 'doctorCallouts', icon: PhoneCall },
+    { name: 'callouts', label: 'Total Doctor Callouts', key: 'doctorCallouts', icon: PhoneCall },
+    { name: 'callouts', label: 'Pending Callouts', key: 'pendingCallouts', icon: PhoneCall },
+    { name: 'callouts', label: 'Accepted Callouts', key: 'acceptedCallouts', icon: PhoneCall },
+    { name: 'callouts', label: 'Rejected Callouts', key: 'rejectedCallouts', icon: PhoneCall },
   ];
 
   const colors = [
@@ -73,6 +87,9 @@ export default function PatientSummaryCards() {
     'bg-green-500',
     'bg-purple-500',
     'bg-rose-500',
+    'bg-teal-500',
+    'bg-pink-500',
+    'bg-red-500',
   ];
 
   if (loading) return <p className="text-sm text-gray-500">Loading patient stats...</p>;

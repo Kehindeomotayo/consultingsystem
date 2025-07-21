@@ -209,23 +209,16 @@ export default function RegisterPage() {
     const [step, setStep] = useState(1);
     const [role, setRole] = useState("patient");
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const [errors, setErrors] = useState({});
     const [showPassword, setShowPassword] = useState(false);
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        password: "",
-        licenceNumber: "",
-        labName: "",
-        pharmacyName: "",
-        phone: "",
-        countryCode: "+234",
-        country: "",
-    });
-
     const { mutate: signup } = useSignup();
+
+    const [formData, setFormData] = useState({
+        firstName: "", lastName: "", email: "",
+        password: "", licenceNumber: "", labName: "",
+        pharmacyName: "", phone: "", countryCode: "+1",
+        country: "", terms: false,
+    });
 
     useEffect(() => {
         gsap.fromTo(
@@ -242,158 +235,194 @@ export default function RegisterPage() {
         pharmacy: "Pharmacy receiving prescriptions",
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((p) => ({ ...p, [name]: value }));
+    const validateStep = () => {
+        const e = {};
+        if (step === 1) {
+            // always valid
+        }
+        if (step === 2) {
+            if (!formData.firstName.trim()) e.firstName = "First name is required.";
+            if (!formData.lastName.trim()) e.lastName = "Last name is required.";
+            if (!/\S+@\S+\.\S+/.test(formData.email)) e.email = "Invalid email.";
+            if (formData.phone.trim().length < 5) e.phone = "Invalid phone.";
+            if (!formData.country) e.country = "Select your country.";
+            if (formData.password.length < 8) e.password = "Min 8 characters.";
+            if (role === "doctor" && !formData.licenceNumber.trim())
+                e.licenceNumber = "Licence can't be blank.";
+            if (role === "lab" && !formData.labName.trim())
+                e.labName = "Lab name required.";
+            if (role === "pharmacy" && !formData.pharmacyName.trim())
+                e.pharmacyName = "Pharmacy name required.";
+        }
+        if (step === 3) {
+            if (!formData.terms) e.terms = "You must agree to terms.";
+        }
+        setErrors(e);
+        return Object.keys(e).length === 0;
     };
 
-    const nextStep = () => setStep((s) => Math.min(s + 1, 4));
-    const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+    const handleChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: type === "checkbox" ? checked : value,
+        }));
+        setErrors(prev => ({ ...prev, [name]: "" }));
+    };
 
-    const handleSubmit = async (e) => {
+    const nextStep = () => {
+        if (validateStep()) setStep(s => s + 1);
+    };
+    const prevStep = () => setStep(s => Math.max(s - 1, 1));
+
+    const handleSubmit = (e) => {
         e.preventDefault();
-        setError("");
+        if (!validateStep()) return;
+
         setIsSubmitting(true);
+        const fullPhone = (formData.countryCode + formData.phone).replace(/\s/g, "");
 
-        const fullPhone = `${formData.countryCode}${formData.phone}`.replace(/\s+/g, '');
-
-        console.log("countryCode:", formData.countryCode);
-        console.log("phone:", formData.phone);
-        console.log("fullPhone:", fullPhone);
-
-
-        const payload = {
-            role,
-            ...formData,
-            phone: fullPhone,
-        };
-
-        delete payload.countryCode;
-
-        signup(payload, {
-            onSuccess: (data) => {
-                setSuccess(data.message);
-                setIsSubmitting(false);
+        signup({
+            role, ...formData, phone: fullPhone
+        }, {
+            onSuccess: data => {
                 router.push(`/verify-email?email=${encodeURIComponent(formData.email)}`);
             },
-            onError: (err) => {
+            onError: err => {
+                setErrors({ form: err.message || "Registration failed." });
                 setIsSubmitting(false);
-                setError(err.message || "Something went wrong. Please try again.");
-                setSuccess("");
             }
         });
     };
 
-
     return (
-        <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6">
-            <div
-                ref={formRef}
-                className="w-full max-w-2xl p-8 rounded-2xl bg-white/60 backdrop-blur-md shadow-2xl border border-blue-100"
-            >
-                {step < 4 && (
-                    <>
-                        <h2 className="text-3xl font-bold text-blue-900 mb-2 text-center">Create Your Account</h2>
-                        <p className="text-blue-800 text-center mb-6">{roles[role]}</p>
-                    </>
-                )}
+        <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 p-6">
+            <div ref={formRef} className="max-w-2xl w-full bg-white p-8 rounded-2xl shadow-lg border border-blue-100">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {errors.form && <p className="text-red-600">{errors.form}</p>}
 
-                <form onSubmit={handleSubmit} className="space-y-5 text-black">
-                    {/* Step 1 - Role */}
+                    {step < 4 && <>
+                        <h2 className="text-2xl font-bold text-blue-900">{step === 1 ? 'Create Your Account' : step === 3 ? 'Almost There!' : 'Enter Your Details'}</h2>
+                        <p className="text-blue-800">{roles[role]}</p>
+                    </>}
+
                     {step === 1 && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
-                            {Object.keys(roles).map((r) => (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            {Object.keys(roles).map(r => (
                                 <button
-                                    type="button"
                                     key={r}
+                                    type="button"
                                     onClick={() => setRole(r)}
-                                    className={`py-2 rounded-lg font-medium transition-all duration-300 ${role === r ? "bg-blue-800 text-white" : "bg-white border border-blue-300 text-blue-800"}`}
+                                    className={`${role === r ? 'bg-blue-800 text-white' : 'bg-white border'} rounded-lg py-2`}
                                 >
                                     {r.charAt(0).toUpperCase() + r.slice(1)}
                                 </button>
                             ))}
                             <div className="md:col-span-4 flex justify-end mt-4">
-                                <button type="button" onClick={nextStep} className="bg-blue-800 hover:bg-blue-900 text-white px-6 py-2 rounded-lg">
-                                    Next
-                                </button>
+                                <button type="button" onClick={nextStep} className="bg-blue-800 text-white px-5 py-2 rounded-lg">Next</button>
                             </div>
                         </div>
                     )}
 
-                    {/* Step 2 - Personal Info + Phone + Country */}
                     {step === 2 && (
                         <>
                             <div className="grid grid-cols-2 gap-4">
-                                <input name="firstName" value={formData.firstName} onChange={handleChange} placeholder="First Name" required className="w-full px-4 py-2 rounded-lg border" />
-                                <input name="lastName" value={formData.lastName} onChange={handleChange} placeholder="Last Name" required className="w-full px-4 py-2 rounded-lg border" />
+                                <div>
+                                    <input name="firstName" value={formData.firstName} onChange={handleChange}
+                                        placeholder="First Name" className={`w-full p-3 rounded-lg border ${errors.firstName ? 'border-red-400' : 'border-gray-300'}`} />
+                                    {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName}</p>}
+                                </div>
+                                <div>
+                                    <input name="lastName" value={formData.lastName} onChange={handleChange}
+                                        placeholder="Last Name" className={`w-full p-3 rounded-lg border ${errors.lastName ? 'border-red-400' : 'border-gray-300'}`} />
+                                    {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName}</p>}
+                                </div>
+                            </div>
+                            <div>
+                                <input name="email" type="email" value={formData.email} onChange={handleChange}
+                                    placeholder="Email Address" className={`w-full p-3 rounded-lg border ${errors.email ? 'border-red-400' : 'border-gray-300'}`} />
+                                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
                             </div>
 
-                            <input name="email" type="email" value={formData.email} onChange={handleChange} placeholder="Email Address" required className="w-full px-4 py-2 rounded-lg border" />
-
                             <div className="flex gap-2">
-                                <select name="countryCode" value={formData.countryCode} onChange={handleChange} className="w-1/3 px-2 py-2 rounded-lg border" required>
+                                <select name="countryCode" value={formData.countryCode} onChange={handleChange}
+                                    className="w-1/3 p-3 rounded-lg border">
                                     {countryData.map((c) => (
                                         <option key={c.code} value={c.dial_code}>
                                             {c.name} {c.dial_code}
                                         </option>
+                                    ))}                </select>
+                                <div className="w-2/3">
+                                    <input name="phone" value={formData.phone} onChange={handleChange}
+                                        placeholder="Phone Number" className={`w-full p-3 rounded-lg border ${errors.phone ? 'border-red-400' : 'border-gray-300'}`} />
+                                    {errors.phone && <p className="text-red-500 text-sm">{errors.phone}</p>}
+                                </div>
+                            </div>
+
+                            <div>
+                                <select name="country" value={formData.country} onChange={handleChange}
+                                    className={`w-full p-3 rounded-lg border ${errors.country ? 'border-red-400' : 'border-gray-300'}`}>
+                                    <option value="">-- Select Country --</option>
+                                    {countryData.map((c) => (
+                                        <option key={c.code} value={c.name}>
+                                            {c.name}
+                                        </option>
                                     ))}
                                 </select>
-                                <input name="phone" value={formData.phone} onChange={handleChange} placeholder="Phone Number" required className="w-2/3 px-4 py-2 rounded-lg border" />
+                                {errors.country && <p className="text-red-500 text-sm">{errors.country}</p>}
                             </div>
-
-                            <select name="country" value={formData.country} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border" required>
-                                <option value="">-- Select Country --</option>
-                                {countryData.map((c) => (
-                                    <option key={c.code} value={c.name}>
-                                        {c.name}
-                                    </option>
-                                ))}
-                            </select>
 
                             <div className="relative">
-                                <input name="password" type={showPassword ? "text" : "password"} value={formData.password} onChange={handleChange} placeholder="Password" required className="w-full px-4 py-2 rounded-lg border pr-12" />
-                                <button type="button" onClick={() => setShowPassword((p) => !p)} className="absolute inset-y-1/2 right-3 transform -translate-y-1/2 text-gray-500 hover:text-blue-700" tabIndex={-1}>
+                                <input name="password" type={showPassword ? "text" : "password"} value={formData.password} onChange={handleChange}
+                                    placeholder="Password" className={`w-full p-3 rounded-lg border pr-12 ${errors.password ? 'border-red-400' : 'border-gray-300'}`} />
+                                <button type="button" onClick={() => setShowPassword(p => !p)} className="absolute inset-y-0 right-3 flex items-center text-gray-500">
                                     {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
                                 </button>
+                                {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
                             </div>
 
-                            {/* role‐specific */}
-                            {role === "doctor" && (
-                                <input name="licenceNumber" value={formData.licenceNumber} onChange={handleChange} placeholder="Medical Licence Number" className="w-full px-4 py-2 rounded-lg border" />
-                            )}
-                            {role === "lab" && (
-                                <input name="labName" value={formData.labName} onChange={handleChange} placeholder="Laboratory Name" className="w-full px-4 py-2 rounded-lg border" />
-                            )}
-                            {role === "pharmacy" && (
-                                <input name="pharmacyName" value={formData.pharmacyName} onChange={handleChange} placeholder="Pharmacy Name" className="w-full px-4 py-2 rounded-lg border" />
-                            )}
+                            {role === "doctor" && <>
+                                <input name="licenceNumber" value={formData.licenceNumber} onChange={handleChange}
+                                    placeholder="Medical Licence Number" className={`w-full p-3 rounded-lg border ${errors.licenceNumber ? 'border-red-400' : 'border-gray-300'}`} />
+                                {errors.licenceNumber && <p className="text-red-500 text-sm">{errors.licenceNumber}</p>}
+                            </>}
+                            {role === "lab" && <>
+                                <input name="labName" value={formData.labName} onChange={handleChange}
+                                    placeholder="Laboratory Name" className={`w-full p-3 rounded-lg border ${errors.labName ? 'border-red-400' : 'border-gray-300'}`} />
+                                {errors.labName && <p className="text-red-500 text-sm">{errors.labName}</p>}
+                            </>}
+                            {role === "pharmacy" && <>
+                                <input name="pharmacyName" value={formData.pharmacyName} onChange={handleChange}
+                                    placeholder="Pharmacy Name" className={`w-full p-3 rounded-lg border ${errors.pharmacyName ? 'border-red-400' : 'border-gray-300'}`} />
+                                {errors.pharmacyName && <p className="text-red-500 text-sm">{errors.pharmacyName}</p>}
+                            </>}
 
-                            <div className="flex justify-between mt-4">
+                            <div className="flex justify-between">
                                 <button type="button" onClick={prevStep} className="text-blue-700 hover:underline">Back</button>
-                                <button type="button" onClick={nextStep} className="bg-blue-800 text-white px-6 py-2 rounded-lg">Next</button>
+                                <button type="button" onClick={nextStep} className="bg-blue-800 text-white px-5 py-2 rounded-lg">Next</button>
                             </div>
                         </>
                     )}
 
-                    {/* Step 3 - Terms */}
                     {step === 3 && (
                         <>
-                            <div className="text-center mb-6">
-                                <h2 className="text-3xl font-bold text-blue-900 mb-2">Almost there!</h2>
-                                <p className="text-blue-800">Please review and accept the terms below:</p>
-                                {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
-                                {success && <div className="text-green-500 text-sm mt-2">{success}</div>}
+                            <div>
+                                <label className="inline-flex items-center gap-2">
+                                    <input type="checkbox" name="terms" checked={formData.terms} onChange={handleChange} className="form-checkbox" />
+                                    <span>I agree to the <a href="#" className="underline text-blue-700">Terms & Conditions</a></span>
+                                </label>
+                                {errors.terms && <p className="text-red-500 text-sm">{errors.terms}</p>}
                             </div>
-                            {role === "doctor" && <div><input type="checkbox" required /> I agree to the <a href="/termsdoctors" target="_blank" className="underline">Terms and Conditions</a>.</div>}
-                            {role === "patient" && <div><input type="checkbox" required /> I agree to the <a href="/terms" target="_blank" className="underline">Terms and Conditions</a>.</div>}
-                            {(role === "lab" || role === "pharmacy") && <div><input type="checkbox" required /> I agree to the <a href="/termslabpharmacy" target="_blank" className="underline">Terms and Conditions</a>.</div>}
-                            <div className="flex justify-between items-center mt-4">
+                            <div className="flex justify-between items-center">
                                 <button type="button" onClick={prevStep} className="text-blue-700 hover:underline">Back</button>
-                                <button type="submit" disabled={isSubmitting} className={`flex items-center justify-center bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}>
+                                <button type="submit" disabled={isSubmitting}
+                                    className={`flex items-center gap-2 bg-blue-800 text-white px-5 py-2 rounded-lg ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                     {isSubmitting ? (
                                         <>
-                                            <svg className="animate-spin h-5 w-5 mr-2 text-white"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" /></svg>
-                                            Creating Account...
+                                            <svg className="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+                                                {/* spinner */}
+                                            </svg>
+                                            Registering...
                                         </>
                                     ) : "Register"}
                                 </button>
