@@ -89,7 +89,7 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="border-b border-gray-200 pb-6 mb-8">
-              <h2>8. Children's Privacy</h2>
+              <h2>8. Children&rsquo;s Privacy</h2>
               <p>
                 Our services are not intended for users under 18 without parental consent.
                 We do not knowingly collect data from minors without verified authorization.
