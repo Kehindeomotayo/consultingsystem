@@ -114,8 +114,8 @@ export default function Footer() {
         <div className="flex flex-wrap justify-center md:justify-end gap-4 mt-4 md:mt-0">
           <Link target="_blank" href="/privacy">Privacy Policy</Link>
           <Link target="_blank" href="/terms">Terms of Service</Link>
-          <Link target="_blank" href="/termsdoctors">Terms of Service Doctors</Link>
-          <Link target="_blank" href="/termslabpharmacy">Terms of Service Labs & Pharmacy</Link>
+          {/* <Link target="_blank" href="/termsdoctors">Terms of Service Doctors</Link>
+          <Link target="_blank" href="/termslabpharmacy">Terms of Service Labs & Pharmacy</Link> */}
         </div>
       </div>
     </footer>

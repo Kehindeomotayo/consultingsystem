@@ -3,7 +3,7 @@ import Navbar from '../../components/Common/Navbar';
 import HeroSection from '../../components/Landing/HeroSection';
 import MissionSection from '../../components/Landing/MissionSection';
 // import DoctorRegistration from '../../components/Landing/DoctorRegistration';
-// import PatientAccess from '../../components/Landing/PatientAccess';
+import PatientAccess from '../../components/Landing/PatientAccess';
 import PackagesSection from '../../components/Landing/PackagesSection';
 import Footer from '../../components/Common/Footer';
 // import PatientWorkflowSection from '../../components/Landing/PatientWorkflowSection';
@@ -25,7 +25,8 @@ export default function Home() {
       <MissionSection />
       <HowitWorks />
       {/* <DoctorRegistration />
-      <PatientAccess /> */}
+       */}
+      <PatientAccess />
       <PackagesSection />
       {/* <PatientWorkflowSection/>
       <DoctorWorkflowSection/>       */}
