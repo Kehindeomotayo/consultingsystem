@@ -1,9 +1,15 @@
 "use client";
+
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import missionIllustration from "../../public/images/mission-illustration.png";
+import {
+  Target,
+  DollarSign,
+  Layers,
+} from "lucide-react"; // Icon set
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,14 +76,17 @@ export default function MissionSection() {
     {
       title: "Leverage Target Audience",
       text: "Bridge the gap between diaspora healthcare providers and patients in Africa.",
+      icon: <Target className="h-8 w-8 text-blue-600" />,
     },
     {
       title: "Affordability",
       text: "Healthcare options designed to accommodate every financial background.",
+      icon: <DollarSign className="h-8 w-8 text-blue-600" />,
     },
     {
       title: "Flexible Packages",
       text: "Choose plans tailored to specific needs—from consultations to full care cycles.",
+      icon: <Layers className="h-8 w-8 text-blue-600" />,
     },
   ];
 
@@ -116,11 +125,16 @@ export default function MissionSection() {
           <div
             key={idx}
             ref={(el) => (cardRefs.current[idx] = el)}
-            className="w-80 bg-white p-6 rounded-3xl border border-blue-100 shadow-lg hover:shadow-2xl transition duration-300"
+            className="w-80 bg-white p-6 rounded-3xl border border-blue-100 shadow-lg hover:shadow-2xl transition duration-300 text-left"
           >
-            <h3 className="text-xl font-semibold text-blue-800 mb-3">
-              {card.title}
-            </h3>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-blue-100 rounded-full">
+                {card.icon}
+              </div>
+              <h3 className="text-xl font-semibold text-blue-800">
+                {card.title}
+              </h3>
+            </div>
             <p className="text-gray-700 text-sm">{card.text}</p>
           </div>
         ))}
