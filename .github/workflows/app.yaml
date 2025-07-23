@@ -233,7 +233,7 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
-         
+       
       - name: Push Docker Images to ECR
         run: |
           # Push frontend image
@@ -517,6 +517,7 @@ jobs:
             --requires-compatibilities FARGATE \
             --network-mode awsvpc \
             --cpu 1024 \
+
             --memory 2048 \
             --execution-role-arn ${{ env.TASK_EXECUTION_ROLE }})
 
