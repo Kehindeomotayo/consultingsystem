@@ -60,13 +60,18 @@ export default function VideoCallPage() {
           localVideoRef.current.srcObject = stream;
         }
 
-        stream.getTracks().forEach((track) => {
-          try {
-            pc.addTrack(track, stream);
-          } catch (err) {
-            console.error('Track add failed:', err);
-          }
-        });
+        
+        if (pc.signalingState !== 'closed') {
+          stream.getTracks().forEach((track) => {
+            try {
+              pc.addTrack(track, stream);
+            } catch (err) {
+              console.error('Track add failed:', err);
+            }
+          });
+        } else {
+          console.warn('RTCPeerConnection is closed before tracks could be added.');
+        }
 
         pc.ontrack = (event) => {
           if (remoteVideoRef.current) {
@@ -83,9 +88,8 @@ export default function VideoCallPage() {
         socket.emit('join-room', { roomId });
 
         socket.on('initiate-offer', async () => {
-          if (hasCreatedOffer.current) return;
+          if (hasCreatedOffer.current || pc.signalingState === 'closed') return;
           hasCreatedOffer.current = true;
-
           try {
             setIsCaller(true);
             const offer = await pc.createOffer();
@@ -98,7 +102,7 @@ export default function VideoCallPage() {
 
         socket.on('offer', async ({ offer }) => {
           try {
-            if (remoteDescriptionSet.current) return;
+            if (remoteDescriptionSet.current || pc.signalingState === 'closed') return;
             await pc.setRemoteDescription(new RTCSessionDescription(offer));
             remoteDescriptionSet.current = true;
 
@@ -117,7 +121,7 @@ export default function VideoCallPage() {
 
         socket.on('answer', async ({ answer }) => {
           try {
-            if (remoteDescriptionSet.current) return;
+            if (remoteDescriptionSet.current || pc.signalingState === 'closed') return;
             await pc.setRemoteDescription(new RTCSessionDescription(answer));
             remoteDescriptionSet.current = true;
 
@@ -131,9 +135,8 @@ export default function VideoCallPage() {
         });
 
         socket.on('ice-candidate', ({ candidate }) => {
-          if (!candidate) return;
+          if (!candidate || pc.signalingState === 'closed') return;
           const iceCandidate = new RTCIceCandidate(candidate);
-
           if (remoteDescriptionSet.current) {
             pc.addIceCandidate(iceCandidate);
           } else {
@@ -149,20 +152,26 @@ export default function VideoCallPage() {
 
     return () => {
       hasInitialized.current = false;
-      socket?.emit('leave-room', roomId);
-      socket?.off('offer');
-      socket?.off('answer');
-      socket?.off('ice-candidate');
-      socket?.off('initiate-offer');
 
       if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
+        try {
+          peerConnectionRef.current.close();
+        } catch (e) {
+          console.warn('Error closing peer connection:', e);
+        }
         peerConnectionRef.current = null;
       }
 
       if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach((track) => track.stop());
+        localStreamRef.current = null;
       }
+
+      socket?.emit('leave-room', roomId);
+      socket?.off('offer');
+      socket?.off('answer');
+      socket?.off('ice-candidate');
+      socket?.off('initiate-offer');
     };
   }, [socket, roomId, user?.id]);
 
@@ -194,12 +203,17 @@ export default function VideoCallPage() {
     }
 
     if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
+      try {
+        peerConnectionRef.current.close();
+      } catch (e) {
+        console.warn('Error closing peer connection:', e);
+      }
       peerConnectionRef.current = null;
     }
 
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((track) => track.stop());
+      localStreamRef.current = null;
     }
 
     setLocalStream(null);
@@ -211,20 +225,17 @@ export default function VideoCallPage() {
       <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-center">Video Consultation Room</h2>
 
       <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6 w-full max-w-5xl">
-        {/* Local Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video ref={localVideoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
           <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">You</p>
         </div>
 
-        {/* Remote Video */}
         <div className="relative w-full md:w-1/2 aspect-video bg-black rounded-xl shadow-lg overflow-hidden">
           <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
           <p className="absolute bottom-2 left-2 text-sm bg-black/60 px-2 py-1 rounded text-white">{participantName}</p>
         </div>
       </div>
 
-      {/* Controls */}
       <div className="flex flex-wrap justify-center gap-4 mt-4">
         <Button onClick={toggleMute} className="flex items-center gap-2">
           {isMuted ? <MicOff size={20} /> : <Mic size={20} />}

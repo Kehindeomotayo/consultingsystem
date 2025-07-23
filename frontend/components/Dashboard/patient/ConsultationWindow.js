@@ -60,6 +60,7 @@ export default function ConsultationWindow() {
     router.push(`/video-call?roomId=${roomId}&participantName=${encodeURIComponent(doctorName)}`);
   };
 
+
   const handleStatusChange = async () => {
     if (!newStatus) {
       setStatusError('Please select a status.');
