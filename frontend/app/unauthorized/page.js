@@ -49,9 +49,9 @@ export default function Page() {
                         color="default"
                         className="w-full"
                         startContent={<Icon icon="lucide:help-circle" />}
-                        onPress={() => window.location.href = "/help"}
+                        onPress={() => window.location.href = "/login"}
                     >
-                        Get Help
+                        Login
                     </Button>
                 </CardFooter>
             </Card>

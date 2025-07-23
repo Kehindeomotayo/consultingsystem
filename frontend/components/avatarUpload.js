@@ -16,7 +16,8 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
 
         updateAvatar(file, {
             onSuccess: (avatar) => {
-                onUpload(avatar.avatar);
+                console.log('Avatar updated successfully:', avatar);
+                onUpload(avatar.avatarUrl);
             }
         });
     };
@@ -25,12 +26,11 @@ export default function AvatarUpload({ currentAvatar, onUpload }) {
         <div className="flex flex-col items-center">
             <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-gray-200 group">
                 {currentAvatar ? (
-                    <Image
+                    <img
                         src={currentAvatar}
                         alt="Profile Avatar"
                         width={128}
                         height={128}
-                        priority
                         className="w-full h-full object-cover"
                     />
                 ) : (

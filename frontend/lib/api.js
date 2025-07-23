@@ -1,6 +1,6 @@
 // Helper function for API calls
 export const authFetch = async (url, options = {}) => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${url}`, {
+    const response = await fetch(`${url}`, {
         ...options,
         headers: {
             'Content-Type': 'application/json',

@@ -1,60 +1,87 @@
 // hooks/useNotifications.js
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export function useNotifications(userId) {
     const [notifications, setNotifications] = useState([]);
+    const eventSourceRef = useRef(null);
 
     useEffect(() => {
         if (!userId) return;
 
-        // Fetch existing unread notifications
         const fetchNotifications = async () => {
-            const response = await fetch('/api/notifications');
-            const data = await response.json();
-            setNotifications(prev => [...prev, data.notifications]);
-            console.log('Fetched notifications:', data.notifications);
-            console.log('All notifications:', notifications);
+            try {
+                const res = await fetch('/api/notifications/all');
+                const data = await res.json();
+                if (data.success) {
+                    setNotifications(data.notifications);
+                } else {
+                    console.error('Failed to fetch notifications');
+                }
+            } catch (error) {
+                console.error('Error fetching notifications:', error);
+            }
         };
 
         fetchNotifications();
 
-        // Set up SSE connection
-        const eventSource = new EventSource(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/notifications/stream`, {
-            withCredentials: true
-        });
+        const connectSSE = () => {
+            const es = new EventSource('/api/notifications/stream', {
+                withCredentials: true
+            });
 
-        eventSource.onmessage = (e) => {
-            console.log(e);
-            const newNotification = JSON.parse(e.data);
-            console.log('New notification:', newNotification);
-            console.log(notifications);
-            setNotifications(prev => [...prev, newNotification]);
+            eventSourceRef.current = es;
+
+            es.onmessage = (e) => {
+                try {
+                    const newNotification = JSON.parse(e.data);
+                    setNotifications(prev => {
+                        const exists = prev.some(n => n.id === newNotification.id);
+                        return exists ? prev : [...prev, newNotification];
+                    });
+                } catch (err) {
+                    console.error('Error parsing SSE message', err);
+                }
+            };
+
+            es.addEventListener('heartbeat', () => {
+                // Optional: console.log('💓 heartbeat');
+            });
+
+            es.onerror = (err) => {
+                console.error('SSE connection error', err);
+                es.close();
+                // Retry after 5 seconds
+                setTimeout(connectSSE, 5000);
+            };
         };
 
-        eventSource.onerror = () => {
-            eventSource.close();
-            // Reconnect after delay
-            setTimeout(() => useNotifications(userId), 5000);
-        };
+        connectSSE();
 
         return () => {
-            eventSource.close();
+            if (eventSourceRef.current) {
+                eventSourceRef.current.close();
+            }
         };
     }, [userId]);
 
     const markAsRead = async (notificationIds) => {
-        await fetch('/api/notifications/mark-read', {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ notificationIds }),
-        });
-        setNotifications(prev =>
-            prev.map(n =>
-                notificationIds.includes(n.id) ? { ...n, read: true } : n
-            )
-        );
+        try {
+            await fetch('/api/notifications/mark-read', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ notificationIds }),
+            });
+
+            setNotifications(prev =>
+                prev.map(n =>
+                    notificationIds.includes(n.id) ? { ...n, read: true } : n
+                )
+            );
+        } catch (error) {
+            console.error('Failed to mark notifications as read', error);
+        }
     };
 
     return { notifications, markAsRead };

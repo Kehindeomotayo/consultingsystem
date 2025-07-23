@@ -89,7 +89,43 @@ exports.updateProfile = async (req, res) => {
 };
 
 exports.uploadAvatar = async (req, res) => {
+    try {
+        const { avatarUrl } = req.body;
 
+        if (!avatarUrl) {
+            return res.status(400).json({ error: 'Avatar URL is required' });
+        }
+
+        const { role } = req.user;
+
+        const models = {
+            patient: PatientProfile,
+            doctor: DoctorProfile,
+            lab: LabProfile,
+            pharmacy: PharmacyProfile,
+        };
+
+        const ProfileModel = models[role];
+
+        const profile = await ProfileModel.findOne({ where: { userId: req.user.id } });
+
+        if (!profile) {
+            return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        // (Optional) Delete old avatar from S3 — implement if needed
+
+        // Update profile with new avatar URL
+        await profile.update({ avatar: avatarUrl });
+
+        res.json({ avatarUrl });
+    } catch (error) {
+        console.error('Avatar upload error:', error);
+        res.status(500).json({ error: 'Failed to update avatar' });
+    }
+};
+
+exports.uploadDegree = async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ error: 'No file uploaded' });
@@ -111,23 +147,21 @@ exports.uploadAvatar = async (req, res) => {
             return res.status(404).json({ error: 'Profile not found' });
         }
 
-        // Delete old avatar if exists
-        if (profile.avatar) {
-            const oldPath = path.join(__dirname, '../uploads/avatars', profile.avatar);
-            if (fs.existsSync(oldPath)) {
-                fs.unlinkSync(oldPath);
-            }
-        }
+        // Update with new document path
+        const documentPath = `/uploads/documents/${req.file.filename}`;
+        await profile.update({ documents: documentPath });
 
-        // Update with new avatar path
-        const avatarPath = `/uploads/avatars/${req.file.filename}`;
-        await profile.update({ avatar: avatarPath });
-
-        res.json({ avatar: avatarPath });
+        res.json({ documents: documentPath });
     } catch (error) {
-        console.error('Avatar upload error:', error);
-        res.status(500).json({ error: 'Failed to upload avatar' });
+        console.error('Document upload error:', error);
+        res.status(500).json({ error: 'Failed to upload document' });
     }
-
 };
+
+exports.uploadCv = async (req, res) => {
+    res.json({
+        message: 'CV upload endpoint is not implemented yet'
+    });
+    // This function is a placeholder for future implementation
+}
 

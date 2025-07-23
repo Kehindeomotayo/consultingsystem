@@ -33,10 +33,28 @@ const PharmacyProfile = sequelize.define('PharmacyProfile', {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy'),
         allowNull: false
     },
+    verificationDocuments: {
+        type: DataTypes.STRING,
+        field: 'verification_documents',
+        allowNull: true
+    },
+    isVerified: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_verified'
+    },
     pharmacyName: { type: DataTypes.STRING, field: 'pharmacy_name' },
     licenseNumber: { type: DataTypes.STRING, field: 'license_number' },
     contact: DataTypes.STRING,
     address: DataTypes.TEXT,
+    phone: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    country: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
 }, {
     tableName: 'pharmacy_profiles',
     timestamps: true

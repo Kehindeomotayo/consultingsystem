@@ -1,75 +1,115 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ChatWindow from './ChatWindow';
+import { useSocket } from '@/context/SocketContext';
+import { useAuthStore } from '@/stores/authStore';
+import Image from 'next/image';
+import { MessageCircleOff } from 'lucide-react';
 
-const mockContacts = [
-    {
-        id: 1,
-        name: 'Maria Elena',
-        avatar: '/images/patient2.jpg',
-        lastMessage: 'Have a great day!',
-        time: '2:14 PM',
-    },
-    {
-        id: 2,
-        name: 'Leslie Alexander',
-        avatar: '/images/patient2.jpg',
-        lastMessage: 'Send a photo',
-        time: '1:30 PM',
-    },
-    {
-        id: 3,
-        name: 'John Doe',
-        avatar: '/images/patient2.jpg',
-        lastMessage: 'Some information about your appointment',
-        time: '11:30 AM',
-    },
-    {
-        id: 4,
-        name: 'Jane Smith',
-        avatar: '/images/patient2.jpg',
-        lastMessage: 'Your prescription is ready for pickup',
-        time: '10:45 AM',
-    },
-    {
-        id: 5,
-        name: 'Michael Johnson',
-        avatar: '/images/patient2.jpg',
-        lastMessage: 'Reminder: Your appointment is tomorrow at 3 PM',
-        time: '9:00 AM',
-    },
-    // Add more mock contacts
-];
+export default function MessagesPage({ onClose }) {
+  const { socket } = useSocket();
+  const user = useAuthStore((state) => state.user?.profile || null);
+  const [conversations, setConversations] = useState([]);
+  const [selectedChat, setSelectedChat] = useState(null);
 
-export default function MessagesModal({ onClose }) {
-    const [selectedChat, setSelectedChat] = useState(null);
+  useEffect(() => {
+    const fetchConversations = async () => {
+      try {
+        const res = await fetch('/api/consultations');
+        if (!res.ok) throw new Error('Failed to fetch conversations');
+        const data = await res.json();
+        setConversations(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
-    return (
-        <div className="bg-white shadow rounded-xl p-4">
-            <div className="bg-white rounded-xl w-full max-w-5xl h-[90vh] flex overflow-hidden shadow-lg relative">
-                {!selectedChat ? (
-                    <div className="w-1/3 border-r p-4 overflow-y-auto">
-                        <h2 className="text-xl font-semibold mb-4">Messages</h2>
-                        {mockContacts.map((contact) => (
-                            <div
-                                key={contact.id}
-                                className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-indigo-100 m-1 cursor-pointer"
-                                onClick={() => setSelectedChat(contact)}
-                            >
-                                <img src={contact.avatar} alt={contact.name} className="w-12 h-12 rounded-full" />
-                                <div className="flex-1">
-                                    <h3 className="font-semibold">{contact.name}</h3>
-                                    <p className="text-sm text-gray-500 truncate">{contact.lastMessage}</p>
-                                </div>
-                                <span className="text-xs text-gray-400">{contact.time}</span>
-                            </div>
-                        ))}
+    fetchConversations();
+
+    if (socket) {
+      const handleNewConversation = (conversation) => {
+        setConversations((prev) => [...prev, conversation]);
+      };
+
+      socket.on('new_conversation', handleNewConversation);
+      return () => socket.off('new_conversation', handleNewConversation);
+    }
+  }, [socket]);
+
+  const getOtherUser = (conversation) => {
+    const other = conversation.patientId === user?.userId
+      ? conversation.doctor
+      : conversation.patient;
+
+    if (!other) {
+      return {
+        name: 'General Consultation',
+        avatar: '/uploads/avatars/default-avatar.jpg',
+      };
+    }
+
+    const profile = other?.role === 'doctor'
+      ? other?.doctorProfile
+      : other?.patientProfile;
+
+    return {
+      name: `${other?.role === 'doctor' ? 'Dr. ' : ''}${profile?.firstName || 'Unknown'} ${profile?.lastName || ''}`.trim(),
+      avatar: profile?.avatar || '/uploads/avatars/default-avatar.jpg',
+    };
+  };
+
+  return (
+    <div className="bg-white shadow rounded-xl p-4">
+      <div className="bg-white rounded-xl w-full max-w-5xl h-[90vh] flex overflow-hidden shadow-lg relative">
+        {!selectedChat ? (
+          <div className="p-2 overflow-y-auto w-full">
+            <h2 className="text-xl font-semibold mb-4">Messages</h2>
+
+            {conversations.length === 0 ? (
+              <div className="flex flex-col items-center justify-center mt-24 text-gray-500">
+                <MessageCircleOff className="w-12 h-12 mb-3 opacity-50" />
+                <p className="text-md font-semibold">No conversations yet</p>
+                <p className="text-sm text-gray-400 px-4 text-center">
+                  Start a conversation to see messages here.
+                </p>
+              </div>
+            ) : (
+              conversations.map((conv) => {
+                const { name, avatar } = getOtherUser(conv);
+                const lastMessage = conv.messages?.[0];
+
+                return (
+                  <div
+                    key={conv.id}
+                    className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-300 bg-indigo-100 m-1 cursor-pointer"
+                    onClick={() => setSelectedChat(conv)}
+                  >
+                    <Image
+                      width={58}
+                      height={58}
+                      src={`${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${avatar}`}
+                      alt={name}
+                      className="w-12 h-12 rounded-full object-cover"
+                    />
+                    <div className="flex-1">
+                      <h3 className="font-semibold">{name}</h3>
+                      <p className="text-sm text-gray-500 truncate">
+                        {lastMessage?.content || 'No messages yet'}
+                      </p>
                     </div>
-                ) : (
-                    <ChatWindow contact={selectedChat} goBack={() => setSelectedChat(null)} />
-                )}
-            </div>
-        </div>
-    );
+                  </div>
+                );
+              })
+            )}
+          </div>
+        ) : (
+          <ChatWindow
+            conversation={selectedChat}
+            goBack={() => setSelectedChat(null)}
+          />
+        )}
+      </div>
+    </div>
+  );
 }

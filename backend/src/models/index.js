@@ -6,6 +6,12 @@ const DoctorProfile = require('./doctorProfile');
 const LabProfile = require('./labProfile');
 const PharmacyProfile = require('./pharmacyProfile');
 const AdminProfile = require('./adminProfile');
+const SupportTicket = require('./supportTicket');
+const Prescription = require('./prescription');
+const ForumPost = require('./ForumPost');
+const ForumResponse = require('./ForumResponse');
+const Subscription = require('./Subscription');
+const Callout = require('./Callout');
 
 PatientProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasOne(PatientProfile, { foreignKey: 'userId', as: 'patientProfile' });
@@ -33,5 +39,38 @@ Message.belongsTo(Consultation, { foreignKey: 'consultationId' });
 
 User.hasMany(Message, { foreignKey: 'senderId' });
 Message.belongsTo(User, { foreignKey: 'senderId', as: 'Sender' });
+
+SupportTicket.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+SupportTicket.belongsTo(User, { foreignKey: 'agentId', as: 'agent' });
+
+Prescription.belongsTo(User, { foreignKey: 'patientId', as: 'patient' });
+
+Prescription.belongsTo(User, { foreignKey: 'doctorId', as: 'doctor' });
+
+Prescription.belongsTo(User, { foreignKey: 'pharmacyId', as: 'pharmacy' });
+
+Prescription.belongsTo(Consultation, { foreignKey: 'consulationId', as: 'consultation' });
+
+ForumPost.belongsTo(User, { foreignKey: 'created_by', as: 'author' });
+ForumPost.hasMany(ForumResponse, { foreignKey: 'post_id', as: 'responses' });
+
+ForumResponse.belongsTo(User, { foreignKey: 'created_by', as: 'author' });
+ForumResponse.belongsTo(ForumPost, { foreignKey: 'post_id' });
+
+User.hasMany(ForumPost, { foreignKey: 'created_by' });
+User.hasMany(ForumResponse, { foreignKey: 'created_by' });
+
+User.hasMany(Subscription, { foreignKey: 'user', as: 'subscriptions' });
+Subscription.belongsTo(User, { foreignKey: 'user', as: 'subscriber' });
+
+Callout.belongsTo(User, {
+  as: 'patient',
+  foreignKey: 'patientId'
+});
+
+Callout.belongsTo(User, {
+  as: 'doctor',
+  foreignKey: 'doctorId'
+});
 
 module.exports = { User, Consultation, Message };

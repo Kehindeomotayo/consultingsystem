@@ -1,32 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import Navbar from '@/components/Dashboard/lab/Navbar';
-import Sidebar from '@/components/Dashboard/lab/Sidebar';
+import { useAuthStore } from '@/stores/authStore';
 import LabSummaryCards from '@/components/Dashboard/lab/LabSummaryCards';
-import UpcomingSamples from '@/components/Dashboard/lab/UpcomingSamples';
-import RecentTestResults from '@/components/Dashboard/lab/RecentTestResults';
-import NotificationsPanel from '@/components/Dashboard/lab/NotificationsPanel';
 import LabProfile from '@/components/Dashboard/lab/LabProfile';
 
 export default function LabDashboard() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const user = useAuthStore((state) => state.user);
 
   return (
-    <div className="flex min-h-screen bg-gray-100 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
-        <main className="p-4 space-y-6">
-          <LabProfile />
-          <LabSummaryCards />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UpcomingSamples />
-            <RecentTestResults />
-          </div>
-          <NotificationsPanel />
-        </main>
-      </div>
-    </div>
+    <main className="p-4 space-y-6">
+      {!user?.labProfile?.isVerified && (
+        <div className="bg-yellow-100 text-yellow-800 border border-yellow-300 p-4 rounded text-center">
+          <p className="text-sm font-medium">
+            Your profile is not yet verified. Please update your lab profile with the required information to be verified and access all features.
+          </p>
+        </div>
+      )}
+      <LabSummaryCards />
+      <LabProfile />
+    </main>
   );
 }

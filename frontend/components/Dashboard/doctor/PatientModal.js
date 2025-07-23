@@ -1,10 +1,15 @@
 'use client';
 
-import { X, Thermometer, FileText, Heart } from 'lucide-react';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 
 export default function PatientModal({ patient, onClose }) {
   if (!patient) return null;
+
+  const fullName = `${patient.firstName} ${patient.middleName || ''} ${patient.lastName}`.trim();
+  const avatarUrl = patient?.avatar
+    ? patient.avatar
+    : '/images/patient1.jpg';
 
   return (
     <div
@@ -22,7 +27,6 @@ export default function PatientModal({ patient, onClose }) {
           <X size={24} />
         </button>
 
-        {/* Modal Content */}
         <div className="p-6">
           <div className="mb-4">
             <h2 className="text-2xl font-bold text-gray-800">Patient Profile</h2>
@@ -40,11 +44,11 @@ export default function PatientModal({ patient, onClose }) {
                 className="object-cover w-full h-full"
               />
               <div className="absolute bottom-4 left-6 text-white drop-shadow">
-                <h3 className="text-xl font-bold">{patient.name}</h3>
+                <h3 className="text-xl font-bold">{fullName}</h3>
                 <p className="text-sm">Patient ID: #{patient.id}</p>
               </div>
             </div>
-            <div className="flex justify-end gap-8 px-6 py-4 bg-white">
+            {/* <div className="flex justify-end gap-8 px-6 py-4 bg-white">
               <div className="text-center">
                 <p className="text-gray-500 text-sm">Appointments</p>
                 <p className="text-lg font-semibold">15</p>
@@ -57,7 +61,7 @@ export default function PatientModal({ patient, onClose }) {
                 <p className="text-gray-500 text-sm">Tests</p>
                 <p className="text-lg font-semibold">4</p>
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -66,17 +70,42 @@ export default function PatientModal({ patient, onClose }) {
               <div className="bg-white rounded-xl shadow p-4">
                 <h4 className="text-lg font-semibold text-gray-800 mb-2">Health Conditions</h4>
                 <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
-                  <li>Diabetes Type II</li>
-                  <li>Hypertension</li>
-                  <li>Allergy - Penicillin</li>
+                  {patient.medicalHistory ? (
+                    patient.medicalHistory.split(',').map((item, index) => (
+                      <li key={index}>{item.trim()}</li>
+                    ))
+                  ) : (
+                    <li>No medical history provided</li>
+                  )}
+                  {patient.allergies && (
+                    <li className="text-red-600">Allergies: {patient.allergies}</li>
+                  )}
                 </ul>
               </div>
+
               <div className="bg-white rounded-xl shadow p-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-2">Recent Activities</h4>
-                <ul className="text-sm text-gray-700 space-y-1">
-                  <li><Thermometer className="inline mr-2" />Visited Dr. Muli - April 10</li>
-                  <li><FileText className="inline mr-2" />Test result uploaded - April 2</li>
-                  <li><Heart className="inline mr-2" />Prescription renewed - March 28</li>
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Emergency Contact</h4>
+                <div className="text-sm text-gray-700 space-y-1">
+                  <p><span className="font-medium">Name:</span> {patient.emergencyContactName || 'N/A'}</p>
+                  <p><span className="font-medium">Relationship:</span> {patient.emergencyContactRelationship || 'N/A'}</p>
+                  <p><span className="font-medium">Phone:</span> {patient.emergencyContactPhone || 'N/A'}</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Insurance Information</h4>
+                <div className="text-sm text-gray-700 space-y-1">
+                  <p><span className="font-medium">Provider:</span> {patient.insuranceProvider || 'N/A'}</p>
+                  <p><span className="font-medium">Number:</span> {patient.insuranceNumber || 'N/A'}</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl shadow p-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">Social History</h4>
+                <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
+                  <li>Smokes: {patient.smokes ? 'Yes' : 'No'}</li>
+                  <li>Drinks Alcohol: {patient.drinksAlcohol ? 'Yes' : 'No'}</li>
+                  <li>Uses Drugs: {patient.usesDrugs ? 'Yes' : 'No'}</li>
                 </ul>
               </div>
             </div>
@@ -86,8 +115,8 @@ export default function PatientModal({ patient, onClose }) {
               <h4 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
                 <div className="col-span-full mb-4 flex justify-center">
-                  <Image
-                    src={patient.image}
+                  <img
+                    src={avatarUrl}
                     alt="Avatar"
                     width={112}
                     height={112}
@@ -96,27 +125,39 @@ export default function PatientModal({ patient, onClose }) {
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Full Name</p>
-                  <p>{patient.name}</p>
+                  <p>{fullName}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Mobile</p>
-                  <p>+254-712345678</p>
+                  <p>{patient.phone || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Email</p>
-                  <p>jane.doe@email.com</p>
+                  <p>{patient.email || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Location</p>
-                  <p>Nairobi</p>
+                  <p>{patient.address || 'Not specified'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Gender</p>
-                  <p>Female</p>
+                  <p>{patient.gender || 'Not specified'}</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-600">Date of Birth</p>
-                  <p>1990-05-15</p>
+                  <p>{patient.dateOfBirth ? new Date(patient.dateOfBirth).toLocaleDateString() : 'Not specified'}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Blood Type</p>
+                  <p>{patient.bloodType || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Height (cm)</p>
+                  <p>{patient.height || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-600">Weight (kg)</p>
+                  <p>{patient.weight || 'N/A'}</p>
                 </div>
               </div>
             </div>

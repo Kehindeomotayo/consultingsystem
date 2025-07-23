@@ -1,12 +1,22 @@
 'use client';
+
 import Image from 'next/image';
-import { Microscope, TestTube, CalendarCheck, User, MapPin, Phone, Mail } from 'lucide-react';
+import {
+  Microscope,
+  TestTube,
+  CalendarCheck,
+  User,
+  MapPin,
+  Phone,
+  Mail,
+  Landmark,
+  NotebookPen,
+} from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 
 export default function LabProfile() {
   const userData = useAuthStore((state) => state.user);
-
   const user = userData?.profile ? userData.profile : userData;
 
   if (!user) {
@@ -32,24 +42,11 @@ export default function LabProfile() {
             className="object-cover w-full h-full"
           />
           <div className="absolute bottom-4 left-6 text-white">
-            <h3 className="text-2xl font-bold">{user.labName || "HealthConnect Diagnostics"}</h3>
-            <p className="text-sm opacity-90">Lab ID: #{user.id?.slice(0, 6) || "N/A"}</p>
+            <h3 className="text-2xl font-bold">{user.labName || "Med Bridge Afrik Diagnostics"}</h3>
+            <p className="text-sm opacity-90">Lab Ref: #{user.id?.slice(0, 6) || "N/A"}</p>
           </div>
         </div>
-        <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Tests Conducted</p>
-            <p className="text-lg font-semibold text-gray-800">350</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Appointments</p>
-            <p className="text-lg font-semibold text-gray-800">102</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Patients Served</p>
-            <p className="text-lg font-semibold text-gray-800">280</p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Main Content */}
@@ -73,6 +70,17 @@ export default function LabProfile() {
             </ul>
           </div>
 
+          {/* Specializations */}
+          <div className="bg-white rounded-xl shadow-md p-5">
+            <div className="flex items-center mb-3">
+              <Microscope className="mr-2 text-blue-600" size={20} />
+              <h4 className="text-lg font-semibold text-gray-800">Specializations</h4>
+            </div>
+            <div className="text-gray-700 text-sm whitespace-pre-line">
+              {user.specializations?.trim() || "Not specified"}
+            </div>
+          </div>
+
           {/* Years of Operation */}
           <div className="bg-white rounded-xl shadow-md p-5">
             <div className="flex items-center mb-3">
@@ -80,8 +88,8 @@ export default function LabProfile() {
               <h4 className="text-lg font-semibold text-gray-800">Years of Operation</h4>
             </div>
             <div className="text-gray-700 text-sm">
-              {user.yearsOfOperation ? (
-                <p>{user.yearsOfOperation} years in operation</p>
+              {user.established ? (
+                <p>Established in {user.established}</p>
               ) : (
                 <p className="text-gray-500">Not specified</p>
               )}
@@ -96,11 +104,11 @@ export default function LabProfile() {
             <h4 className="text-xl font-semibold text-gray-800 mb-4">Lab Information</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
               <div className="relative left-6">
-                <Image
+                <img
                   width={112}
                   height={112}
-                  src={user.logo || "/images/lab-default.png"}
-                  alt="Lab Logo"
+                  src={user.avatar || "/images/lab-default.png"}
+                  alt="Lab Avatar"
                   className="w-28 h-28 rounded-full border-4 border-white shadow-md object-cover"
                 />
               </div>
@@ -130,7 +138,6 @@ export default function LabProfile() {
               </div>
             </div>
           </div>
-          
 
           {/* Edit Profile Button */}
           <div className="text-center">
@@ -140,7 +147,6 @@ export default function LabProfile() {
             >
               <User className="inline mr-2" /> Edit Profile
             </Link>
-           
           </div>
         </div>
       </div>

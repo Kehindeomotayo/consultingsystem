@@ -5,6 +5,8 @@ import { SocketProvider } from "@/context/SocketContext";
 import { HeroProviders } from "@/components/providers/HeroProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import HydrationGuard from "@/components/HydrationGuard";
+import GlobalElements from "@/components/Layout/GlobalElements";
+import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 
 // Use local Geist Sans
 const geistSans = localFont({
@@ -21,7 +23,7 @@ const geistSans = localFont({
 
 
 export const metadata = {
-    title: "HealthConnect - Accessible Healthcare for Africa",
+    title: "Medbridge Afrik - Accessible Healthcare for Africa",
     description:
         "Consult diaspora doctors, access lab results, and manage health records securely.",
 };
@@ -35,7 +37,11 @@ export default function RootLayout({ children }) {
                         <AuthInitializer />
                         <SocketProvider>
                             <HeroProviders>
-                                {children}
+                                <ToastProvider>
+                                    {children}
+                                    <ToastViewport />
+                                </ToastProvider>
+                                <GlobalElements />
                             </HeroProviders>
                         </SocketProvider>
                     </QueryProvider>

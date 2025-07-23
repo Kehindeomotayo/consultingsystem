@@ -1,27 +1,37 @@
 'use client';
 
 import { useState } from 'react';
-import Navbar from '@/components/Dashboard/doctor/Navbar';
-import Sidebar from '@/components/Dashboard/doctor/Sidebar';
-import DoctorQuickActions from '@/components/Dashboard/doctor/QuickActions';
-import PatientSelection from '@/components/Dashboard/doctor/PatientSelection';
+
 import DoctorConsultationWindow from '@/components/Dashboard/doctor/ConsultationWindow';
+import GeneralConsultationList from '@/components/Dashboard/doctor/GeneralConsultationList';
+import PendingCalloutsList from '@/components/Dashboard/doctor/PendingCalloutsList';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function DoctorConsultationsPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedPatient, setSelectedPatient] = useState('');
+  const [selectedConsultation, setSelectedConsultation] = useState(null);
+
+  const userData = useAuthStore((state) => state.user);
+
+  const doctorId = userData?.id || null;
 
   return (
-    <div className="flex min-h-screen bg-gray-50 text-black">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 w-full">
-        <Navbar setSidebarOpen={setSidebarOpen} />
-        <main className="p-4 space-y-6">
-          <DoctorQuickActions />
-          <PatientSelection selectedPatient={selectedPatient} setSelectedPatient={setSelectedPatient} />
-          <DoctorConsultationWindow selectedPatient={selectedPatient} />
-        </main>
-      </div>
-    </div>
+    <main className="p-4 space-y-6">
+      {!userData?.profile?.isVerified ? (
+        <div className="bg-yellow-100 text-yellow-800 border border-yellow-300 p-4 rounded text-center">
+          <p className="text-sm font-medium">
+            Your profile is not yet verified. Please complete the verification process to access consultations and related features.
+          </p>
+        </div>
+      ) : (
+        <>
+          <GeneralConsultationList
+            onSelect={setSelectedConsultation}
+            currentDoctorId={doctorId}
+          />
+          <PendingCalloutsList />
+          <DoctorConsultationWindow />
+        </>
+      )}
+    </main>
   );
 }

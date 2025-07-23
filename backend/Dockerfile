@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 3001
 
 # Start the server
-CMD ["node", "src/server.js"]
+CMD ["sh", "-c", "npx sequelize-cli db:seed:all && node src/server.js"]

@@ -11,14 +11,16 @@ const { Op } = require('sequelize');
 const sendEmail = require('../utils/sendEmail');
 
 const signToken = user => {
-    return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+    return jwt.sign({ id: user.id, role: user.role, name: user.firstName }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN
     });
 };
 
 exports.signup = async (req, res, next) => {
     const transaction = await sequelize.transaction();
-    const { email, password, role, firstName, lastName } = req?.body;
+    // const { email, password, role, firstName, lastName } = req?.body;
+    const { email, password, role, firstName, lastName, licenceNumber, labName, pharmacyName, phone, country } = req?.body;
+
 
     if (!email || !password || !role) {
         return res.status(400).json({ status: 'error', message: 'password, and role are required.' });
@@ -47,8 +49,14 @@ exports.signup = async (req, res, next) => {
             verificationCode,
             verificationCodeExpires,
             firstName,
-            lastName
+            lastName,
+            licenceNumber,
+            labName,
+            pharmacyName,
+            phone,
+            country
         }, { transaction });
+
 
         await sendEmail({
             email: email,
@@ -112,7 +120,9 @@ exports.verifyEmail = async (req, res, next) => {
                     firstName: user.firstName,
                     lastName: user.lastName,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -122,7 +132,10 @@ exports.verifyEmail = async (req, res, next) => {
                     lastName: user.lastName,
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    licenceNumber: user.licenceNumber,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -130,7 +143,10 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await LabProfile.create({
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    labName: user.labName,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
@@ -138,13 +154,17 @@ exports.verifyEmail = async (req, res, next) => {
                 profile = await PharmacyProfile.create({
                     userId: user.id,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    pharmacyName: user.pharmacyName,
+                    phone: user.phone,
+                    country: user.country
                 }, { transaction });
                 break;
 
             default:
                 throw new Error('Invalid role specified');
         }
+
 
         await transaction.commit();
 
@@ -230,14 +250,21 @@ exports.resendVerificationCode = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { identifier, password } = req.body; // <-- updated
 
-        if (!email || !password) {
-            return res.status(400).json({ status: 'error', message: 'Please provide email and password!' });
+        if (!identifier || !password) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Please provide email or phone number and password!'
+            });
         }
 
+        const isEmail = identifier.includes('@');
+
         const user = await User.findOne({
-            where: { email },
+            where: isEmail
+                ? { email: identifier }
+                : { phone: identifier },
             include: [
                 {
                     association: 'patientProfile',
@@ -263,15 +290,20 @@ exports.login = async (req, res, next) => {
         });
 
         if (!user || !(await user.correctPassword(password, user.passwordHash))) {
-            return res.status(400).json({ status: 'error', message: 'Incorrect email or password' });
+            return res.status(400).json({
+                status: 'error',
+                message: 'Incorrect email/phone or password'
+            });
         }
 
         if (!user.isVerified) {
-            return res.status(401).json({ status: 'error', message: "Please verify your email to login" });
+            return res.status(401).json({
+                status: 'error',
+                message: 'Please verify your email to login'
+            });
         }
 
         const token = signToken(user);
-
         user.token = token;
         await user.save();
 
@@ -285,26 +317,27 @@ exports.login = async (req, res, next) => {
         const payload = {
             id: user.id,
             email: user.email,
+            phone: user.phone,
             role: user.role,
             profile: profileMap[user.role]
-        }
+        };
 
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60 * 24 // 7 days
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         });
 
         res.status(200).json({
             status: 'success',
             token,
             user: payload
-
         });
+
     } catch (error) {
-        console.log(error)
-        next(error)
+        console.log(error);
+        next(error);
     }
 };
 

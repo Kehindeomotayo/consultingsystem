@@ -19,7 +19,7 @@ const Consultation = sequelize.define('Consultation', {
     },
     doctorId: {
         type: DataTypes.UUID,
-        allowNull: false,
+        allowNull: true,    // Doctor can be null for general consultations
         references: {
             model: 'users',
             key: 'id'
@@ -28,12 +28,12 @@ const Consultation = sequelize.define('Consultation', {
         field: 'doctor_id'
     },
     type: {
-        type: DataTypes.ENUM('text', 'video'),
+        type: DataTypes.ENUM('text', 'video', 'support', 'referal'),
         allowNull: false,
     },
     status: {
-        type: DataTypes.ENUM('active', 'archived'),
-        defaultValue: 'active'
+        type: DataTypes.ENUM('active', 'archived', 'pending', 'completed'),
+        defaultValue: 'pending'
     },
     scheduledAt: {
         type: DataTypes.DATE,
@@ -43,11 +43,38 @@ const Consultation = sequelize.define('Consultation', {
         type: DataTypes.DATE,
         field: 'started_at'
     },
+    supportTicketId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+            model: 'support_tickets',
+            key: 'id'
+        },
+    },
     endedAt: {
         type: DataTypes.DATE,
         field: 'ended_at'
     },
     notes: DataTypes.TEXT,
+
+    // Doctor Call Out
+    calloutMessage: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        field: 'callout_message',
+    },
+    calloutStatus: {
+        type: DataTypes.ENUM('pending', 'accepted', 'declined'),
+        allowNull: true,
+        defaultValue: 'pending',
+        field: 'callout_status',
+    },
+    calloutTimeOption: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+
+
 }, {
     tableName: 'consultations',
     timestamps: true,

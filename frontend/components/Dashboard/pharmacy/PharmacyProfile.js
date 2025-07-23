@@ -22,7 +22,8 @@ export default function PharmacyProfile() {
     contact,
     address,
     id,
-    createdAt
+    createdAt,
+    avatar
   } = user;
 
   return (
@@ -48,20 +49,7 @@ export default function PharmacyProfile() {
             <p className="text-sm opacity-90">Pharmacy ID: #{id}</p>
           </div>
         </div>
-        <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Prescriptions Fulfilled</p>
-            <p className="text-lg font-semibold text-gray-800">3,120</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Pending Orders</p>
-            <p className="text-lg font-semibold text-gray-800">18</p>
-          </div>
-          <div className="text-center">
-            <p className="text-gray-500 text-sm">Inventory Items</p>
-            <p className="text-lg font-semibold text-gray-800">740</p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Main Content Section */}
@@ -71,7 +59,7 @@ export default function PharmacyProfile() {
           <h4 className="text-xl font-semibold text-gray-800 mb-4">Pharmacy Information</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
             <div className="relative left-6">
-              <Image
+              <img
                 width={112}
                 height={112}
                 src="/images/patient3.jpg"
@@ -96,7 +84,7 @@ export default function PharmacyProfile() {
               <p className="font-medium text-gray-600">Location</p>
               <p>{address || "N/A"}</p>
             </div>
-           
+
             <div>
               <p className="font-medium text-gray-600">License No.</p>
               <p>{licenseNumber || "N/A"}</p>
@@ -108,7 +96,7 @@ export default function PharmacyProfile() {
             >
               <User className="inline mr-2" /> Edit Profile
             </Link>
-            
+
           </div>
         </div>
       </div>

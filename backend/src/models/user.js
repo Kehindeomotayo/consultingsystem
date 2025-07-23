@@ -38,6 +38,14 @@ const User = sequelize.define('User', {
         type: DataTypes.STRING,
         field: 'last_name'
     },
+    phone: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    country: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
     role: {
         type: DataTypes.ENUM('patient', 'doctor', 'lab', 'pharmacy', 'admin'),
         allowNull: false
@@ -77,7 +85,23 @@ const User = sequelize.define('User', {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW,
         field: 'created_at'
-    }
+    },
+    licenceNumber: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'licence_number'
+    },
+    labName: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'lab_name'
+    },
+    pharmacyName: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'pharmacy_name'
+    },
+
 }, {
     tableName: 'users',
     timestamps: true,

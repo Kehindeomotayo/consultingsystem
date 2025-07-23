@@ -6,14 +6,13 @@ import Input from '@/components/Common/Input';
 import Select from '@/components/Common/Select';
 import AvatarUpload from '@/components/avatarUpload';
 import { useUpdateProfile } from '@/hooks/useUpdateProfile';
+import FileUpload from '@/components/Common/FileUpload';
 
 export default function DoctorProfileEdit() {
     const userData = useAuthStore((state) => state.user);
-
     const user = userData?.profile || null;
 
-    const { mutate: updateProfile, isLoading, isError, error } = useUpdateProfile()
-
+    const { mutate: updateProfile, isLoading, isError, error } = useUpdateProfile();
 
     const [formData, setFormData] = useState({
         userId: '',
@@ -33,6 +32,26 @@ export default function DoctorProfileEdit() {
         hospitalAffiliation: '',
         address: '',
         bio: '',
+        cvUrl: '',
+        degreeCertificateUrl: '',
+        backgroundCheckUrl: '',
+        workReference: '',
+        referenceName1: '',
+        referenceEmail1: '',
+        referenceHospital1: '',
+        referencePhone1: '',
+        referenceName2: '',
+        referenceEmail2: '',
+        referenceHospital2: '',
+        referencePhone2: '',
+        bankName: '',
+        bankCode: '',
+        accountName: '',
+        accountNumber: '',
+        accountType: '',
+        bankCountry: '',
+        swiftCode: '',
+
     });
 
     const [formErrors, setFormErrors] = useState({});
@@ -43,47 +62,58 @@ export default function DoctorProfileEdit() {
 
     const getAvatarUrl = (avatarPath) => {
         if (!avatarPath) return '/images/patient1.jpg';
-        if (avatarPath.startsWith('http')) return avatarPath;
+        if (avatarPath.startsWith('https')) return avatarPath;
         return `${process.env.NEXT_PUBLIC_BACKEND_URL}${avatarPath}`;
     };
 
-
     useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                setFormData({
-                    userId: user.userId || '',
-                    uuid: user.id || '',
-                    role: user.role || '',
-                    firstName: user.firstName || '',
-                    lastName: user.lastName || '',
-                    avatar: user.avatar || '',
-                    phone: user.phone || '',
-                    email: user.email || '',
-                    gender: user.gender || '',
-                    dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
-                    licenceNumber: user.licenceNumber || '',
-                    specialization: user.specialization || '',
-                    yearsOfExperience: user.yearsOfExperience || '',
-                    education: user.education || '',
-                    hospitalAffiliation: user.hospitalAffiliation || '',
-                    address: user.address || '',
-                    bio: user.bio || '',
-                });
-            } catch (err) {
-                console.error('Failed to fetch profile:', err);
-            }
-        };
+        if (!user) return;
 
-        if (user) fetchProfile();
+        setFormData((prev) => ({
+            ...prev,
+            userId: user.userId || '',
+            uuid: user.id || '',
+            role: user.role || '',
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            avatar: user.avatar || '',
+            phone: user.phone || '',
+            email: user.email || '',
+            gender: user.gender || '',
+            dateOfBirth: user.dateOfBirth?.slice(0, 10) || '',
+            licenceNumber: user.licenceNumber || '',
+            specialization: user.specialization || '',
+            yearsOfExperience: user.yearsOfExperience || '',
+            education: user.education || '',
+            hospitalAffiliation: user.hospitalAffiliation || '',
+            address: user.address || '',
+            bio: user.bio || '',
+            cvUrl: user.cvUrl || '',
+            degreeCertificateUrl: user.degreeCertificateUrl || '',
+            backgroundCheckUrl: user.backgroundCheckUrl || '',
+            workReference: user.workReference || '',
+            referenceName1: user.referenceName1 || '',
+            referenceEmail1: user.referenceEmail1 || '',
+            referenceHospital1: user.referenceHospital1 || '',
+            referencePhone1: user.referencePhone1 || '',
+            referenceName2: user.referenceName2 || '',
+            referenceEmail2: user.referenceEmail2 || '',
+            referenceHospital2: user.referenceHospital2 || '',
+            referencePhone2: user.referencePhone2 || '',
+            bankName: user.bankName || '',
+            bankCode: user.bankCode || '',
+            accountName: user.accountName || '',
+            accountNumber: user.accountNumber || '',
+            accountType: user.accountType || '',
+            bankCountry: user.bankCountry || '',
+            swiftCode: user.swiftCode || '',
+
+        }));
     }, [user]);
 
     const validateForm = () => {
         const errors = {};
-        const requiredFields = [
-            'firstName', 'lastName', 'phone', 'email',
-            'gender', 'dateOfBirth', 'licenceNumber', 'address'
-        ];
+        const requiredFields = ['firstName', 'lastName', 'phone', 'email', 'gender', 'dateOfBirth', 'licenceNumber', 'address'];
 
         requiredFields.forEach(field => {
             if (!formData[field]?.trim()) {
@@ -91,12 +121,6 @@ export default function DoctorProfileEdit() {
             }
         });
 
-        // Validate gender
-        if (formData.gender && !['male', 'female'].includes(formData.gender.toLowerCase())) {
-            errors.gender = 'Gender must be either male or female';
-        }
-
-        // Validate email format
         if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
             errors.email = 'Please enter a valid email address';
         }
@@ -108,7 +132,6 @@ export default function DoctorProfileEdit() {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
-        // Clear error when user starts typing
         if (formErrors[name]) {
             setFormErrors(prev => ({ ...prev, [name]: '' }));
         }
@@ -120,10 +143,7 @@ export default function DoctorProfileEdit() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
+        if (!validateForm()) return;
 
         setLoading(true);
         setSuccessMsg('');
@@ -134,8 +154,12 @@ export default function DoctorProfileEdit() {
                 setLoading(false);
                 setIsEditing(false);
                 setSuccessMsg('Profile updated successfully.');
+            },
+            onError: () => {
+                setLoading(false);
+                setErrorMsg('Update failed.');
             }
-        })
+        });
     };
 
     return (
@@ -143,14 +167,13 @@ export default function DoctorProfileEdit() {
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold text-gray-800">Doctor Profile</h2>
                 <button
-                    onClick={() => setIsEditing((prev) => !prev)}
+                    onClick={() => setIsEditing(prev => !prev)}
                     className="bg-blue-600 text-white px-4 py-1 rounded-md hover:bg-blue-700"
                 >
                     {isEditing ? 'Cancel' : 'Edit Profile'}
                 </button>
             </div>
 
-            {/* Avatar */}
             <div className="flex justify-center mb-6">
                 <AvatarUpload
                     currentAvatar={getAvatarUrl(formData.avatar)}
@@ -160,169 +183,90 @@ export default function DoctorProfileEdit() {
 
             <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <Input
-                        name="firstName"
-                        label="First Name"
-                        value={formData.firstName}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        required
-                        error={formErrors.firstName}
-                    />
-
-                    <Input
-                        name="lastName"
-                        label="Last Name"
-                        value={formData.lastName}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        required
-                        error={formErrors.lastName}
-                    />
-
-                    <Input
-                        name="phone"
-                        label="Phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        required
-                        error={formErrors.phone}
-                    />
-
-                    <Input
-                        name="email"
-                        label="Email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        type="email"
-                        required
-                        error={formErrors.email}
-                    />
-
-                    <Select
-                        name="gender"
-                        label="Gender"
-                        value={formData.gender}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        options={['', 'male', 'female']}
-                        required
-                        error={formErrors.gender}
-                    />
-
-                    <Input
-                        name="dateOfBirth"
-                        label="Date of Birth"
-                        value={formData.dateOfBirth}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        type="date"
-                        required
-                        error={formErrors.dateOfBirth}
-                    />
-
-                    <Input
-                        name="licenceNumber"
-                        label="License Number"
-                        value={formData.licenceNumber}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        required
-                        error={formErrors.licenceNumber}
-                    />
-
-                    <Input
-                        name="address"
-                        label="Location"
-                        value={formData.address}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        required
-                        error={formErrors.address}
-                    />
-
-                    {/* Years of Experience */}
-                    <Input
-                        type="number"
-                        name="yearsOfExperience"
-                        label="Years of Experience"
-                        placeholder="e.g. 5"
-                        value={formData.yearsOfExperience}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        className="w-full p-2 border rounded-md"
-                        min="0"
-                        max="50"
-                    />
+                    <Input name="firstName" label="First Name" value={formData.firstName} onChange={handleChange} disabled={!isEditing} required error={formErrors.firstName} />
+                    <Input name="lastName" label="Last Name" value={formData.lastName} onChange={handleChange} disabled={!isEditing} required error={formErrors.lastName} />
+                    <Input name="phone" label="Phone" value={formData.phone} onChange={handleChange} disabled={!isEditing} required error={formErrors.phone} />
+                    <Input name="email" label="Email" value={formData.email} onChange={handleChange} disabled={!isEditing} type="email" required error={formErrors.email} />
+                    <Select name="gender" label="Gender" value={formData.gender} onChange={handleChange} disabled={!isEditing} options={['male', 'female']} required error={formErrors.gender} />
+                    <Input name="dateOfBirth" label="Date of Birth" value={formData.dateOfBirth} onChange={handleChange} disabled={!isEditing} type="date" required error={formErrors.dateOfBirth} />
+                    <Input name="licenceNumber" label="License Number" value={formData.licenceNumber} onChange={handleChange} disabled={!isEditing} required error={formErrors.licenceNumber} />
+                    <Input name="address" label="Location" value={formData.address} onChange={handleChange} disabled={!isEditing} required error={formErrors.address} />
+                    <Input name="yearsOfExperience" label="Years of Experience" value={formData.yearsOfExperience} onChange={handleChange} disabled={!isEditing} type="number" min="0" max="50" />
                 </div>
 
-                {/* Specialization */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-1">Specialization</h4>
-                    <textarea
-                        name="specialization"
-                        value={formData.specialization}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        placeholder="e.g. Cardiology, Neurology, Pediatrics"
-                        className="w-full p-2 border rounded-md h-24"
-                    />
-                </div>
-                {/* Bio */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-1">Bio</h4>
-                    <textarea
-                        name="bio"
-                        value={formData.bio}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        placeholder="e.g. Short Bio to introduce yourself to be displayed on your profile"
-                        className="w-full p-2 border rounded-md h-24"
-                    />
+                {/* Textarea Fields */}
+                <div className="border-t pt-4 mt-6 space-y-6">
+                    <div>
+                        <h4 className="text-lg font-semibold mb-1">Specialization</h4>
+                        <textarea name="specialization" value={formData.specialization} onChange={handleChange} disabled={!isEditing} className="w-full p-2 border rounded-md h-24" />
+                    </div>
+
+                    <div>
+                        <h4 className="text-lg font-semibold mb-1">Bio</h4>
+                        <textarea name="bio" value={formData.bio} onChange={handleChange} disabled={!isEditing} className="w-full p-2 border rounded-md h-24" />
+                    </div>
+
+                    <div>
+                        <h4 className="text-lg font-semibold mb-1">Education</h4>
+                        <textarea name="education" value={formData.education} onChange={handleChange} disabled={!isEditing} className="w-full p-2 border rounded-md h-24" />
+                    </div>
+
+                    <div>
+                        <h4 className="text-lg font-semibold mb-1">Hospital Affiliation</h4>
+                        <textarea name="hospitalAffiliation" value={formData.hospitalAffiliation} onChange={handleChange} disabled={!isEditing} className="w-full p-2 border rounded-md h-24" />
+                    </div>
                 </div>
 
-
-
-                {/* Education */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-1">Education</h4>
-                    <textarea
-                        name="education"
-                        value={formData.education}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        placeholder="List your educational background and degrees"
-                        className="w-full p-2 border rounded-md h-24"
-                    />
+                {/* Reference 1 */}
+                <div className="border-t pt-4 mt-6">
+                    <h4 className="text-lg font-semibold mb-2">Reference Contact 1</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Input name="referenceName1" label="Name" value={formData.referenceName1} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referenceEmail1" label="Email" value={formData.referenceEmail1} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referenceHospital1" label="Hospital" value={formData.referenceHospital1} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referencePhone1" label="Phone" value={formData.referencePhone1} onChange={handleChange} disabled={!isEditing} />
+                    </div>
                 </div>
 
-                {/* Hospital Affiliation */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-1">Hospital Affiliation</h4>
-                    <textarea
-                        name="hospitalAffiliation"
-                        value={formData.hospitalAffiliation}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        placeholder="List hospitals or clinics you're affiliated with"
-                        className="w-full p-2 border rounded-md h-24"
-                    />
+                {/* Reference 2 */}
+                <div className="border-t pt-4 mt-6">
+                    <h4 className="text-lg font-semibold mb-2">Reference Contact 2</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Input name="referenceName2" label="Name" value={formData.referenceName2} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referenceEmail2" label="Email" value={formData.referenceEmail2} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referenceHospital2" label="Hospital" value={formData.referenceHospital2} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="referencePhone2" label="Phone" value={formData.referencePhone2} onChange={handleChange} disabled={!isEditing} />
+                    </div>
                 </div>
 
-                {/* Experience */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-1">Professional Experience</h4>
-                    <textarea
-                        name="experience"
-                        value={formData.experience}
-                        onChange={handleChange}
-                        disabled={!isEditing}
-                        placeholder="Describe your professional experience"
-                        className="w-full p-2 border rounded-md h-24"
-                    />
+                {/* Bank Details */}
+                <div className="border-t pt-4 mt-6">
+                    <h4 className="text-lg font-semibold mb-2">Bank Payment Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Input name="bankName" label="Bank Name" value={formData.bankName} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="bankCode" label="Bank Code / Routing Number" value={formData.bankCode} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountName" label="Account Name" value={formData.accountName} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountNumber" label="Account Number" value={formData.accountNumber} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="accountType" label="Account Type (e.g. savings)" value={formData.accountType} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="bankCountry" label="Bank Country" value={formData.bankCountry} onChange={handleChange} disabled={!isEditing} />
+                        <Input name="swiftCode" label="SWIFT Code" value={formData.swiftCode} onChange={handleChange} disabled={!isEditing} />
+                    </div>
                 </div>
+
+                {/* File Uploads */}
+                <div className="border-t pt-4 mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FileUpload label="Curriculum Vitae (CV)" name="cvUrl" value={formData.cvUrl} onChange={(url) => setFormData(prev => ({ ...prev, cvUrl: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
+                    <FileUpload label="Degree Certificate" name="degreeCertificateUrl" value={formData.degreeCertificateUrl} onChange={(url) => setFormData(prev => ({ ...prev, degreeCertificateUrl: url }))} disabled={!isEditing} accept=".pdf,.jpg,.jpeg,.png" />
+                    <FileUpload label="Police Clearance / Background Check" name="backgroundCheckUrl" value={formData.backgroundCheckUrl} onChange={(url) => setFormData(prev => ({ ...prev, backgroundCheckUrl: url }))} disabled={!isEditing} accept=".pdf,.jpg,.jpeg,.png" />
+                    <FileUpload label="Work Reference" name="workReference" value={formData.workReference} onChange={(url) => setFormData(prev => ({ ...prev, workReference: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
+                </div>
+
+                {/* Uploaded status */}
+                {formData.cvUrl && formData.degreeCertificateUrl && formData.backgroundCheckUrl && (
+                    <div className="bg-blue-50 p-4 rounded-md mt-4">
+                        <p className="text-blue-800">Your documents have been uploaded and are pending verification by our team.</p>
+                    </div>
+                )}
 
                 {/* Status Messages */}
                 {successMsg && <p className="text-green-600">{successMsg}</p>}

@@ -4,19 +4,25 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import { useUpdateProfile } from '@/hooks/useUpdateProfile';
+import FileUpload from '@/components/Common/FileUpload';
 
 export default function PharmacyProfileEdit() {
   const userData = useAuthStore((state) => state.user);
 
   const user = userData?.profile || null;
 
+  const { mutate: updateProfile, isLoading, isError, error } = useUpdateProfile()
+
   const [formData, setFormData] = useState({
+    userId: '',
     pharmacyName: '',
     email: '',
     contact: '',
     address: '',
     drugCategories: [],
     licenseNumber: '',
+    verificationDocuments: '',
   });
 
   const [avatar, setAvatar] = useState('/images/patient3.jpg');
@@ -25,6 +31,7 @@ export default function PharmacyProfileEdit() {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
 
   useEffect(() => {
     if (user) {
@@ -35,6 +42,7 @@ export default function PharmacyProfileEdit() {
         address: user.address || '',
         drugCategories: user.drugCategories || [],
         licenseNumber: user.licenseNumber || '',
+        verificationDocuments: user.verificationDocuments || '',
       });
 
       setAvatar(user.avatar || '/images/patient3.jpg');
@@ -62,6 +70,28 @@ export default function PharmacyProfileEdit() {
     setErrorMsg('');
   };
 
+  const validateForm = () => {
+    const errors = {};
+    const requiredFields = [
+      'pharmacyName', 'licenseNumber', 'contact', 'email',
+      'address'
+    ];
+
+    requiredFields.forEach(field => {
+      if (!formData[field]?.trim()) {
+        errors[field] = 'This field is required';
+      }
+    });
+
+    // Validate email format
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -70,39 +100,22 @@ export default function PharmacyProfileEdit() {
       return;
     }
 
+    if (!validateForm()) {
+      return;
+    }
+
+
     setSubmitting(true);
     setSuccessMsg('');
     setErrorMsg('');
 
-    try {
-      const formPayload = {
-        ...formData,
-        userId: user.userId,
-      };
-
-      if (avatarFile) {
-        formPayload.avatar = avatar; // TEMPORARY: update with actual uploaded URL in real use
-      }
-
-      const res = await fetch('/api/update', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formPayload),
-      });
-
-      if (res.ok) {
-        setSuccessMsg('Pharmacy profile updated successfully!');
+    updateProfile(formData, {
+      onSuccess: () => {
+        setSubmitting(false);
         setIsEditing(false);
-      } else {
-        const errorData = await res.json();
-        throw new Error(errorData.message || 'Failed to update profile.');
+        setSuccessMsg('Profile updated successfully.');
       }
-    } catch (err) {
-      console.error('Update error:', err);
-      setErrorMsg(err.message || 'Failed to update profile.');
-    } finally {
-      setSubmitting(false);
-    }
+    })
   };
 
   // if (loading) return <div className="p-6">Loading...</div>;
@@ -127,10 +140,9 @@ export default function PharmacyProfileEdit() {
       {/* Avatar */}
       <div className="mb-6 relative left-2">
         <div className="relative w-32 h-32">
-          <Image
+          <img
             src={avatar}
             alt="Pharmacy Avatar"
-            fill
             className="rounded-full object-cover border-4 border-white shadow-lg"
           />
           {isEditing && (
@@ -223,6 +235,8 @@ export default function PharmacyProfileEdit() {
             <option value="Vitamins & Supplements">Vitamins & Supplements</option>
           </select>
         </div>
+
+        <FileUpload label="Verification Document" name="VerificationDocuments" value={formData.verificationDocuments} onChange={(url) => setFormData(prev => ({ ...prev, verificationDocuments: url }))} disabled={!isEditing} accept=".pdf,.doc,.docx" />
 
         {isEditing && (
           <button

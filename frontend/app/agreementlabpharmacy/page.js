@@ -4,7 +4,7 @@ export default function SLA() {
       <main className="max-w-6xl mx-auto p-6 text-gray-800 bg-white shadow-md rounded-lg mt-10">
         <h1 className="text-3xl font-bold text-center mb-4">SERVICE LEVEL AGREEMENT (SLA)</h1>
         <p className="text-center mb-6">Between<br />
-          <strong>[Virtual Health Provider Company Name]</strong><br />
+          <strong>Medbridge Afrik</strong><br />
           and<br />
           <strong>[Third Party Name – Laboratory or Pharmacy]</strong>
         </p>
@@ -16,7 +16,7 @@ export default function SLA() {
         <p>
           This Service Level Agreement outlines the terms and conditions under which
           [Third Party Name] will provide services to support the operations of
-          [Virtual Health Provider Company Name] in delivering digital health services.
+          Medbridge Afrik in delivering digital health services.
         </p>
   
         <h2 className="text-2xl font-semibold mt-6 mb-2">2. Scope of Services</h2>
@@ -114,7 +114,7 @@ export default function SLA() {
         <h2 className="text-2xl font-semibold mt-6 mb-2">Authorized Signatures</h2>
         <div className="mt-4">
           <p>[Name, Title]<br />
-            [Virtual Health Provider Company Name]<br />
+            Medbridge Afrik<br />
             Date: _____</p>
           <p className="mt-6">[Name, Title]<br />
             [Third Party Provider – Lab/Pharmacy]<br />

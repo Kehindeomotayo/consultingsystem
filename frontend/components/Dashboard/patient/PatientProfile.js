@@ -1,4 +1,5 @@
 'use client';
+
 import { UserCog, Thermometer, FileText, Heart, User } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Image from 'next/image';
@@ -6,7 +7,6 @@ import Link from 'next/link';
 
 export default function PatientProfile() {
     const userData = useAuthStore((state) => state.user);
-
     const user = userData?.profile || null;
 
     if (!user) {
@@ -14,7 +14,7 @@ export default function PatientProfile() {
     }
 
     const avatarUrl = user.avatar
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${user.avatar}`
+        ? user.avatar
         : '/images/patient1.jpg';
 
     return (
@@ -40,47 +40,55 @@ export default function PatientProfile() {
                         <p className="text-sm opacity-90">Patient ID: #{user.id?.slice(0, 6) || "N/A"}</p>
                     </div>
                 </div>
-                <div className="flex justify-end gap-8 px-6 py-4 bg-gray-50">
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Appointments</p>
-                        <p className="text-lg font-semibold text-gray-800">15</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Reports</p>
-                        <p className="text-lg font-semibold text-gray-800">8</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 text-sm">Tests</p>
-                        <p className="text-lg font-semibold text-gray-800">4</p>
-                    </div>
-                </div>
+
             </div>
 
             {/* Main Content Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Sidebar Info */}
                 <div className="bg-white rounded-xl shadow-md p-5 space-y-4">
-                    <div className="space-y-6">
-                        {/* Allergies */}
-                        <div className="bg-white rounded-xl shadow-md p-5">
-                            <h4 className="text-lg font-semibold mb-2 text-gray-800">Allergies</h4>
-                            <p className="text-sm text-gray-700">{user.allergies || 'No known allergies.'}</p>
-                        </div>
+                    {/* Allergies */}
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Allergies</h4>
+                        <p className="text-sm text-gray-700">{user.allergies || 'No known allergies.'}</p>
+                    </div>
 
-                        {/* Medical History */}
-                        <div className="bg-white rounded-xl shadow-md p-5">
-                            <h4 className="text-lg font-semibold mb-2 text-gray-800">Medical History</h4>
-                            <p className="text-sm text-gray-700">{user.medicalHistory || 'No medical history available.'}</p>
-                        </div>
+                    {/* Medical History */}
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Medical History</h4>
+                        <p className="text-sm text-gray-700">{user.medicalHistory || 'No medical history available.'}</p>
+                    </div>
+
+                    {/* Emergency Contact */}
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Emergency Contact</h4>
+                        <p className="text-sm text-gray-700"><strong>Name:</strong> {user.emergencyContactName || 'Not provided'}</p>
+                        <p className="text-sm text-gray-700"><strong>Relationship:</strong> {user.emergencyContactRelationship || 'Not provided'}</p>
+                        <p className="text-sm text-gray-700"><strong>Phone:</strong> {user.emergencyContactPhone || 'Not provided'}</p>
+                    </div>
+
+                    {/* Insurance Info */}
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Insurance Information</h4>
+                        <p className="text-sm text-gray-700"><strong>Provider:</strong> {user.insuranceProvider || 'N/A'}</p>
+                        <p className="text-sm text-gray-700"><strong>Number:</strong> {user.insuranceNumber || 'N/A'}</p>
+                    </div>
+
+                    {/* Social History */}
+                    <div className="bg-white rounded-xl shadow-md p-5">
+                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Social History</h4>
+                        <p className="text-sm text-gray-700"><strong>Smokes:</strong> {user.smokes ? 'Yes' : 'No'}</p>
+                        <p className="text-sm text-gray-700"><strong>Drinks Alcohol:</strong> {user.drinksAlcohol ? 'Yes' : 'No'}</p>
+                        <p className="text-sm text-gray-700"><strong>Uses Drugs:</strong> {user.usesDrugs ? 'Yes' : 'No'}</p>
                     </div>
                 </div>
 
-                {/* Right Main Panel */}
+                {/* Right Panel - Personal Info */}
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
                     <h4 className="text-xl font-semibold text-gray-800 mb-4">Personal Information</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
                         <div className="relative left-6">
-                            <Image
+                            <img
                                 src={avatarUrl}
                                 alt="Patient Avatar"
                                 width={120}
@@ -112,12 +120,11 @@ export default function PatientProfile() {
                         <div>
                             <p className="font-medium text-gray-600">Date of Birth</p>
                             <p>{user.dateOfBirth ? user.dateOfBirth.split('T')[0] : "Not specified"}</p>
-
                         </div>
 
                         <Link
                             href="/dashboard/patient/profile"
-                            className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200"
+                            className="mt-4 text-center bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 col-span-full sm:col-span-2 md:col-span-3"
                         >
                             <User className="inline mr-2" /> Edit Profile
                         </Link>
